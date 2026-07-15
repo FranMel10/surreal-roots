@@ -1,0 +1,23 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: #FBF8F3;
+  --fg: #211511;
+  --card: #FFFFFF;
+  --border: #E8DFD3;
+}
+
+.dark {
+  --bg: #17110D;
+  --fg: #F5F1EC;
+  --card: #211511;
+  --border: #3A281E;
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--fg);
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
