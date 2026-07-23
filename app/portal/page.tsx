@@ -3,19 +3,21 @@ import { createServiceClient } from "@/lib/supabase/server";
 // TODO: envolver esta página con el middleware de Clerk (igual que en Hiperlocal)
 // para que solo admin_users autenticados puedan entrar.
 
+const DAYS = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
+
 export default async function PortalPage() {
   const supabase = createServiceClient();
 
   const { data: rules } = await supabase
-    .from("loyalty_rules")
+    .from("cashback_rules")
     .select("*")
-    .order("orders_required");
+    .order("rate_percent", { ascending: false });
 
   return (
     <div className="bg-[var(--bg)] text-[var(--fg)] min-h-screen px-6 py-12">
       <h1 className="font-display text-2xl mb-1">Portal Surreal</h1>
       <p className="text-sm text-espresso-400 dark:text-espresso-100 mb-8">
-        Configurá cada cuántos pedidos tus clientes ganan una recompensa
+        Configurá el % de cashback base y promociones por día o rango de fechas
       </p>
 
       <div className="max-w-2xl grid gap-3 mb-8">
@@ -28,25 +30,24 @@ export default async function PortalPage() {
               <div>
                 <p className="font-medium">{r.name}</p>
                 <p className="text-sm text-espresso-400 dark:text-espresso-100">
-                  Cada {r.orders_required} pedidos ·{" "}
-                  {r.reward_type === "free_item"
-                    ? "Producto gratis"
-                    : r.reward_type === "discount_percent"
-                    ? `${r.reward_value}% de descuento`
-                    : `$${r.reward_value} de descuento`}
+                  {r.rate_percent}% de cashback
+                  {r.day_of_week != null ? ` · Solo ${DAYS[r.day_of_week]}` : ""}
+                  {r.start_date ? ` · Desde ${r.start_date}` : ""}
+                  {r.end_date ? ` hasta ${r.end_date}` : ""}
+                  {r.min_purchase_amount > 0 ? ` · Compra mínima $${r.min_purchase_amount}` : ""}
                 </p>
               </div>
-              <span className={`text-xs px-2 py-1 rounded-sm ${r.is_active ? "bg-green-100 text-green-800" : "bg-espresso-50 text-espresso-400"}`}>
-                {r.is_active ? "Activa" : "Inactiva"}
+              <span className={`text-xs px-2 py-1 rounded-sm ${r.active ? "bg-green-100 text-green-800" : "bg-espresso-50 text-espresso-400"}`}>
+                {r.active ? "Activa" : "Inactiva"}
               </span>
             </div>
           ))
         ) : (
-          <p className="text-sm text-espresso-400">Todavía no tenés reglas de loyalty configuradas.</p>
+          <p className="text-sm text-espresso-400">Todavía no tenés reglas de cashback configuradas.</p>
         )}
       </div>
 
-      {/* TODO: formulario para crear/editar reglas (server action), 
+      {/* TODO: formulario para crear/editar reglas (server action),
           y sección de sucursales/productos. Lo armamos en la siguiente pasada. */}
     </div>
   );

@@ -5,6 +5,7 @@
 -- ============================================================
 
 create extension if not exists "uuid-ossp";
+create extension if not exists "pgcrypto";
 
 -- ---------- LOCATIONS (sucursales de pickup) ----------
 create table locations (
@@ -26,7 +27,8 @@ create table customers (
   phone_number text unique not null,      -- formato E.164, ej: +503XXXXXXXX
   name text,
   created_at timestamptz default now(),
-  last_order_at timestamptz
+  last_order_at timestamptz,
+  cashback_balance numeric(10,2) default 0
 );
 
 -- ---------- VERIFICACIÓN por WhatsApp (flujo inverso, costo cero) ----------
@@ -93,28 +95,29 @@ create table order_items (
 );
 
 -- ============================================================
--- LOYALTY ENGINE — configurable desde el Portal Surreal
+-- CASHBACK ENGINE — configurable desde el Portal Surreal
 -- ============================================================
-create type reward_type as enum ('free_item', 'discount_percent', 'discount_fixed');
-
-create table loyalty_rules (
-  id uuid primary key default uuid_generate_v4(),
-  name text not null,                      -- ej: 'Prensa francesa cada 15 pedidos'
-  orders_required int not null,            -- cada cuántos pedidos se activa
-  reward_type reward_type not null,
-  reward_value numeric(10,2),              -- % o monto fijo (null si es free_item)
-  free_product_id uuid references products(id), -- ej: prensa francesa, libra extra, etc.
-  is_active boolean default true,
+create table cashback_rules (
+  id uuid primary key default gen_random_uuid(),
+  name text not null,
+  rate_percent numeric(5,2) not null,
+  day_of_week int, -- 0=domingo...6=sábado, null=todos los días
+  start_date date,
+  end_date date,
+  min_purchase_amount numeric(10,2) default 0,
+  active boolean default true,
   created_at timestamptz default now()
 );
 
-create table loyalty_transactions (
-  id uuid primary key default uuid_generate_v4(),
+create table cashback_transactions (
+  id uuid primary key default gen_random_uuid(),
   customer_id uuid not null references customers(id),
   order_id uuid references orders(id),
-  type text not null,                      -- 'earned' | 'redeemed'
-  points int not null,
-  rule_id uuid references loyalty_rules(id),
+  rule_id uuid references cashback_rules(id),
+  type text not null check (type in ('earn','redeem','adjustment','expire')),
+  amount numeric(10,2) not null,
+  balance_after numeric(10,2) not null,
+  note text,
   created_at timestamptz default now()
 );
 
@@ -126,6 +129,20 @@ create table admin_users (
   created_at timestamptz default now()
 );
 
+create table retention_contacts (
+  id uuid primary key default uuid_generate_v4(),
+  customer_id uuid not null references customers(id),
+  contacted_at timestamptz default now(),
+  contacted_by uuid references admin_users(id),
+  note text
+);
+
+create or replace view customers_inactive as
+select c.*,
+  (select max(o.created_at) from orders o where o.customer_id = c.id) as last_order_at,
+  extract(day from now() - (select max(o.created_at) from orders o where o.customer_id = c.id))::int as days_inactive
+from customers c;
+
 -- ============================================================
 -- ROW LEVEL SECURITY (RLS)
 -- ============================================================
@@ -136,15 +153,16 @@ alter table categories enable row level security;
 alter table products enable row level security;
 alter table orders enable row level security;
 alter table order_items enable row level security;
-alter table loyalty_rules enable row level security;
-alter table loyalty_transactions enable row level security;
+alter table cashback_rules enable row level security;
+alter table cashback_transactions enable row level security;
 alter table admin_users enable row level security;
+alter table retention_contacts enable row level security;
 
 -- Lectura pública de catálogo/locations (para la tienda)
 create policy "public read locations" on locations for select using (is_active = true);
 create policy "public read categories" on categories for select using (true);
 create policy "public read products" on products for select using (is_available = true);
-create policy "public read loyalty rules" on loyalty_rules for select using (is_active = true);
+create policy "public read cashback rules" on cashback_rules for select using (active = true);
 
 -- customers, orders, whatsapp_verifications y admin se manejan vía
 -- service_role desde las API routes — no se exponen directo al cliente.
@@ -154,3 +172,7 @@ insert into categories (name, sort_order) values ('Utensilios', 10);
 insert into products (category_id, name, description, price)
 select id, 'Prensa francesa', 'Prensa francesa de vidrio, 350ml', 18.00
 from categories where name = 'Utensilios';
+
+-- ---------- SEED: regla base de cashback ----------
+insert into cashback_rules (name, rate_percent, active)
+values ('Base', 1.00, true);

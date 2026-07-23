@@ -50,10 +50,8 @@ WHATSAPP_WEBHOOK_VERIFY_TOKEN=algo-secreto  # lo inventás vos
 - **Landing** (`/`) — hero + CTA "Ordenar ahora", con dark/light mode.
 - **Flujo de orden**: `/order` → Pickup/Delivery → sucursal o dirección →
   teléfono → verificación por WhatsApp (gratis) → perfil automático.
-- **Motor de loyalty** (`lib/loyalty/engine.ts`): cuenta pedidos y aplica
-  las reglas activas configuradas en el portal.
-- **Portal Surreal** (`/portal`) — lista las reglas de loyalty configuradas
-  (ej: "Prensa francesa cada 15 pedidos", "10% de descuento cada 5 pedidos").
+- **Portal Surreal** (`/portal`) — lista las reglas de cashback configuradas
+  (% base + promociones por día o rango de fechas).
 - **Schema de Supabase** en `supabase/schema.sql` — single-tenant, con RLS.
 
 ## Lo que falta (de más fácil a más difícil)
@@ -65,7 +63,7 @@ WHATSAPP_WEBHOOK_VERIFY_TOKEN=algo-secreto  # lo inventás vos
    prensa francesa — con carrito.
 4. Checkout + Wompi — crear la orden en `pending_payment`, generar el
    link/widget de pago, y un webhook (`/api/webhooks/wompi`) que la marque
-   `paid` y dispare `loyalty_transactions`.
+   `paid` y dispare `cashback_transactions`.
 5. Formulario de reglas en el Portal (crear/editar/desactivar) — ahora
    mismo el portal solo lee.
 6. Auth de admin con Clerk en `/portal`.
