@@ -32,9 +32,9 @@ export async function POST(req: NextRequest) {
     if (message.type !== "text") continue;
 
     const fromNumber = normalizePhoneNumber(message.from);
-    const text = message.text?.body?.trim();
+    const text = message.text?.body?.trim().toUpperCase();
 
-    if (!text || !/^\d{6}$/.test(text)) continue; // no parece un código, se ignora
+    if (!text || !/^[A-Z0-9]{5}$/.test(text)) continue; // no parece un código, se ignora
 
     // Busca una verificación pendiente con ese código, sin importar
     // qué número escribió el cliente en el form (puede diferir del

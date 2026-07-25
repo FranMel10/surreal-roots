@@ -14,7 +14,7 @@ export async function POST(req: NextRequest) {
 
   const supabase = createServiceClient();
   const code = generateVerificationCode();
-  const expiresAt = new Date(Date.now() + 10 * 60 * 1000); // 10 minutos
+  const expiresAt = new Date(Date.now() + 5 * 60 * 1000); // 5 minutos
 
   const { data: verification, error } = await supabase
     .from("whatsapp_verifications")

@@ -7,8 +7,15 @@
  * siempre, sin importar el volumen.
  */
 
+// Sin 0/O/1/I/L — evita ambigüedad si el cliente lo retipea a mano.
+const CODE_CHARSET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+
 export function generateVerificationCode(): string {
-  return Math.floor(100000 + Math.random() * 900000).toString();
+  let code = "";
+  for (let i = 0; i < 5; i++) {
+    code += CODE_CHARSET[Math.floor(Math.random() * CODE_CHARSET.length)];
+  }
+  return code;
 }
 
 /**
