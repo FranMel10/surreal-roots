@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createServiceClient } from "@/lib/supabase/server";
+import { orderContextCookieValue, sessionCookieOptions, SESSION_COOKIE_NAMES } from "@/lib/session";
 
 export async function GET(req: NextRequest) {
   const verificationId = req.nextUrl.searchParams.get("id");
@@ -24,5 +25,18 @@ export async function GET(req: NextRequest) {
     .eq("phone_number", verification.matched_from_number)
     .single();
 
-  return NextResponse.json({ verified: true, customer });
+  const res = NextResponse.json({ verified: true, customer });
+
+  if (customer) {
+    res.cookies.set(SESSION_COOKIE_NAMES.customerId, customer.id, sessionCookieOptions());
+
+    const locationId = req.nextUrl.searchParams.get("location");
+    const address = req.nextUrl.searchParams.get("address");
+    const orderContext = orderContextCookieValue({ locationId, address });
+    if (orderContext) {
+      res.cookies.set(SESSION_COOKIE_NAMES.orderContext, orderContext, sessionCookieOptions());
+    }
+  }
+
+  return res;
 }

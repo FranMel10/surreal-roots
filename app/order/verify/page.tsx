@@ -14,7 +14,13 @@ function VerifyContent() {
     if (!verificationId) return;
 
     const interval = setInterval(async () => {
-      const res = await fetch(`/api/auth/check-verification?id=${verificationId}`);
+      const qs = new URLSearchParams({ id: verificationId });
+      const location = params.get("location");
+      const address = params.get("address");
+      if (location) qs.set("location", location);
+      if (address) qs.set("address", address);
+
+      const res = await fetch(`/api/auth/check-verification?${qs.toString()}`);
       const data = await res.json();
       if (data.verified) {
         setStatus("verified");
@@ -24,7 +30,7 @@ function VerifyContent() {
     }, 2000);
 
     return () => clearInterval(interval);
-  }, [verificationId, router]);
+  }, [verificationId, params, router]);
 
   return (
     <div className="max-w-xs mx-auto text-center">
