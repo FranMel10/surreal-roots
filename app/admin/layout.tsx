@@ -1,0 +1,25 @@
+import Link from "next/link";
+
+export default function AdminLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="min-h-screen bg-[var(--bg)] text-[var(--fg)]">
+      <div className="bg-clay text-cream text-sm text-center px-4 py-2">
+        ⚠ Esta ruta (/admin) todavía no tiene autenticación — no compartas esta URL.
+      </div>
+
+      <header className="px-6 py-4 border-b border-[var(--border)] flex items-center gap-6">
+        <h1 className="font-display text-lg">Admin — Surreal Roots</h1>
+        <nav className="flex gap-4 text-sm">
+          <Link href="/admin/productos" className="hover:text-clay transition-colors">
+            Productos
+          </Link>
+          <Link href="/admin/categorias" className="hover:text-clay transition-colors">
+            Categorías
+          </Link>
+        </nav>
+      </header>
+
+      <main>{children}</main>
+    </div>
+  );
+}
