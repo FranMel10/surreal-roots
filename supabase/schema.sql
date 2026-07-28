@@ -28,7 +28,8 @@ create table customers (
   name text,
   created_at timestamptz default now(),
   last_order_at timestamptz,
-  cashback_balance numeric(10,2) default 0
+  cashback_balance numeric(10,2) default 0,
+  total_earned numeric(10,2) default 0  -- histórico acumulado, nunca baja
 );
 
 -- ---------- VERIFICACIÓN por WhatsApp (flujo inverso, costo cero) ----------
@@ -181,4 +182,26 @@ from categories where name = 'Utensilios';
 
 -- ---------- SEED: regla base de cashback ----------
 insert into cashback_rules (name, rate_percent, active)
-values ('Base', 1.00, true);
+values ('Base', 5.00, true);
+
+-- ============================================================
+-- FUNCIONES
+-- ============================================================
+-- Incremento atómico de balance — usado por el webhook de Wompi al
+-- acreditar cashback. Ver migración 20260728023828 para el detalle.
+create or replace function increment_cashback_balance(p_customer_id uuid, p_amount numeric)
+returns numeric
+language plpgsql
+as $$
+declare
+  v_new_balance numeric;
+begin
+  update customers
+  set cashback_balance = cashback_balance + p_amount,
+      total_earned = total_earned + greatest(p_amount, 0)
+  where id = p_customer_id
+  returning cashback_balance into v_new_balance;
+
+  return v_new_balance;
+end;
+$$;

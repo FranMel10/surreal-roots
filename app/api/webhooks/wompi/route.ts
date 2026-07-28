@@ -2,6 +2,8 @@ import { createHmac, timingSafeEqual } from "crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { createServiceClient } from "@/lib/supabase/server";
 
+type ServiceClient = ReturnType<typeof createServiceClient>;
+
 // https://docs.wompi.sv/webhook/validar-webhook — el header wompi_hash es el
 // HMAC-SHA256 (hex) del body crudo, usando el API Secret como clave. Hay que
 // leer el body como texto ANTES de parsearlo: si se re-serializa el JSON el
@@ -31,6 +33,88 @@ type WompiWebhookPayload = {
     IdentificadorEnlaceComercio: string;
   };
 };
+
+type CashbackRule = {
+  id: string;
+  rate_percent: number;
+  day_of_week: number | null;
+  start_date: string | null;
+  end_date: string | null;
+  min_purchase_amount: number;
+};
+
+// cashback_rules soporta promos por día de semana / rango de fechas / monto
+// mínimo (ver Portal Surreal). Entre las reglas activas que aplican hoy para
+// este total, se usa la de mayor rate_percent.
+async function pickApplicableCashbackRule(
+  supabase: ServiceClient,
+  orderTotal: number
+): Promise<CashbackRule | null> {
+  const { data: rules } = await supabase
+    .from("cashback_rules")
+    .select("id, rate_percent, day_of_week, start_date, end_date, min_purchase_amount")
+    .eq("active", true);
+
+  if (!rules || rules.length === 0) return null;
+
+  const today = new Date();
+  const todayIso = today.toISOString().slice(0, 10);
+  const dayOfWeek = today.getDay(); // 0=domingo...6=sábado, igual que la columna
+
+  const applicable = (rules as CashbackRule[]).filter((rule) => {
+    if (rule.day_of_week != null && rule.day_of_week !== dayOfWeek) return false;
+    if (rule.start_date && todayIso < rule.start_date) return false;
+    if (rule.end_date && todayIso > rule.end_date) return false;
+    if (rule.min_purchase_amount != null && orderTotal < rule.min_purchase_amount) return false;
+    return true;
+  });
+
+  if (applicable.length === 0) return null;
+
+  return applicable.reduce((best, rule) => (rule.rate_percent > best.rate_percent ? rule : best));
+}
+
+// Acredita cashback para una orden recién marcada 'paid'. Nunca debe hacer
+// fallar el webhook: si algo sale mal acá, se loguea con el order_id para
+// corregirlo a mano — el pago ya quedó registrado igual.
+async function awardCashback(
+  supabase: ServiceClient,
+  order: { id: string; customer_id: string; total: number }
+) {
+  const rule = await pickApplicableCashbackRule(supabase, order.total);
+  if (!rule) {
+    console.warn(`Cashback: ninguna regla activa aplica para la orden ${order.id}, no se acredita nada.`);
+    return;
+  }
+
+  const amount = Math.round(order.total * (rule.rate_percent / 100) * 100) / 100;
+  if (amount <= 0) return;
+
+  const { data: newBalance, error: balanceError } = await supabase.rpc("increment_cashback_balance", {
+    p_customer_id: order.customer_id,
+    p_amount: amount,
+  });
+
+  if (balanceError || newBalance == null) {
+    console.error(`Cashback: no se pudo acreditar balance para la orden ${order.id}:`, balanceError);
+    return;
+  }
+
+  const { error: txError } = await supabase.from("cashback_transactions").insert({
+    customer_id: order.customer_id,
+    order_id: order.id,
+    rule_id: rule.id,
+    type: "earn",
+    amount,
+    balance_after: newBalance,
+  });
+
+  if (txError) {
+    // El balance ya se incrementó pero la transacción no quedó registrada —
+    // requiere revisión manual con este order_id.
+    console.error(`Cashback: balance acreditado pero falló el registro de la transacción para la orden ${order.id}:`, txError);
+  }
+}
 
 export async function POST(req: NextRequest) {
   const rawBody = await req.text();
@@ -71,7 +155,19 @@ export async function POST(req: NextRequest) {
       ? query.eq("identificador_enlace_comercio", identificadorEnlaceComercio)
       : query.eq("id_enlace_wompi", idEnlaceWompi as string);
 
-    await query;
+    const { data: updatedOrders, error: updateError } = await query.select("id, customer_id, total");
+
+    // Si no hubo fila afectada (orden no encontrada o ya estaba 'paid' por
+    // una entrega duplicada del webhook) no se acredita cashback de nuevo.
+    const order = !updateError && updatedOrders?.length === 1 ? updatedOrders[0] : null;
+
+    if (order) {
+      try {
+        await awardCashback(supabase, order);
+      } catch (err) {
+        console.error(`Cashback: error inesperado procesando la orden ${order.id}:`, err);
+      }
+    }
   }
 
   return NextResponse.json({ received: true });
