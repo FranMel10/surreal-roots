@@ -80,9 +80,12 @@ create table orders (
   total numeric(10,2) not null,
   status order_status default 'pending_payment',
   wompi_transaction_id text,
+  identificador_enlace_comercio text,  -- correlaciona con el webhook de Wompi
+  id_enlace_wompi text,
   points_earned int default 0,
   reward_redeemed_id uuid,
-  created_at timestamptz default now()
+  created_at timestamptz default now(),
+  updated_at timestamptz default now()
 );
 
 create table order_items (
@@ -93,6 +96,9 @@ create table order_items (
   unit_price numeric(10,2) not null,
   notes text
 );
+
+create index if not exists idx_orders_identificador_enlace_comercio
+  on orders (identificador_enlace_comercio);
 
 -- ============================================================
 -- CASHBACK ENGINE — configurable desde el Portal Surreal

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { createServiceClient } from "@/lib/supabase/server";
 import { getCustomerIdFromCookies, getOrderContextFromCookies } from "@/lib/session";
+import { crearEnlacePago } from "@/lib/wompi";
 
 const bodySchema = z.object({
   items: z
@@ -78,5 +79,35 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "No se pudo guardar el detalle del pedido" }, { status: 500 });
   }
 
-  return NextResponse.json({ orderId: order.id });
+  // El pedido ya quedó guardado en pending_payment aunque falle lo que
+  // sigue: no hacemos rollback por un error de Wompi, el checkout puede
+  // reintentar el pago después sin perder la orden ni su detalle.
+  const identificadorEnlaceComercio = `order-${order.id}`;
+  const origin = req.nextUrl.origin;
+
+  let urlEnlace: string | null = null;
+
+  try {
+    const enlace = await crearEnlacePago({
+      identificadorEnlaceComercio,
+      monto: subtotal,
+      nombreProducto: "Pedido Surreal Roots Coffee",
+      urlRedirect: `${origin}/confirmacion/${order.id}`,
+      urlWebhook: `${origin}/api/webhooks/wompi`,
+    });
+
+    urlEnlace = enlace.urlEnlace;
+
+    await supabase
+      .from("orders")
+      .update({
+        identificador_enlace_comercio: identificadorEnlaceComercio,
+        id_enlace_wompi: String(enlace.idEnlace),
+      })
+      .eq("id", order.id);
+  } catch (err) {
+    console.error(`No se pudo crear el enlace de pago para la orden ${order.id}:`, err);
+  }
+
+  return NextResponse.json({ orderId: order.id, urlEnlace });
 }

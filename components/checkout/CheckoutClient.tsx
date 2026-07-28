@@ -30,9 +30,17 @@ export function CheckoutClient({ fulfillmentLabel }: { fulfillmentLabel: string 
       return;
     }
 
-    const { orderId } = await res.json();
+    const { urlEnlace } = await res.json();
+
+    if (!urlEnlace) {
+      // La orden ya quedó guardada (pending_payment) del lado del servidor;
+      // no navegamos ni limpiamos el carrito para permitir reintentar.
+      setError("No se pudo procesar el pago. Intentá de nuevo en unos segundos.");
+      return;
+    }
+
     clear();
-    router.push(`/confirmacion/${orderId}`);
+    window.location.assign(urlEnlace);
   }
 
   if (items.length === 0) {
