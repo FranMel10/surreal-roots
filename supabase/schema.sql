@@ -211,6 +211,15 @@ insert into products (category_id, name, description, price, sort_order, is_avai
 select id, 'Cold Brew de Naranja', 'Cold brew de 12 horas con un giro cítrico único.', 1.25, 3, true
 from categories where name = 'Café para tomar';
 
+-- ---------- SEED: sucursales Credisa ----------
+-- Nota: no incluye "Pastelería Fernando's Cakes", que se cargó directo en
+-- Supabase y no está trackeada acá ni en ninguna migración.
+insert into locations (name, address) values
+  ('Súper Tienda Credisa', 'Av Coatepeque y pje Jiboa, Col. Ciudad Credisa, Soyapango');
+
+insert into locations (name, address, supports_delivery) values
+  ('Feria Credisa Emprende', 'Colonia Ciudad Credisa, Soyapango', false);
+
 -- ---------- SEED: regla base de cashback ----------
 insert into cashback_rules (name, rate_percent, active)
 values ('Base', 5.00, true);
