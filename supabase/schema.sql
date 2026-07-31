@@ -174,11 +174,42 @@ create policy "public read cashback rules" on cashback_rules for select using (a
 -- customers, orders, whatsapp_verifications y admin se manejan vía
 -- service_role desde las API routes — no se exponen directo al cliente.
 
--- ---------- SEED: ejemplo de producto tipo utensilio ----------
-insert into categories (name, sort_order) values ('Utensilios', 10);
-insert into products (category_id, name, description, price)
-select id, 'Prensa francesa', 'Prensa francesa de vidrio, 350ml', 18.00
-from categories where name = 'Utensilios';
+-- ---------- SEED: catálogo inicial de la tienda ----------
+insert into categories (name, sort_order) values ('Café para tomar', 0);
+insert into categories (name, sort_order) values ('Café por libra', 1);
+insert into categories (name, sort_order) values ('Utensilios de café', 10);
+
+insert into products (category_id, name, description, price, sort_order)
+select id, 'Prensa francesa', 'Prensa francesa de vidrio, 350ml', 15.00, 0
+from categories where name = 'Utensilios de café';
+
+insert into products (category_id, name, description, price, sort_order)
+select id, 'Café Clásico', 'Nuestra mezcla de todos los días, tueste medio.', 8.00, 0
+from categories where name = 'Café por libra';
+
+insert into products (category_id, name, description, price, sort_order)
+select id, 'Café Pacamara', 'Variedad Pacamara de altura, notas afrutadas.', 8.00, 1
+from categories where name = 'Café por libra';
+
+insert into products (category_id, name, description, price, sort_order)
+select id, 'Café de Temporada', 'Lote especial rotativo, consultá el origen actual.', 8.00, 2
+from categories where name = 'Café por libra';
+
+insert into products (category_id, name, description, price, sort_order, is_available)
+select id, 'Café Caliente', 'Nuestro espresso de la casa, recién hecho.', 0.50, 0, true
+from categories where name = 'Café para tomar';
+
+insert into products (category_id, name, description, price, sort_order, is_available)
+select id, 'Café Helado', 'Café frío sobre hielo, refrescante todo el día.', 1.00, 1, true
+from categories where name = 'Café para tomar';
+
+insert into products (category_id, name, description, price, sort_order, is_available)
+select id, 'Cold Brew de Moca', 'Cold brew de 12 horas con un toque de chocolate.', 1.25, 2, true
+from categories where name = 'Café para tomar';
+
+insert into products (category_id, name, description, price, sort_order, is_available)
+select id, 'Cold Brew de Naranja', 'Cold brew de 12 horas con un giro cítrico único.', 1.25, 3, true
+from categories where name = 'Café para tomar';
 
 -- ---------- SEED: regla base de cashback ----------
 insert into cashback_rules (name, rate_percent, active)
