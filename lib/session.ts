@@ -6,7 +6,15 @@ import { cookies } from "next/headers";
 // /checkout no dependan de query params que se pierden entre navegaciones.
 const CUSTOMER_COOKIE = "sr_customer_id";
 const ORDER_CONTEXT_COOKIE = "sr_order_context";
-const COOKIE_MAX_AGE = 60 * 60 * 2; // 2 horas, alcanza para completar un pedido
+
+// sr_customer_id identifica al cliente para todo /portal (dashboard,
+// cashback, historial) — tiene que sobrevivir días, no solo un pedido.
+const CUSTOMER_COOKIE_MAX_AGE = 60 * 60 * 24 * 30; // 30 días
+
+// sr_order_context es solo pickup/delivery elegido para EL pedido que se
+// está armando ahora mismo — vive poco a propósito, no debe arrastrarse
+// entre visitas separadas.
+const ORDER_CONTEXT_COOKIE_MAX_AGE = 60 * 60 * 2; // 2 horas
 
 export type OrderContext =
   | { type: "pickup"; locationId: string }
@@ -25,14 +33,21 @@ export function orderContextCookieValue(params: {
   return null;
 }
 
-export function sessionCookieOptions() {
+function baseCookieOptions() {
   return {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax" as const,
     path: "/",
-    maxAge: COOKIE_MAX_AGE,
   };
+}
+
+export function customerSessionCookieOptions() {
+  return { ...baseCookieOptions(), maxAge: CUSTOMER_COOKIE_MAX_AGE };
+}
+
+export function orderContextCookieOptions() {
+  return { ...baseCookieOptions(), maxAge: ORDER_CONTEXT_COOKIE_MAX_AGE };
 }
 
 export const SESSION_COOKIE_NAMES = {

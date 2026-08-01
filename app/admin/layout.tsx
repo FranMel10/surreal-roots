@@ -16,6 +16,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           <Link href="/admin/categorias" className="hover:text-clay transition-colors">
             Categorías
           </Link>
+          <Link href="/admin/cashback-rules" className="hover:text-clay transition-colors">
+            Cashback rules
+          </Link>
         </nav>
       </header>
 
