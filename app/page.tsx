@@ -6,7 +6,7 @@ export default function HomePage() {
     <div className="bg-[var(--bg)] text-[var(--fg)] min-h-screen">
       <header className="flex items-center justify-between px-6 py-4 border-b border-[var(--border)]">
         <span className="font-display text-xl tracking-tight">Surreal Roots</span>
-        <nav className="hidden sm:flex items-center gap-6 text-sm">
+        <nav className="flex items-center gap-6 text-sm">
           <Link href="/menu">Menú</Link>
           <Link href="/portal">Portal</Link>
         </nav>
