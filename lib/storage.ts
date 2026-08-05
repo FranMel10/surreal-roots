@@ -1,11 +1,16 @@
 import { createServiceClient } from "@/lib/supabase/server";
 
 const PRODUCT_IMAGES_BUCKET = "product-images";
+const ALLIED_LOGOS_BUCKET = "allied-logos";
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024; // 5MB
 
-export async function uploadProductImage(
+// Subida genérica a un bucket público. Las validaciones (tipo y peso) viven
+// acá y no en el form: el form es "use client" y cualquiera puede postear a
+// la API directo.
+async function uploadImage(
   supabase: ReturnType<typeof createServiceClient>,
-  file: File
+  file: File,
+  bucket: string
 ): Promise<string> {
   if (!file.type.startsWith("image/")) {
     throw new Error("El archivo debe ser una imagen");
@@ -17,7 +22,7 @@ export async function uploadProductImage(
   const safeName = file.name.replace(/[^a-zA-Z0-9.\-_]/g, "_");
   const path = `${Date.now()}-${safeName}`;
 
-  const { error } = await supabase.storage.from(PRODUCT_IMAGES_BUCKET).upload(path, file, {
+  const { error } = await supabase.storage.from(bucket).upload(path, file, {
     contentType: file.type,
     upsert: false,
   });
@@ -26,6 +31,20 @@ export async function uploadProductImage(
     throw new Error(`No se pudo subir la imagen: ${error.message}`);
   }
 
-  const { data } = supabase.storage.from(PRODUCT_IMAGES_BUCKET).getPublicUrl(path);
+  const { data } = supabase.storage.from(bucket).getPublicUrl(path);
   return data.publicUrl;
+}
+
+export async function uploadProductImage(
+  supabase: ReturnType<typeof createServiceClient>,
+  file: File
+): Promise<string> {
+  return uploadImage(supabase, file, PRODUCT_IMAGES_BUCKET);
+}
+
+export async function uploadAlliedLogo(
+  supabase: ReturnType<typeof createServiceClient>,
+  file: File
+): Promise<string> {
+  return uploadImage(supabase, file, ALLIED_LOGOS_BUCKET);
 }

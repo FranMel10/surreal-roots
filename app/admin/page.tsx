@@ -20,6 +20,16 @@ export default function AdminHomePage() {
         <p className="font-medium text-lg mb-1">Categorías</p>
         <p className="text-sm text-espresso-400 dark:text-espresso-100">Nombre y orden de despliegue</p>
       </Link>
+
+      <Link
+        href="/admin/aliados"
+        className="rounded-md border border-[var(--border)] bg-[var(--card)] p-6 hover:border-clay transition-colors"
+      >
+        <p className="font-medium text-lg mb-1">Comercios aliados</p>
+        <p className="text-sm text-espresso-400 dark:text-espresso-100">
+          Directorio, beneficios cruzados y referidos
+        </p>
+      </Link>
     </div>
   );
 }

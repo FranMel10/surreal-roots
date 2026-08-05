@@ -151,6 +151,75 @@ select c.*,
 from customers c;
 
 -- ============================================================
+-- COMERCIOS ALIADOS — directorio, beneficios cruzados y referidos
+-- Ver migración 20260804205845 para el detalle de cada decisión.
+-- ============================================================
+create table allied_businesses (
+  id uuid primary key default gen_random_uuid(),
+  name text not null,
+  slug text unique not null,              -- URLs legibles: /aliados/fernandos-cakes
+  description text,
+  category text,                          -- texto libre: categories es del catálogo de productos
+  logo_url text,
+  address text,
+  latitude numeric(9,6),
+  longitude numeric(9,6),
+  contact_phone text,
+  contact_whatsapp text,
+  instagram_url text,
+  referral_code text unique,              -- uno por negocio, ej 'FERNANDOS'
+  is_active boolean default true,
+  sort_order int default 0,
+  created_at timestamptz default now()
+);
+
+create index idx_allied_businesses_active_sort
+  on allied_businesses (is_active, sort_order);
+
+create table allied_benefits (
+  id uuid primary key default gen_random_uuid(),
+  business_id uuid not null references allied_businesses(id) on delete cascade,
+  title text not null,                    -- ej '10% de descuento'
+  description text,                       -- condiciones
+  starts_on date,                         -- null = sin vigencia definida
+  ends_on date,
+  is_active boolean default true,
+  created_at timestamptz default now()
+);
+
+create index idx_allied_benefits_business_id on allied_benefits (business_id);
+
+-- Reclamo v1: código corto de un solo uso, validado a mano desde
+-- /admin/aliados/validar. redeemed_at null = emitido pero sin usar.
+create table benefit_redemptions (
+  id uuid primary key default gen_random_uuid(),
+  benefit_id uuid not null references allied_benefits(id) on delete cascade,
+  customer_id uuid not null references customers(id),
+  code text unique not null,              -- ej 'SR-4F2K9'
+  issued_at timestamptz default now(),
+  expires_at timestamptz not null,
+  redeemed_at timestamptz,
+  redeemed_note text
+);
+
+create index idx_benefit_redemptions_customer_id on benefit_redemptions (customer_id);
+create index idx_benefit_redemptions_benefit_id on benefit_redemptions (benefit_id);
+
+-- Los dos sentidos del referido en una sola tabla vía direction.
+create table referrals (
+  id uuid primary key default gen_random_uuid(),
+  direction text not null check (direction in ('sr_to_ally', 'ally_to_sr')),
+  business_id uuid not null references allied_businesses(id) on delete cascade,
+  customer_id uuid references customers(id),   -- nullable: el clic puede preceder al login
+  referral_code text,                          -- denormalizado a propósito
+  source text,                                 -- 'benefit_claim' | 'link'
+  order_id uuid references orders(id),
+  created_at timestamptz default now()
+);
+
+create index idx_referrals_business_id on referrals (business_id);
+
+-- ============================================================
 -- ROW LEVEL SECURITY (RLS)
 -- ============================================================
 alter table locations enable row level security;
@@ -164,6 +233,10 @@ alter table cashback_rules enable row level security;
 alter table cashback_transactions enable row level security;
 alter table admin_users enable row level security;
 alter table retention_contacts enable row level security;
+alter table allied_businesses enable row level security;
+alter table allied_benefits enable row level security;
+alter table benefit_redemptions enable row level security;
+alter table referrals enable row level security;
 
 -- Lectura pública de catálogo/locations (para la tienda)
 create policy "public read locations" on locations for select using (is_active = true);
@@ -171,8 +244,14 @@ create policy "public read categories" on categories for select using (true);
 create policy "public read products" on products for select using (is_available = true);
 create policy "public read cashback rules" on cashback_rules for select using (active = true);
 
+-- Directorio de aliados y sus beneficios: /aliados es pública.
+create policy "public read allied businesses" on allied_businesses for select using (is_active = true);
+create policy "public read allied benefits" on allied_benefits for select using (is_active = true);
+
 -- customers, orders, whatsapp_verifications y admin se manejan vía
 -- service_role desde las API routes — no se exponen directo al cliente.
+-- benefit_redemptions y referrals tampoco llevan policy: un cliente no
+-- debe poder leer los códigos de otro ni el tráfico de referidos.
 
 -- ---------- SEED: catálogo inicial de la tienda ----------
 insert into categories (name, sort_order) values ('Café para tomar', 0);
@@ -257,3 +336,12 @@ on conflict (id) do nothing;
 create policy "Public read product-images"
 on storage.objects for select
 using (bucket_id = 'product-images');
+
+-- Bucket público de logos de comercios aliados, usado por /admin/aliados.
+insert into storage.buckets (id, name, public)
+values ('allied-logos', 'allied-logos', true)
+on conflict (id) do nothing;
+
+create policy "Public read allied-logos"
+on storage.objects for select
+using (bucket_id = 'allied-logos');

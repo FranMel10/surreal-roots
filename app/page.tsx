@@ -8,6 +8,7 @@ export default function HomePage() {
         <span className="font-display text-xl tracking-tight">Surreal Roots</span>
         <nav className="flex items-center gap-6 text-sm">
           <Link href="/menu">Menú</Link>
+          <Link href="/aliados">Aliados</Link>
           <Link href="/portal">Portal</Link>
         </nav>
         <ThemeToggle />

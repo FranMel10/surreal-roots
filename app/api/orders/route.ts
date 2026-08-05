@@ -1,8 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { createServiceClient } from "@/lib/supabase/server";
-import { getCustomerIdFromCookies, getOrderContextFromCookies } from "@/lib/session";
+import {
+  getCustomerIdFromCookies,
+  getOrderContextFromCookies,
+  getReferralCodeFromCookies,
+  SESSION_COOKIE_NAMES,
+} from "@/lib/session";
 import { crearEnlacePago } from "@/lib/wompi";
+import { attributeAllyReferral } from "@/lib/allied/referrals";
 
 const bodySchema = z.object({
   items: z
@@ -79,6 +85,20 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "No se pudo guardar el detalle del pedido" }, { status: 500 });
   }
 
+  // Referido aliado → Surreal Roots. Va acá, con la orden ya guardada, para
+  // que la fila apunte a una conversión real. No bloquea el checkout: si
+  // falla el tracking, el pedido sigue su curso.
+  const referralCode = getReferralCodeFromCookies();
+  let clearReferralCookie = false;
+
+  if (referralCode) {
+    clearReferralCookie = await attributeAllyReferral(supabase, {
+      referralCode,
+      customerId,
+      orderId: order.id,
+    });
+  }
+
   // El pedido ya quedó guardado en pending_payment aunque falle lo que
   // sigue: no hacemos rollback por un error de Wompi, el checkout puede
   // reintentar el pago después sin perder la orden ni su detalle.
@@ -109,5 +129,13 @@ export async function POST(req: NextRequest) {
     console.error(`No se pudo crear el enlace de pago para la orden ${order.id}:`, err);
   }
 
-  return NextResponse.json({ orderId: order.id, urlEnlace });
+  const res = NextResponse.json({ orderId: order.id, urlEnlace });
+
+  // Un referido se atribuye una sola vez: ya registrado, la cookie no debe
+  // seguir contando los pedidos siguientes como referidos del aliado.
+  if (clearReferralCookie) {
+    res.cookies.set(SESSION_COOKIE_NAMES.referral, "", { path: "/", maxAge: 0 });
+  }
+
+  return res;
 }

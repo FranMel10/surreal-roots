@@ -8,14 +8,16 @@ import { DailyActivityCard } from "@/components/portal/DailyActivityCard";
 import { RewardCarousel } from "@/components/portal/RewardCarousel";
 import { RecentActivityCard } from "@/components/portal/RecentActivityCard";
 import { ComingSoonOverlay } from "@/components/portal/ComingSoonOverlay";
+import { AlliedBusinessesCard } from "@/components/portal/AlliedBusinessesCard";
 
 export default async function PortalHomePage() {
   const customerId = getCustomerIdFromCookies()!; // el layout ya garantiza que existe
 
   const supabase = createServiceClient();
-  const [{ data: customer }, latestOrder] = await Promise.all([
+  const [{ data: customer }, latestOrder, { count: alliedCount }] = await Promise.all([
     supabase.from("customers").select("cashback_balance, total_earned").eq("id", customerId).single(),
     getLatestPaidOrder(customerId),
+    supabase.from("allied_businesses").select("id", { count: "exact", head: true }).eq("is_active", true),
   ]);
 
   return (
@@ -23,6 +25,8 @@ export default async function PortalHomePage() {
       <HeroCard />
 
       <WalletCard balance={customer?.cashback_balance ?? 0} totalEarned={customer?.total_earned ?? 0} />
+
+      <AlliedBusinessesCard businessCount={alliedCount ?? 0} />
 
       <ComingSoonOverlay message="Programa de puntos — Aún en construcción 🚧">
         <ProgressCard title="Programa de puntos" subtitle="Próximamente" />

@@ -7,6 +7,11 @@ import { cookies } from "next/headers";
 const CUSTOMER_COOKIE = "sr_customer_id";
 const ORDER_CONTEXT_COOKIE = "sr_order_context";
 
+// sr_referral guarda el código del comercio aliado que mandó a esta persona
+// (la setea /aliados/ref/[code]). Se lee al crear la orden para atribuir el
+// referido y se borra ahí mismo.
+const REFERRAL_COOKIE = "sr_referral";
+
 // sr_customer_id identifica al cliente para todo /portal (dashboard,
 // cashback, historial) — tiene que sobrevivir días, no solo un pedido.
 const CUSTOMER_COOKIE_MAX_AGE = 60 * 60 * 24 * 30; // 30 días
@@ -15,6 +20,10 @@ const CUSTOMER_COOKIE_MAX_AGE = 60 * 60 * 24 * 30; // 30 días
 // está armando ahora mismo — vive poco a propósito, no debe arrastrarse
 // entre visitas separadas.
 const ORDER_CONTEXT_COOKIE_MAX_AGE = 60 * 60 * 2; // 2 horas
+
+// El aliado comparte su link una vez y la persona puede tardar días en
+// ordenar — la atribución tiene que sobrevivir eso, como la sesión.
+const REFERRAL_COOKIE_MAX_AGE = 60 * 60 * 24 * 30; // 30 días
 
 export type OrderContext =
   | { type: "pickup"; locationId: string }
@@ -50,13 +59,22 @@ export function orderContextCookieOptions() {
   return { ...baseCookieOptions(), maxAge: ORDER_CONTEXT_COOKIE_MAX_AGE };
 }
 
+export function referralCookieOptions() {
+  return { ...baseCookieOptions(), maxAge: REFERRAL_COOKIE_MAX_AGE };
+}
+
 export const SESSION_COOKIE_NAMES = {
   customerId: CUSTOMER_COOKIE,
   orderContext: ORDER_CONTEXT_COOKIE,
+  referral: REFERRAL_COOKIE,
 };
 
 export function getCustomerIdFromCookies(): string | null {
   return cookies().get(CUSTOMER_COOKIE)?.value ?? null;
+}
+
+export function getReferralCodeFromCookies(): string | null {
+  return cookies().get(REFERRAL_COOKIE)?.value ?? null;
 }
 
 export function getOrderContextFromCookies(): OrderContext | null {
