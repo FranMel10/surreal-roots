@@ -138,28 +138,50 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ received: true }); // no trae con qué correlacionar, se ignora
   }
 
-  if (payload.ResultadoTransaccion === "ExitosaAprobada") {
+ if (payload.ResultadoTransaccion === "ExitosaAprobada") {
     const supabase = createServiceClient();
-    let query = supabase
-      .from("orders")
-      .update({
-        status: "paid",
-        wompi_transaction_id: payload.IdTransaccion,
-        updated_at: new Date().toISOString(),
-      })
-      .eq("status", "pending_payment"); // evita reprocesar si el webhook llega duplicado
 
-    // .eq() en vez de .or() con string interpolado: el valor viene del
-    // payload externo y no queremos construir sintaxis de filtro a mano.
-    query = identificadorEnlaceComercio
-      ? query.eq("identificador_enlace_comercio", identificadorEnlaceComercio)
-      : query.eq("id_enlace_wompi", idEnlaceWompi as string);
+    // Busca por el identificador exacto de Wompi, sin filtrar todavía por
+    // status — así se detecta tanto el caso normal (pending_payment) como
+    // el caso raro donde el cliente reintentó y esta orden ya quedó
+    // 'abandoned' antes de que este webhook llegara.
+    let findQuery = supabase.from("orders").select("id, customer_id, total, status");
 
-    const { data: updatedOrders, error: updateError } = await query.select("id, customer_id, total");
+    findQuery = identificadorEnlaceComercio
+      ? findQuery.eq("identificador_enlace_comercio", identificadorEnlaceComercio)
+      : findQuery.eq("id_enlace_wompi", idEnlaceWompi as string);
 
-    // Si no hubo fila afectada (orden no encontrada o ya estaba 'paid' por
-    // una entrega duplicada del webhook) no se acredita cashback de nuevo.
-    const order = !updateError && updatedOrders?.length === 1 ? updatedOrders[0] : null;
+    const { data: existingOrder } = await findQuery.maybeSingle();
+
+    let order: { id: string; customer_id: string; total: number } | null = null;
+
+    if (existingOrder && existingOrder.status !== "paid") {
+      // Cubre tanto 'pending_payment' (caso normal) como 'abandoned' (el
+      // cliente reintentó, pero este pago sí se procesó realmente): el
+      // pago es real, así que la orden se marca pagada sin importar en
+      // cuál de los dos estados haya quedado.
+      const { data: updated, error: updateError } = await supabase
+        .from("orders")
+        .update({
+          status: "paid",
+          wompi_transaction_id: payload.IdTransaccion,
+          updated_at: new Date().toISOString(),
+        })
+        .eq("id", existingOrder.id)
+        .neq("status", "paid") // evita reprocesar si el webhook llega duplicado
+        .select("id, customer_id, total")
+        .maybeSingle();
+
+      if (!updateError && updated) {
+        order = updated;
+
+        if (existingOrder.status === "abandoned") {
+          console.warn(
+            `Pago recuperado: la orden ${order.id} estaba 'abandoned' por un reintento, pero este pago sí se procesó. Se marcó como paid.`
+          );
+        }
+      }
+    }
 
     if (order) {
       try {

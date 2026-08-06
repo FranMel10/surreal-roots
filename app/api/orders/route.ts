@@ -57,7 +57,18 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Los productos del carrito ya no están disponibles" }, { status: 400 });
   }
 
+  // Si el cliente ya tiene una orden sin pagar (pago falló, cerró la app,
+  // reintentó), se abandona antes de crear la nueva — evita que queden
+  // filas duplicadas vivas en pending_payment por cada reintento.
+  
+  await supabase
+    .from("orders")
+    .update({ status: "abandoned", updated_at: new Date().toISOString() })
+    .eq("customer_id", customerId)
+    .eq("status", "pending_payment");
+
   const subtotal = orderItems.reduce((sum, item) => sum + item.unit_price * item.quantity, 0);
+
 
   const { data: order, error } = await supabase
     .from("orders")
