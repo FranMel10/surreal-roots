@@ -1,0 +1,10 @@
+[33mac0cf5d[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmain[m[33m)[m Fix: evitar ordenes duplicadas en pending_payment al reintentar pago
+[33m1a61b71[m Día 6: comercios aliados (directorio, beneficios, referidos)
+[33m72084e6[m[33m ([m[1;31morigin/main[m[33m)[m fix: show landing nav links on mobile
+[33m9e41d23[m feat: customer portal dashboard with real cashback, order history, and coming-soon placeholders
+[33m9f9ca39[m fix: handle Wompi redirect with query params on confirmation page
+[33m889ad6d[m chore: ignore .vercel and broaden .env pattern in .gitignore
+[33m6d810db[m feat: add Súper Tienda Credisa and Feria Credisa Emprende locations
+[33m74ca2f7[m feat: add drinks category (hot/iced coffee, cold brew) for low-value payment test
+[33mde10a50[m feat: admin panel for products and categories (no auth yet)
+[33maac50f9[m feat: automatic cashback award on payment confirmation
