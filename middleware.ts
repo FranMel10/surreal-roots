@@ -1,9 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { ADMIN_SESSION_COOKIE, verifyAdminSessionToken } from "@/lib/adminAuth";
 
-// Protege /admin/* y /api/admin/* excepto la página y la API de login (si
-// esas también exigieran el cookie, nadie podría loguearse).
-export function middleware(req: NextRequest) {
+export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
   const isLoginPage = pathname === "/admin/login";
   const isLoginApi = pathname === "/api/admin/login";
@@ -12,7 +10,7 @@ export function middleware(req: NextRequest) {
 
   const token = req.cookies.get(ADMIN_SESSION_COOKIE)?.value;
 
-  if (!verifyAdminSessionToken(token)) {
+  if (!(await verifyAdminSessionToken(token))) {
     if (pathname.startsWith("/api/admin")) {
       return NextResponse.json({ error: "No autorizado" }, { status: 401 });
     }
