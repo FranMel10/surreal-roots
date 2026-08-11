@@ -6,9 +6,10 @@ type ValidationResult = {
   ok: boolean;
   message: string;
   detail?: {
+    kind: "benefit" | "reward";
     customerName: string | null;
-    benefitTitle: string;
-    businessName: string;
+    itemTitle: string;
+    extra: string;
   };
 };
 
@@ -56,6 +57,9 @@ export function RedemptionValidator() {
             autoFocus
             className="w-full rounded-sm border border-[var(--border)] bg-[var(--card)] px-4 py-3 font-display text-xl tracking-widest outline-none focus:border-clay"
           />
+          <p className="text-xs text-espresso-400 dark:text-espresso-100 mt-1">
+            Funciona tanto para beneficios de aliados como para recompensas canjeadas.
+          </p>
         </div>
 
         <div>
@@ -91,8 +95,8 @@ export function RedemptionValidator() {
           {result.detail && (
             <div className="text-sm mt-2 grid gap-0.5 text-espresso-400 dark:text-espresso-100">
               <p>Cliente: {result.detail.customerName ?? "sin nombre"}</p>
-              <p>Beneficio: {result.detail.benefitTitle}</p>
-              <p>Negocio: {result.detail.businessName}</p>
+              <p>{result.detail.kind === "reward" ? "Recompensa" : "Beneficio"}: {result.detail.itemTitle}</p>
+              <p>{result.detail.kind === "reward" ? "Costo" : "Negocio"}: {result.detail.extra}</p>
             </div>
           )}
         </div>

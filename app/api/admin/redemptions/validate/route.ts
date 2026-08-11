@@ -12,6 +12,14 @@ const bodySchema = z.object({
 type BusinessEmbed = { name: string };
 type BenefitEmbed = { title: string; allied_businesses: BusinessEmbed | BusinessEmbed[] | null };
 type CustomerEmbed = { name: string | null };
+type RewardEmbed = { title: string; points_cost: number };
+
+type ValidationDetail = {
+  kind: "benefit" | "reward";
+  customerName: string | null;
+  itemTitle: string;
+  extra: string; // negocio (beneficio) o puntos gastados (recompensa)
+};
 
 export async function POST(req: NextRequest) {
   const parsed = bodySchema.safeParse(await req.json().catch(() => null));
@@ -22,7 +30,11 @@ export async function POST(req: NextRequest) {
   const code = normalizeRedemptionCode(parsed.data.code);
   const supabase = createServiceClient();
 
-  const { data: redemption } = await supabase
+  // Se prueba primero como beneficio de aliado; si no existe, como canje de
+  // recompensa. Los códigos comparten el mismo formato SR-XXXXX y salen del
+  // mismo generador, así que no hay forma de distinguir el tipo por el
+  // código en sí -- solo buscando en qué tabla vive.
+  const { data: benefitRedemption } = await supabase
     .from("benefit_redemptions")
     .select(
       "id, expires_at, redeemed_at, customers (name), allied_benefits (title, allied_businesses (name))"
@@ -30,22 +42,76 @@ export async function POST(req: NextRequest) {
     .eq("code", code)
     .maybeSingle();
 
-  if (!redemption) {
+  if (benefitRedemption) {
+    const benefit = embeddedOne<BenefitEmbed>(benefitRedemption.allied_benefits);
+    const customer = embeddedOne<CustomerEmbed>(benefitRedemption.customers);
+    const business = benefit ? embeddedOne<BusinessEmbed>(benefit.allied_businesses) : null;
+
+    const detail: ValidationDetail = {
+      kind: "benefit",
+      customerName: customer?.name ?? null,
+      itemTitle: benefit?.title ?? "beneficio",
+      extra: business?.name ?? "aliado",
+    };
+
+    if (benefitRedemption.redeemed_at) {
+      const usedAt = new Date(benefitRedemption.redeemed_at).toLocaleString("es-SV", {
+        day: "numeric",
+        month: "short",
+        hour: "numeric",
+        minute: "2-digit",
+      });
+      return NextResponse.json({ error: `Este código ya se usó el ${usedAt}` }, { status: 409 });
+    }
+
+    if (new Date(benefitRedemption.expires_at) <= new Date()) {
+      return NextResponse.json({ error: "Este código está vencido, el cliente puede reclamar otro" }, { status: 409 });
+    }
+
+    const { data: updated, error } = await supabase
+      .from("benefit_redemptions")
+      .update({ redeemed_at: new Date().toISOString(), redeemed_note: parsed.data.note || null })
+      .eq("id", benefitRedemption.id)
+      .is("redeemed_at", null)
+      .select("id")
+      .maybeSingle();
+
+    if (error) {
+      console.error(`No se pudo validar el beneficio ${code}:`, error);
+      return NextResponse.json({ error: "No se pudo validar el código" }, { status: 500 });
+    }
+    if (!updated) {
+      return NextResponse.json({ error: "Este código se acaba de usar en otra caja" }, { status: 409 });
+    }
+
+    return NextResponse.json({ message: "Código válido — beneficio aplicado", detail });
+  }
+
+  // No era un beneficio de aliado: se busca como canje de recompensa. Estos
+  // códigos no vencen (redeem_reward no guarda expires_at), así que no hay
+  // chequeo de vigencia -- solo si ya se usó.
+  const { data: rewardRedemption } = await supabase
+    .from("reward_redemptions")
+    .select("id, redeemed_at, points_spent, customers (name), rewards (title, points_cost)")
+    .eq("code", code)
+    .maybeSingle();
+
+  if (!rewardRedemption) {
     return NextResponse.json({ error: `El código ${code} no existe` }, { status: 404 });
   }
 
-  const benefit = embeddedOne<BenefitEmbed>(redemption.allied_benefits);
-  const customer = embeddedOne<CustomerEmbed>(redemption.customers);
-  const business = benefit ? embeddedOne<BusinessEmbed>(benefit.allied_businesses) : null;
+  const reward = embeddedOne<RewardEmbed>(rewardRedemption.rewards);
+  const customer = embeddedOne<CustomerEmbed>(rewardRedemption.customers);
 
-  const detail = {
+  const detail: ValidationDetail = {
+    kind: "reward",
     customerName: customer?.name ?? null,
-    benefitTitle: benefit?.title ?? "beneficio",
-    businessName: business?.name ?? "aliado",
+    itemTitle: reward?.title ?? "recompensa",
+    extra: `${rewardRedemption.points_spent} puntos`,
   };
 
-  if (redemption.redeemed_at) {
-    const usedAt = new Date(redemption.redeemed_at).toLocaleString("es-SV", {
+  if (rewardRedemption.redeemed_at) {
+    const usedAt = new Date(rewardRedemption.redeemed_at).toLocaleString("es-SV", {
       day: "numeric",
       month: "short",
       hour: "numeric",
@@ -54,29 +120,21 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: `Este código ya se usó el ${usedAt}` }, { status: 409 });
   }
 
-  if (new Date(redemption.expires_at) <= new Date()) {
-    return NextResponse.json({ error: "Este código está vencido, el cliente puede reclamar otro" }, { status: 409 });
-  }
-
   const { data: updated, error } = await supabase
-    .from("benefit_redemptions")
-    .update({
-      redeemed_at: new Date().toISOString(),
-      redeemed_note: parsed.data.note || null,
-    })
-    .eq("id", redemption.id)
+    .from("reward_redemptions")
+    .update({ redeemed_at: new Date().toISOString(), redeemed_note: parsed.data.note || null })
+    .eq("id", rewardRedemption.id)
     .is("redeemed_at", null)
     .select("id")
     .maybeSingle();
 
   if (error) {
-    console.error(`No se pudo validar el código ${code}:`, error);
+    console.error(`No se pudo validar la recompensa ${code}:`, error);
     return NextResponse.json({ error: "No se pudo validar el código" }, { status: 500 });
   }
-
   if (!updated) {
     return NextResponse.json({ error: "Este código se acaba de usar en otra caja" }, { status: 409 });
   }
 
-  return NextResponse.json({ message: "Código válido — beneficio aplicado", detail });
+  return NextResponse.json({ message: "Código válido — recompensa entregada", detail });
 }

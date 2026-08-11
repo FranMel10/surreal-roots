@@ -116,6 +116,42 @@ async function awardCashback(
   }
 }
 
+// Acredita puntos para una orden recién marcada 'paid': 1 punto por cada $1
+// del total, redondeado hacia abajo. Mismo criterio de nunca hacer fallar el
+// webhook: si algo sale mal acá, se loguea con el order_id para revisar a
+// mano — el pago y el cashback ya quedaron registrados igual.
+async function awardPoints(
+  supabase: ServiceClient,
+  order: { id: string; customer_id: string; total: number }
+) {
+  const amount = Math.floor(order.total);
+  if (amount <= 0) return;
+
+  const { data: newBalance, error: balanceError } = await supabase.rpc("increment_points_balance", {
+    p_customer_id: order.customer_id,
+    p_amount: amount,
+  });
+
+  if (balanceError || newBalance == null) {
+    console.error(`Puntos: no se pudo acreditar balance para la orden ${order.id}:`, balanceError);
+    return;
+  }
+
+  const { error: txError } = await supabase.from("point_transactions").insert({
+    customer_id: order.customer_id,
+    order_id: order.id,
+    type: "earn",
+    amount,
+    balance_after: newBalance,
+  });
+
+  if (txError) {
+    // El balance ya se incrementó pero la transacción no quedó registrada —
+    // requiere revisión manual con este order_id.
+    console.error(`Puntos: balance acreditado pero falló el registro de la transacción para la orden ${order.id}:`, txError);
+  }
+}
+
 export async function POST(req: NextRequest) {
   const rawBody = await req.text();
   const receivedHash = req.headers.get("wompi_hash");
@@ -188,6 +224,12 @@ export async function POST(req: NextRequest) {
         await awardCashback(supabase, order);
       } catch (err) {
         console.error(`Cashback: error inesperado procesando la orden ${order.id}:`, err);
+      }
+
+      try {
+        await awardPoints(supabase, order);
+      } catch (err) {
+        console.error(`Puntos: error inesperado procesando la orden ${order.id}:`, err);
       }
     }
   }
