@@ -3,7 +3,7 @@ import { createServiceClient } from "@/lib/supabase/server";
 import { getLatestPaidOrder } from "@/lib/orders/getOrderConfirmation";
 import { HeroCard } from "@/components/portal/HeroCard";
 import { WalletCard } from "@/components/portal/WalletCard";
-import { ProgressCard } from "@/components/portal/ProgressCard";
+import { PointsCard } from "@/components/portal/PointsCard";
 import { DailyActivityCard } from "@/components/portal/DailyActivityCard";
 import { RewardCarousel } from "@/components/portal/RewardCarousel";
 import { RecentActivityCard } from "@/components/portal/RecentActivityCard";
@@ -14,10 +14,21 @@ export default async function PortalHomePage() {
   const customerId = getCustomerIdFromCookies()!; // el layout ya garantiza que existe
 
   const supabase = createServiceClient();
-  const [{ data: customer }, latestOrder, { count: alliedCount }] = await Promise.all([
-    supabase.from("customers").select("cashback_balance, total_earned").eq("id", customerId).single(),
+  const [{ data: customer }, latestOrder, { count: alliedCount }, { data: previewRewards }] = await Promise.all([
+    supabase
+      .from("customers")
+      .select("cashback_balance, total_earned, points_balance")
+      .eq("id", customerId)
+      .single(),
     getLatestPaidOrder(customerId),
     supabase.from("allied_businesses").select("id", { count: "exact", head: true }).eq("is_active", true),
+    supabase
+      .from("rewards")
+      .select("id, title, description, points_cost")
+      .eq("is_active", true)
+      .order("sort_order")
+      .order("title")
+      .limit(6),
   ]);
 
   return (
@@ -26,26 +37,34 @@ export default async function PortalHomePage() {
 
       <WalletCard balance={customer?.cashback_balance ?? 0} totalEarned={customer?.total_earned ?? 0} />
 
-      <AlliedBusinessesCard businessCount={alliedCount ?? 0} />
+      <PointsCard balance={customer?.points_balance ?? 0} />
 
-      <ComingSoonOverlay message="Programa de puntos — Aún en construcción 🚧">
-        <ProgressCard title="Programa de puntos" subtitle="Próximamente" />
-      </ComingSoonOverlay>
+      <AlliedBusinessesCard businessCount={alliedCount ?? 0} />
 
       <ComingSoonOverlay message="Ruleta diaria — Aún en construcción 🚧">
         <DailyActivityCard title="Ruleta diaria" subtitle="Girá todos los días y ganá premios" ctaLabel="Girar" />
       </ComingSoonOverlay>
 
       <div>
-        <p className="font-medium mb-3">Recompensas</p>
-        <ComingSoonOverlay message="Canje de recompensas — Aún en construcción 🚧">
+        <div className="flex items-center justify-between mb-3">
+          <p className="font-medium">Recompensas</p>
+          <a href="/portal/premios" className="text-sm text-clay">
+            Ver todas
+          </a>
+        </div>
+
+        {(previewRewards ?? []).length === 0 ? (
+          <p className="text-sm text-espresso-400 dark:text-espresso-100">Muy pronto vas a poder canjear tus puntos.</p>
+        ) : (
           <RewardCarousel
-            rewards={[
-              { id: "1", title: "Premio sorpresa", description: "Muy pronto vas a poder canjear tu cashback." },
-              { id: "2", title: "Premio sorpresa", description: "Muy pronto vas a poder canjear tu cashback." },
-            ]}
+            rewards={(previewRewards ?? []).map((r) => ({
+              id: r.id,
+              title: r.title,
+              description: r.description ?? undefined,
+              pointsCost: r.points_cost,
+            }))}
           />
-        </ComingSoonOverlay>
+        )}
       </div>
 
       {latestOrder && (

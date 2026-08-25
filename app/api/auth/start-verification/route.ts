@@ -23,7 +23,8 @@ export async function POST(req: NextRequest) {
     .single();
 
   if (error) {
-    return NextResponse.json({ error: "No se pudo generar el código" }, { status: 500 });
+    console.error("Error insertando whatsapp_verifications:", error);
+    return NextResponse.json({ error: error.message }, { status: 500 });
   }
 
   return NextResponse.json({
