@@ -20,12 +20,13 @@ function VerifyContent() {
       if (location) qs.set("location", location);
       if (address) qs.set("address", address);
 
-      const res = await fetch(`/api/auth/check-verification?${qs.toString()}`);
+           const res = await fetch(`/api/auth/check-verification?${qs.toString()}`);
       const data = await res.json();
       if (data.verified) {
         setStatus("verified");
         clearInterval(interval);
-        setTimeout(() => router.push("/menu"), 800);
+        const nextPath = data.customer?.name ? "/menu" : "/order/name";
+        setTimeout(() => router.push(nextPath), 800);
       }
     }, 2000);
 
