@@ -1,11 +1,39 @@
-export default function PortalPremiosPage() {
+import { getCustomerIdFromCookies } from "@/lib/session";
+import { createServiceClient } from "@/lib/supabase/server";
+import { RewardsRedeemSection } from "@/components/portal/RewardsRedeemSection";
+
+export default async function PortalPremiosPage() {
+  const customerId = getCustomerIdFromCookies()!;
+  const supabase = createServiceClient();
+
+  const [{ data: customer }, { data: rewards }] = await Promise.all([
+    supabase.from("customers").select("points_balance").eq("id", customerId).single(),
+    supabase
+      .from("rewards")
+      .select("id, title, description, points_cost")
+      .eq("is_active", true)
+      .order("sort_order")
+      .order("title"),
+  ]);
+
   return (
-    <div className="px-6 py-16 max-w-md mx-auto text-center">
-      <p className="text-4xl mb-4">🚧</p>
-      <h1 className="font-display text-2xl mb-2">Aún en construcción</h1>
-      <p className="text-sm text-espresso-400 dark:text-espresso-100">
-        Muy pronto vas a poder canjear tu cashback por premios acá.
+    <div className="px-6 py-8 max-w-2xl mx-auto">
+      <h1 className="font-display text-2xl mb-1">Recompensas</h1>
+      <p className="text-sm text-espresso-400 dark:text-espresso-100 mb-6">
+        Tenés{" "}
+        <span className="font-medium text-[var(--fg)]">{customer?.points_balance ?? 0} puntos</span> para
+        canjear
       </p>
+
+      <RewardsRedeemSection
+        pointsBalance={customer?.points_balance ?? 0}
+        rewards={(rewards ?? []).map((r) => ({
+          id: r.id,
+          title: r.title,
+          description: r.description ?? undefined,
+          pointsCost: r.points_cost,
+        }))}
+      />
     </div>
   );
 }
