@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import { getCurrentCustomerId } from "@/lib/customer";
 import { createServiceClient } from "@/lib/supabase/server";
 import { LogoutButton } from "@/components/portal/LogoutButton";
@@ -5,14 +6,18 @@ import { ProfileForm } from "@/components/portal/ProfileForm";
 import { WelcomeCoffeeCard } from "@/components/portal/WelcomeCoffeeCard";
 import { PwaInstallCard } from "@/components/portal/PwaInstallCard";
 import { CashbackHistory } from "@/components/portal/CashbackHistory";
-import { ensureWelcomeCoffee } from "@/lib/welcome/fairCoffee";
+import { BirthdayCouponCard } from "@/components/portal/BirthdayCouponCard";
+import { getWelcomeCoffee } from "@/lib/welcome/fairCoffee";
+import { ensureBirthdayCoupon } from "@/lib/birthday/coupon";
 
 export default async function PortalPerfilPage() {
-  const customerId = (await getCurrentCustomerId())!;
+  const customerId = await getCurrentCustomerId();
+  if (!customerId) redirect("/sign-in?redirect_url=/portal/perfil");
   const supabase = createServiceClient();
-  const [{ data: customer }, welcome, { data: transactions }] = await Promise.all([
+  const [{ data: customer }, welcome, birthday, { data: transactions }] = await Promise.all([
     supabase.from("customers").select("name, phone_number, birthday, email").eq("id", customerId).single(),
-    ensureWelcomeCoffee(supabase, customerId),
+    getWelcomeCoffee(supabase, customerId),
+    ensureBirthdayCoupon(supabase, customerId),
     supabase
       .from("cashback_transactions")
       .select("id, type, amount, created_at")
@@ -33,9 +38,27 @@ export default async function PortalPerfilPage() {
         <p className="text-sm text-espresso-400 dark:text-espresso-100">{customer?.email ?? customer?.phone_number}</p>
       </div>
 
-      <ProfileForm name={customer?.name ?? ""} birthday={customer?.birthday ?? null} />
+      <ProfileForm
+        name={customer?.name ?? ""}
+        birthday={customer?.birthday ?? null}
+        phone={customer?.phone_number ?? null}
+      />
 
-      {welcome && <WelcomeCoffeeCard code={welcome.code} redeemedAt={welcome.redeemedAt} />}
+      {welcome ? (
+        <WelcomeCoffeeCard code={welcome.code} redeemedAt={welcome.redeemedAt} />
+      ) : (
+        <p className="text-sm text-espresso-400 dark:text-espresso-100 mb-6">
+          Guardá nombre y cumpleaños para recibir el código de café de la feria.
+        </p>
+      )}
+
+      {birthday ? (
+        <BirthdayCouponCard
+          code={birthday.code}
+          redeemedAt={birthday.redeemedAt}
+          expired={birthday.expired}
+        />
+      ) : null}
 
       <CashbackHistory transactions={transactions ?? []} />
 

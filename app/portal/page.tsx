@@ -1,22 +1,28 @@
+import { redirect } from "next/navigation";
 import { getCurrentCustomerId } from "@/lib/customer";
 import { createServiceClient } from "@/lib/supabase/server";
 import { getLatestPaidOrder } from "@/lib/orders/getOrderConfirmation";
 import { HeroCard } from "@/components/portal/HeroCard";
 import { WalletCard } from "@/components/portal/WalletCard";
 import { PointsCard } from "@/components/portal/PointsCard";
-import { DailyActivityCard } from "@/components/portal/DailyActivityCard";
 import { RewardCarousel } from "@/components/portal/RewardCarousel";
 import { RecentActivityCard } from "@/components/portal/RecentActivityCard";
-import { ComingSoonOverlay } from "@/components/portal/ComingSoonOverlay";
 import { AlliedBusinessesCard } from "@/components/portal/AlliedBusinessesCard";
 import { WelcomeCoffeeCard } from "@/components/portal/WelcomeCoffeeCard";
-import { ensureWelcomeCoffee } from "@/lib/welcome/fairCoffee";
+import { CompleteProfileCard } from "@/components/portal/CompleteProfileCard";
+import { BirthdayCouponCard } from "@/components/portal/BirthdayCouponCard";
+import { RouletteCard } from "@/components/portal/RouletteCard";
+import { getWelcomeCoffee } from "@/lib/welcome/fairCoffee";
+import { ensureBirthdayCoupon } from "@/lib/birthday/coupon";
+import { getRouletteView } from "@/lib/roulette/spin";
 
 export default async function PortalHomePage() {
-  const customerId = (await getCurrentCustomerId())!;
+  const customerId = await getCurrentCustomerId();
+  if (!customerId) redirect("/sign-in?redirect_url=/portal");
 
   const supabase = createServiceClient();
-  const [{ data: customer }, latestOrder, { count: alliedCount }, { data: previewRewards }, welcome] = await Promise.all([
+  const [{ data: customer }, latestOrder, { count: alliedCount }, { data: previewRewards }, welcome, birthday, roulette] =
+    await Promise.all([
     supabase
       .from("customers")
       .select("cashback_balance, total_earned, points_balance")
@@ -31,16 +37,24 @@ export default async function PortalHomePage() {
       .order("sort_order")
       .order("title")
       .limit(6),
-    ensureWelcomeCoffee(supabase, customerId),
+    getWelcomeCoffee(supabase, customerId),
+    ensureBirthdayCoupon(supabase, customerId),
+    getRouletteView(supabase, customerId),
   ]);
 
   return (
     <div className="px-6 grid gap-6 max-w-2xl mx-auto">
       <HeroCard />
 
-      {welcome && !welcome.redeemedAt && (
+      {welcome && !welcome.redeemedAt ? (
         <WelcomeCoffeeCard code={welcome.code} redeemedAt={welcome.redeemedAt} />
-      )}
+      ) : !welcome ? (
+        <CompleteProfileCard />
+      ) : null}
+
+      {birthday && !birthday.redeemedAt && !birthday.expired ? (
+        <BirthdayCouponCard code={birthday.code} redeemedAt={birthday.redeemedAt} />
+      ) : null}
 
       <WalletCard balance={customer?.cashback_balance ?? 0} totalEarned={customer?.total_earned ?? 0} />
 
@@ -48,9 +62,13 @@ export default async function PortalHomePage() {
 
       <AlliedBusinessesCard businessCount={alliedCount ?? 0} />
 
-      <ComingSoonOverlay message="Ruleta diaria — Aún en construcción 🚧">
-        <DailyActivityCard title="Ruleta diaria" subtitle="Girá todos los días y ganá premios" ctaLabel="Girar" />
-      </ComingSoonOverlay>
+      <RouletteCard initial={roulette} />
+
+      <p className="text-sm">
+        <a href="/portal/biblioteca" className="text-clay">
+          Biblioteca Surreal
+        </a>
+      </p>
 
       <div>
         <div className="flex items-center justify-between mb-3">

@@ -15,7 +15,7 @@ type CustomerEmbed = { name: string | null };
 type RewardEmbed = { title: string; points_cost: number };
 
 type ValidationDetail = {
-  kind: "benefit" | "reward" | "fair_coffee";
+  kind: "benefit" | "reward" | "fair_coffee" | "birthday" | "roulette_coffee" | "roulette_discount";
   customerName: string | null;
   itemTitle: string;
   extra: string;
@@ -72,6 +72,102 @@ export async function POST(req: NextRequest) {
     }
 
     return NextResponse.json({ message: "Código válido — café de feria entregado", detail });
+  }
+
+  const { data: birthdayCode } = await supabase
+    .from("birthday_codes")
+    .select("id, redeemed_at, expires_at, year, customers (name)")
+    .eq("code", code)
+    .maybeSingle();
+
+  if (birthdayCode) {
+    const customer = embeddedOne<CustomerEmbed>(birthdayCode.customers);
+    const detail: ValidationDetail = {
+      kind: "birthday",
+      customerName: customer?.name ?? null,
+      itemTitle: "Cupón de cumpleaños",
+      extra: `año ${birthdayCode.year}`,
+    };
+
+    if (birthdayCode.redeemed_at) {
+      const usedAt = new Date(birthdayCode.redeemed_at).toLocaleString("es-SV", {
+        day: "numeric",
+        month: "short",
+        hour: "numeric",
+        minute: "2-digit",
+      });
+      return NextResponse.json({ error: `Este código ya se usó el ${usedAt}` }, { status: 409 });
+    }
+
+    if (new Date(birthdayCode.expires_at) <= new Date()) {
+      return NextResponse.json({ error: "Este cupón de cumple ya venció" }, { status: 409 });
+    }
+
+    const { data: updated, error } = await supabase
+      .from("birthday_codes")
+      .update({ redeemed_at: new Date().toISOString(), redeemed_note: parsed.data.note || null })
+      .eq("id", birthdayCode.id)
+      .is("redeemed_at", null)
+      .select("id")
+      .maybeSingle();
+
+    if (error) {
+      console.error(`No se pudo validar el cumple ${code}:`, error);
+      return NextResponse.json({ error: "No se pudo validar el código" }, { status: 500 });
+    }
+    if (!updated) {
+      return NextResponse.json({ error: "Este código se acaba de usar en otra caja" }, { status: 409 });
+    }
+
+    return NextResponse.json({ message: "Código válido — cumple entregado", detail });
+  }
+
+  const { data: roulettePrize } = await supabase
+    .from("roulette_prize_codes")
+    .select("id, redeemed_at, kind, customers (name)")
+    .eq("code", code)
+    .maybeSingle();
+
+  if (roulettePrize) {
+    const customer = embeddedOne<CustomerEmbed>(roulettePrize.customers);
+    const isCoffee = roulettePrize.kind === "coffee";
+    const detail: ValidationDetail = {
+      kind: isCoffee ? "roulette_coffee" : "roulette_discount",
+      customerName: customer?.name ?? null,
+      itemTitle: isCoffee ? "Café de la ruleta" : "Descuento de la ruleta",
+      extra: "premio gordo, un uso",
+    };
+
+    if (roulettePrize.redeemed_at) {
+      const usedAt = new Date(roulettePrize.redeemed_at).toLocaleString("es-SV", {
+        day: "numeric",
+        month: "short",
+        hour: "numeric",
+        minute: "2-digit",
+      });
+      return NextResponse.json({ error: `Este código ya se usó el ${usedAt}` }, { status: 409 });
+    }
+
+    const { data: updated, error } = await supabase
+      .from("roulette_prize_codes")
+      .update({ redeemed_at: new Date().toISOString(), redeemed_note: parsed.data.note || null })
+      .eq("id", roulettePrize.id)
+      .is("redeemed_at", null)
+      .select("id")
+      .maybeSingle();
+
+    if (error) {
+      console.error(`No se pudo validar el premio de ruleta ${code}:`, error);
+      return NextResponse.json({ error: "No se pudo validar el código" }, { status: 500 });
+    }
+    if (!updated) {
+      return NextResponse.json({ error: "Este código se acaba de usar en otra caja" }, { status: 409 });
+    }
+
+    return NextResponse.json({
+      message: isCoffee ? "Código válido — café de ruleta entregado" : "Código válido — descuento de ruleta aplicado",
+      detail,
+    });
   }
 
   // Se prueba primero como beneficio de aliado; si no existe, como canje de

@@ -11,7 +11,7 @@ const BENEFITS = [
   },
   {
     title: "Descuentos de lanzamiento",
-    body: "Al crear tu perfil tenés café de feria de un uso, y 15% en tu primera libra. Tres palancas distintas: código, descuento de catálogo y saldo cashback.",
+    body: "Al guardar nombre y cumpleaños tenés café de feria de un uso, y 15% en tu primera libra. Tres palancas distintas: código, descuento de catálogo y saldo cashback.",
   },
   {
     title: "Café de altura, a tu casa",
@@ -42,14 +42,14 @@ export default function AffiliatePage() {
         </div>
 
         <Link
-          href="/sign-up?redirect_url=/portal"
+          href="/sign-up?redirect_url=/portal/perfil"
           className="block text-center w-full rounded-md bg-espresso-900 dark:bg-cream text-cream dark:text-espresso-900 px-8 py-3 font-medium hover:opacity-90 transition-opacity mb-3"
         >
           Crear cuenta con correo
         </Link>
         <p className="text-center text-sm text-espresso-400 dark:text-espresso-100 mb-8">
           ¿Ya tenés cuenta?{" "}
-          <Link href="/sign-in?redirect_url=/portal" className="text-clay">
+          <Link href="/sign-in?redirect_url=/portal/perfil" className="text-clay">
             Entrá
           </Link>
         </p>

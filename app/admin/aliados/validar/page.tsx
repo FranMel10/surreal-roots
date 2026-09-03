@@ -8,7 +8,7 @@ export default function ValidarCodigoPage() {
     <div className="px-6 py-8 max-w-lg mx-auto">
       <h2 className="font-display text-2xl mb-2">Validar código</h2>
       <p className="text-sm text-espresso-400 dark:text-espresso-100 mb-6">
-        Pedile al cliente el código de su celular. Sirve para el café de feria, recompensas y beneficios de aliados. Cada código es de un solo uso.
+        Pedile al cliente el código de su celular. Sirve para feria, cumple, ruleta, recompensas y aliados. Cada código es de un solo uso.
       </p>
       <RedemptionValidator />
     </div>

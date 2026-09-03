@@ -487,6 +487,115 @@ end;
 $$;
 
 -- ============================================================
+-- CUMPLE, RULETA, BIBLIOTECA
+-- ============================================================
+create table birthday_codes (
+  id uuid primary key default gen_random_uuid(),
+  customer_id uuid not null references customers(id),
+  year int not null,
+  code text unique not null,
+  issued_at timestamptz default now(),
+  expires_at timestamptz not null,
+  redeemed_at timestamptz,
+  redeemed_note text,
+  unique (customer_id, year)
+);
+
+create table surreal_facts (
+  id uuid primary key default gen_random_uuid(),
+  category text not null check (category in ('cafe', 'arte', 'psicologia', 'musica', 'historia', 'cine')),
+  title text not null unique,
+  body text not null,
+  sort_order int default 0
+);
+
+create table customer_discoveries (
+  customer_id uuid not null references customers(id),
+  fact_id uuid not null references surreal_facts(id),
+  discovered_at timestamptz default now(),
+  primary key (customer_id, fact_id)
+);
+
+create table roulette_state (
+  id int primary key default 1 check (id = 1),
+  spin_count bigint not null default 0
+);
+
+insert into roulette_state (id, spin_count) values (1, 0);
+
+create table roulette_spins (
+  id uuid primary key default gen_random_uuid(),
+  customer_id uuid not null references customers(id),
+  global_index bigint not null,
+  outcome text not null check (outcome in ('points', 'story', 'cashback', 'coffee', 'discount', 'pending')),
+  points_awarded int not null default 0,
+  cashback_awarded numeric(10,2) not null default 0,
+  fact_id uuid references surreal_facts(id),
+  prize_code text,
+  created_at timestamptz default now()
+);
+
+create table roulette_prize_codes (
+  id uuid primary key default gen_random_uuid(),
+  customer_id uuid not null references customers(id),
+  spin_id uuid references roulette_spins(id),
+  kind text not null check (kind in ('coffee', 'discount')),
+  code text unique not null,
+  issued_at timestamptz default now(),
+  redeemed_at timestamptz,
+  redeemed_note text
+);
+
+alter table birthday_codes enable row level security;
+alter table surreal_facts enable row level security;
+alter table customer_discoveries enable row level security;
+alter table roulette_state enable row level security;
+alter table roulette_spins enable row level security;
+alter table roulette_prize_codes enable row level security;
+
+create policy "public read surreal facts" on surreal_facts for select using (true);
+
+create or replace function claim_roulette_spin(p_customer_id uuid)
+returns jsonb
+language plpgsql
+as $$
+declare
+  v_last timestamptz;
+  v_idx bigint;
+  v_spin_id uuid;
+begin
+  perform pg_advisory_xact_lock(42, hashtext(p_customer_id::text));
+
+  select created_at into v_last
+  from roulette_spins
+  where customer_id = p_customer_id
+  order by created_at desc
+  limit 1;
+
+  if v_last is not null and v_last > now() - interval '24 hours' then
+    return jsonb_build_object('ok', false, 'next_at', (v_last + interval '24 hours'));
+  end if;
+
+  update roulette_state
+  set spin_count = spin_count + 1
+  where id = 1
+  returning spin_count into v_idx;
+
+  if (v_idx is null) then
+    insert into roulette_state (id, spin_count) values (1, 1)
+    on conflict (id) do update set spin_count = roulette_state.spin_count + 1
+    returning spin_count into v_idx;
+  end if;
+
+  insert into roulette_spins (customer_id, global_index, outcome)
+  values (p_customer_id, v_idx, 'pending')
+  returning id into v_spin_id;
+
+  return jsonb_build_object('ok', true, 'spin_id', v_spin_id, 'global_index', v_idx);
+end;
+$$;
+
+-- ============================================================
 -- STORAGE
 -- ============================================================
 -- Bucket público de fotos de producto, usado por /admin.

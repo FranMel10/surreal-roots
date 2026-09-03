@@ -1,4 +1,4 @@
-const FALLBACK = "/portal";
+const FALLBACK = "/portal/perfil";
 
 function isAuthPath(pathname: string) {
   return (

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { RedeemCodeCard } from "@/components/portal/RedeemCodeCard";
 
 export function WelcomeCoffeeCard({
   code,
@@ -9,38 +9,12 @@ export function WelcomeCoffeeCard({
   code: string;
   redeemedAt: string | null;
 }) {
-  const [copied, setCopied] = useState(false);
-
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(code);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1500);
-    } catch {
-      setCopied(false);
-    }
-  }
-
   return (
-    <div className="rounded-md border border-[var(--border)] bg-[var(--card)] p-5 mb-6">
-      <p className="text-sm text-espresso-400 dark:text-espresso-100 mb-1">Café de feria</p>
-      <p className="font-display text-2xl tracking-widest mb-2">{code}</p>
-      {redeemedAt ? (
-        <p className="text-sm text-espresso-400 dark:text-espresso-100">Ya se canjeó en el local.</p>
-      ) : (
-        <>
-          <p className="text-sm mb-3">
-            Mostralo en caja para un café gratis. Un uso. No es descuento de libra ni cashback.
-          </p>
-          <button
-            type="button"
-            onClick={copy}
-            className="text-sm rounded-sm border border-[var(--border)] px-3 py-1.5 hover:border-clay"
-          >
-            {copied ? "Copiado" : "Copiar código"}
-          </button>
-        </>
-      )}
-    </div>
+    <RedeemCodeCard
+      label="Café de feria"
+      code={code}
+      redeemedAt={redeemedAt}
+      helper="Mostralo en caja para un café gratis. Un uso. No es descuento de libra ni cashback."
+    />
   );
 }

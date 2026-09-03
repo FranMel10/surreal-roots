@@ -1,6 +1,5 @@
 import { auth, currentUser } from "@clerk/nextjs/server";
 import { createServiceClient } from "@/lib/supabase/server";
-import { ensureWelcomeCoffee } from "@/lib/welcome/fairCoffee";
 
 export async function getCurrentCustomerId(): Promise<string | null> {
   let userId: string | null = null;
@@ -34,8 +33,10 @@ export async function getCurrentCustomerId(): Promise<string | null> {
   if (email) {
     const { data: byEmail } = await supabase.from("customers").select("id").eq("email", email).maybeSingle();
     if (byEmail) {
-      await supabase.from("customers").update({ clerk_user_id: userId, email, name: name }).eq("id", byEmail.id);
-      await ensureWelcomeCoffee(supabase, byEmail.id);
+      await supabase
+        .from("customers")
+        .update({ clerk_user_id: userId, email, ...(name ? { name } : {}) })
+        .eq("id", byEmail.id);
       return byEmail.id;
     }
   }
@@ -62,6 +63,5 @@ export async function getCurrentCustomerId(): Promise<string | null> {
     return null;
   }
 
-  await ensureWelcomeCoffee(supabase, created.id);
   return created.id;
 }

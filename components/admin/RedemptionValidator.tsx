@@ -6,7 +6,7 @@ type ValidationResult = {
   ok: boolean;
   message: string;
   detail?: {
-    kind: "benefit" | "reward" | "fair_coffee";
+    kind: "benefit" | "reward" | "fair_coffee" | "birthday" | "roulette_coffee" | "roulette_discount";
     customerName: string | null;
     itemTitle: string;
     extra: string;
@@ -58,7 +58,7 @@ export function RedemptionValidator() {
             className="w-full rounded-sm border border-[var(--border)] bg-[var(--card)] px-4 py-3 font-display text-xl tracking-widest outline-none focus:border-clay"
           />
           <p className="text-xs text-espresso-400 dark:text-espresso-100 mt-1">
-            Funciona para café de feria, recompensas canjeadas y beneficios de aliados.
+            Funciona para café de feria, cumple, ruleta, recompensas y aliados.
           </p>
         </div>
 
@@ -96,7 +96,10 @@ export function RedemptionValidator() {
             <div className="text-sm mt-2 grid gap-0.5 text-espresso-400 dark:text-espresso-100">
               <p>Cliente: {result.detail.customerName ?? "sin nombre"}</p>
               <p>
-                {result.detail.kind === "fair_coffee"
+                {result.detail.kind === "fair_coffee" ||
+                result.detail.kind === "birthday" ||
+                result.detail.kind === "roulette_coffee" ||
+                result.detail.kind === "roulette_discount"
                   ? "Oferta"
                   : result.detail.kind === "reward"
                     ? "Recompensa"
@@ -104,7 +107,10 @@ export function RedemptionValidator() {
                 : {result.detail.itemTitle}
               </p>
               <p>
-                {result.detail.kind === "fair_coffee"
+                {result.detail.kind === "fair_coffee" ||
+                result.detail.kind === "birthday" ||
+                result.detail.kind === "roulette_coffee" ||
+                result.detail.kind === "roulette_discount"
                   ? "Uso"
                   : result.detail.kind === "reward"
                     ? "Costo"

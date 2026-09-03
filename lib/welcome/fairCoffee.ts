@@ -8,26 +8,47 @@ export type WelcomeCoffee = {
   redeemedAt: string | null;
 };
 
-export async function ensureWelcomeCoffee(
+export async function getWelcomeCoffee(
   supabase: ServiceClient,
   customerId: string
 ): Promise<WelcomeCoffee | null> {
-  const { data: existing, error: existingError } = await supabase
+  const { data, error } = await supabase
     .from("welcome_codes")
     .select("code, redeemed_at")
     .eq("customer_id", customerId)
     .eq("kind", "fair_coffee")
     .maybeSingle();
 
-  if (existingError) {
-    if (existingError.code !== "PGRST205") {
-      console.error("No se pudo leer el café de feria:", existingError);
+  if (error) {
+    if (error.code !== "PGRST205") {
+      console.error("No se pudo leer el café de feria:", error);
     }
     return null;
   }
 
-  if (existing) {
-    return { code: existing.code, redeemedAt: existing.redeemed_at };
+  if (!data) return null;
+  return { code: data.code, redeemedAt: data.redeemed_at };
+}
+
+function profileReadyForFairCoffee(name: string | null, birthday: string | null) {
+  return Boolean(name?.trim() && birthday);
+}
+
+export async function ensureWelcomeCoffee(
+  supabase: ServiceClient,
+  customerId: string
+): Promise<WelcomeCoffee | null> {
+  const existing = await getWelcomeCoffee(supabase, customerId);
+  if (existing) return existing;
+
+  const { data: customer } = await supabase
+    .from("customers")
+    .select("name, birthday")
+    .eq("id", customerId)
+    .maybeSingle();
+
+  if (!profileReadyForFairCoffee(customer?.name ?? null, customer?.birthday ?? null)) {
+    return null;
   }
 
   for (let attempt = 0; attempt < 5; attempt++) {
