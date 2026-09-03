@@ -30,27 +30,41 @@ export const viewport: Viewport = {
   themeColor: "#211511",
 };
 
+export const dynamic = "force-dynamic";
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
+  const publishableKey = process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY;
+  const inner = (
+    <>
+      <RegisterServiceWorker />
+      {children}
+    </>
+  );
+
   return (
     <html lang="es" className={`${inter.variable} ${playfair.variable}`}>
       <body className="font-body min-h-screen">
-        <ClerkProvider
-          appearance={{
-            variables: {
-              colorPrimary: "#8B5A3C",
-              colorBackground: "#FBF8F3",
-              colorText: "#211511",
-              borderRadius: "0.375rem",
-            },
-            elements: {
-              rootBox: "w-full",
-              card: "bg-[#FBF8F3] shadow-none",
-            },
-          }}
-        >
-          <RegisterServiceWorker />
-          {children}
-        </ClerkProvider>
+        {publishableKey ? (
+          <ClerkProvider
+            publishableKey={publishableKey}
+            appearance={{
+              variables: {
+                colorPrimary: "#8B5A3C",
+                colorBackground: "#FBF8F3",
+                colorText: "#211511",
+                borderRadius: "0.375rem",
+              },
+              elements: {
+                rootBox: "w-full",
+                card: "bg-[#FBF8F3] shadow-none",
+              },
+            }}
+          >
+            {inner}
+          </ClerkProvider>
+        ) : (
+          inner
+        )}
       </body>
     </html>
   );

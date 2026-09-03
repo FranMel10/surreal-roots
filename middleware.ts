@@ -1,5 +1,5 @@
 import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
-import { NextResponse, type NextFetchEvent, type NextRequest } from "next/server";
+import { NextResponse, type NextRequest } from "next/server";
 import { ADMIN_SESSION_COOKIE, verifyAdminSessionToken } from "@/lib/adminAuth";
 
 const isAdminRoute = createRouteMatcher(["/admin(.*)", "/api/admin(.*)"]);
@@ -42,6 +42,10 @@ async function handleAdmin(req: NextRequest) {
   return NextResponse.next();
 }
 
+async function adminOnlyMiddleware(req: NextRequest) {
+  return (await handleAdmin(req)) ?? NextResponse.next();
+}
+
 const withClerk = clerkMiddleware(
   async (auth, req) => {
     const admin = await handleAdmin(req);
@@ -60,12 +64,8 @@ const withClerk = clerkMiddleware(
   }
 );
 
-export default async function middleware(req: NextRequest, event: NextFetchEvent) {
-  if (!clerkReady()) {
-    return (await handleAdmin(req)) ?? NextResponse.next();
-  }
-  return withClerk(req, event);
-}
+// Clerk exige que el default export sea clerkMiddleware() cuando hay claves.
+export default clerkReady() ? withClerk : adminOnlyMiddleware;
 
 export const config = {
   matcher: [

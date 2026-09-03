@@ -1,6 +1,5 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { auth } from "@clerk/nextjs/server";
 import { getCurrentCustomerId } from "@/lib/customer";
 import { createServiceClient } from "@/lib/supabase/server";
 import { ComingSoonProvider } from "@/components/portal/ComingSoonProvider";
@@ -20,11 +19,11 @@ function redirectToSignIn(next: string): never {
   redirect(`${proto}://${host}/sign-in?redirect_url=${encodeURIComponent(next)}`);
 }
 
+export const dynamic = "force-dynamic";
+
 export default async function PortalLayout({ children }: { children: React.ReactNode }) {
   const customerId = await getCurrentCustomerId();
-  if (!customerId && !auth().userId) {
-    redirectToSignIn("/portal");
-  }
+  if (!customerId) redirectToSignIn("/portal");
 
   let customerName: string | null = null;
   if (customerId) {

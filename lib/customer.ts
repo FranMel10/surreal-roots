@@ -3,7 +3,12 @@ import { createServiceClient } from "@/lib/supabase/server";
 import { ensureWelcomeCoffee } from "@/lib/welcome/fairCoffee";
 
 export async function getCurrentCustomerId(): Promise<string | null> {
-  const { userId } = auth();
+  let userId: string | null = null;
+  try {
+    userId = auth().userId ?? null;
+  } catch {
+    return null;
+  }
   if (!userId) return null;
 
   const supabase = createServiceClient();
@@ -16,7 +21,12 @@ export async function getCurrentCustomerId(): Promise<string | null> {
 
   if (existing) return existing.id;
 
-  const user = await currentUser();
+  let user;
+  try {
+    user = await currentUser();
+  } catch {
+    return null;
+  }
   const email =
     user?.primaryEmailAddress?.emailAddress ?? user?.emailAddresses[0]?.emailAddress ?? null;
   const name = [user?.firstName, user?.lastName].filter(Boolean).join(" ").trim() || null;
