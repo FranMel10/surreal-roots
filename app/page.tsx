@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
-import { SignedIn, SignedOut } from "@clerk/nextjs";
 
 export default function HomePage() {
   return (
@@ -10,12 +9,8 @@ export default function HomePage() {
         <nav className="flex items-center gap-6 text-sm">
           <Link href="/menu">Menú</Link>
           <Link href="/aliados">Aliados</Link>
-          <SignedIn>
-            <Link href="/portal">Portal</Link>
-          </SignedIn>
-          <SignedOut>
-            <Link href="/afiliate">Afiliate</Link>
-          </SignedOut>
+          <Link href="/portal">Portal</Link>
+          <Link href="/afiliate">Afiliate</Link>
         </nav>
         <ThemeToggle />
       </header>

@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { createServiceClient } from "@/lib/supabase/server";
 import { getOrderContextFromCookies } from "@/lib/session";
-import { SignedIn, SignedOut } from "@clerk/nextjs";
 import { CategoryTabs } from "@/components/menu/CategoryTabs";
 import { ProductCard } from "@/components/menu/ProductCard";
 
@@ -40,23 +39,21 @@ export default async function MenuPage() {
           )}
         </div>
 
-        <SignedIn>
-          <Link
-            href="/portal"
-            aria-label="Mi cuenta y cashback"
-            className="shrink-0 w-10 h-10 rounded-full border border-[var(--border)] bg-[var(--card)] flex items-center justify-center hover:border-clay transition-colors"
-          >
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-              <circle cx="12" cy="8" r="4" />
-              <path d="M4 20c0-4.4 3.6-8 8-8s8 3.6 8 8" />
-            </svg>
-          </Link>
-        </SignedIn>
-        <SignedOut>
-          <Link href="/afiliate" className="shrink-0 text-sm rounded-md border border-[var(--border)] px-3 py-2 hover:border-clay">
-            Afiliate
-          </Link>
-        </SignedOut>
+          <div className="flex items-center gap-2 shrink-0">
+            <Link
+              href="/portal"
+              aria-label="Mi cuenta y cashback"
+              className="w-10 h-10 rounded-full border border-[var(--border)] bg-[var(--card)] flex items-center justify-center hover:border-clay transition-colors"
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+                <circle cx="12" cy="8" r="4" />
+                <path d="M4 20c0-4.4 3.6-8 8-8s8 3.6 8 8" />
+              </svg>
+            </Link>
+            <Link href="/afiliate" className="text-sm rounded-md border border-[var(--border)] px-3 py-2 hover:border-clay">
+              Afiliate
+            </Link>
+          </div>
       </header>
 
       <CategoryTabs categories={categories ?? []} />

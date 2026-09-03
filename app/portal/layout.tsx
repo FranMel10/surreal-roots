@@ -1,4 +1,3 @@
-import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { getCurrentCustomerId } from "@/lib/customer";
 import { createServiceClient } from "@/lib/supabase/server";
@@ -13,10 +12,7 @@ function greetingForHour(hour: number): string {
 }
 
 function redirectToSignIn(next: string): never {
-  const h = headers();
-  const host = h.get("x-forwarded-host") ?? h.get("host") ?? "localhost:3000";
-  const proto = h.get("x-forwarded-proto") ?? "http";
-  redirect(`${proto}://${host}/sign-in?redirect_url=${encodeURIComponent(next)}`);
+  redirect(`/sign-in?redirect_url=${encodeURIComponent(next)}`);
 }
 
 export const dynamic = "force-dynamic";

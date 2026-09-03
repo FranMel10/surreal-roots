@@ -1,6 +1,7 @@
 import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
-import { NextResponse, type NextRequest } from "next/server";
+import { NextResponse, type NextFetchEvent, type NextRequest } from "next/server";
 import { ADMIN_SESSION_COOKIE, verifyAdminSessionToken } from "@/lib/adminAuth";
+import { isClerkEnabled } from "@/lib/auth/clerkEnabled";
 
 const isAdminRoute = createRouteMatcher(["/admin(.*)", "/api/admin(.*)"]);
 const isCustomerApi = createRouteMatcher([
@@ -12,7 +13,7 @@ const isCustomerApi = createRouteMatcher([
 ]);
 
 function clerkReady() {
-  return Boolean(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY && process.env.CLERK_SECRET_KEY);
+  return isClerkEnabled();
 }
 
 function absoluteOrigin(req: NextRequest) {
@@ -64,8 +65,12 @@ const withClerk = clerkMiddleware(
   }
 );
 
-// Clerk exige que el default export sea clerkMiddleware() cuando hay claves.
-export default clerkReady() ? withClerk : adminOnlyMiddleware;
+export default function middleware(req: NextRequest, event: NextFetchEvent) {
+  if (!clerkReady()) {
+    return adminOnlyMiddleware(req);
+  }
+  return withClerk(req, event);
+}
 
 export const config = {
   matcher: [
