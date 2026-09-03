@@ -4,14 +4,36 @@ import { useState } from "react";
 import { useSignIn } from "@clerk/nextjs";
 import type { SignInResource, SetActive } from "@clerk/types";
 
+function clerkErrorMessage(err: unknown): string {
+  if (err && typeof err === "object" && "errors" in err) {
+    return (err as { errors: { message: string; code?: string }[] }).errors?.[0]?.message ?? "";
+  }
+  return "";
+}
+
+function isMissingAccount(err: unknown): boolean {
+  const text = clerkErrorMessage(err).toLowerCase();
+  const code =
+    err && typeof err === "object" && "errors" in err
+      ? (err as { errors: { code?: string }[] }).errors?.[0]?.code ?? ""
+      : "";
+  return (
+    code === "form_identifier_not_found" ||
+    text.includes("couldn't find your account") ||
+    text.includes("could not find")
+  );
+}
+
 function EmailCodeSignInReady({
   client,
   activate,
   redirectUrl,
+  onNeedSignUp,
 }: {
   client: SignInResource;
   activate: SetActive;
   redirectUrl: string;
+  onNeedSignUp: (email: string) => void;
 }) {
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
@@ -36,10 +58,12 @@ function EmailCodeSignInReady({
         setError("Este correo no pudo entrar con código. Probá crear cuenta en Afiliate.");
       }
     } catch (err) {
-      const message = err && typeof err === "object" && "errors" in err
-        ? (err as { errors: { message: string }[] }).errors?.[0]?.message
-        : null;
-      setError(message ?? "No se pudo enviar el código. Si no tenés cuenta, afiliate.");
+      if (isMissingAccount(err)) {
+        onNeedSignUp(email.trim());
+        return;
+      }
+      const message = clerkErrorMessage(err);
+      setError(message || "No se pudo enviar el código. Si no tenés cuenta, afiliate.");
     } finally {
       setLoading(false);
     }
@@ -115,12 +139,25 @@ function EmailCodeSignInReady({
   );
 }
 
-export function EmailCodeSignIn({ redirectUrl }: { redirectUrl: string }) {
+export function EmailCodeSignIn({
+  redirectUrl,
+  onNeedSignUp,
+}: {
+  redirectUrl: string;
+  onNeedSignUp?: (email: string) => void;
+}) {
   const { isLoaded, signIn, setActive } = useSignIn();
 
   if (!isLoaded || !signIn || !setActive) {
     return <p className="text-sm text-center">Cargando el acceso…</p>;
   }
 
-  return <EmailCodeSignInReady client={signIn} activate={setActive} redirectUrl={redirectUrl} />;
+  return (
+    <EmailCodeSignInReady
+      client={signIn}
+      activate={setActive}
+      redirectUrl={redirectUrl}
+      onNeedSignUp={onNeedSignUp ?? (() => {})}
+    />
+  );
 }

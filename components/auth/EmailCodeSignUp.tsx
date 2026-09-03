@@ -8,12 +8,14 @@ function EmailCodeSignUpReady({
   client,
   activate,
   redirectUrl,
+  initialEmail = "",
 }: {
   client: SignUpResource;
   activate: SetActive;
   redirectUrl: string;
+  initialEmail?: string;
 }) {
-  const [email, setEmail] = useState("");
+  const [email, setEmail] = useState(initialEmail);
   const [code, setCode] = useState("");
   const [step, setStep] = useState<"email" | "code">("email");
   const [error, setError] = useState("");
@@ -107,12 +109,25 @@ function EmailCodeSignUpReady({
   );
 }
 
-export function EmailCodeSignUp({ redirectUrl }: { redirectUrl: string }) {
+export function EmailCodeSignUp({
+  redirectUrl,
+  initialEmail,
+}: {
+  redirectUrl: string;
+  initialEmail?: string;
+}) {
   const { isLoaded, signUp, setActive } = useSignUp();
 
   if (!isLoaded || !signUp || !setActive) {
     return <p className="text-sm text-center">Cargando el registro…</p>;
   }
 
-  return <EmailCodeSignUpReady client={signUp} activate={setActive} redirectUrl={redirectUrl} />;
+  return (
+    <EmailCodeSignUpReady
+      client={signUp}
+      activate={setActive}
+      redirectUrl={redirectUrl}
+      initialEmail={initialEmail}
+    />
+  );
 }
