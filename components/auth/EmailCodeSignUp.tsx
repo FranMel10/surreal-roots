@@ -4,6 +4,58 @@ import { useState } from "react";
 import { useSignUp } from "@clerk/nextjs";
 import type { SetActive, SignUpResource } from "@clerk/types";
 
+function clerkErrorMessage(err: unknown): string {
+  if (err && typeof err === "object" && "errors" in err) {
+    return (err as { errors: { message: string }[] }).errors?.[0]?.message ?? "";
+  }
+  return "";
+}
+
+async function finishSignUp(
+  signUp: SignUpResource,
+  activate: SetActive,
+  email: string,
+  redirectUrl: string
+) {
+  let current = signUp;
+
+  for (let i = 0; i < 4; i++) {
+    if (current.status === "complete" && current.createdSessionId) {
+      await activate({ session: current.createdSessionId });
+      window.location.assign(redirectUrl);
+      return;
+    }
+
+    const missing = current.missingFields ?? [];
+    if (missing.length === 0) break;
+
+    const patch: {
+      firstName?: string;
+      lastName?: string;
+      username?: string;
+      password?: string;
+      legalAccepted?: boolean;
+    } = {};
+    const local = email.split("@")[0]?.replace(/[^a-zA-Z0-9]/g, "").slice(0, 16) || "cliente";
+
+    if (missing.includes("first_name")) patch.firstName = local.slice(0, 20) || "Cliente";
+    if (missing.includes("last_name")) patch.lastName = "SR";
+    if (missing.includes("username")) patch.username = `sr${Date.now().toString(36)}`;
+    if (missing.includes("password")) patch.password = `Sr.${crypto.randomUUID()}Aa1!`;
+    if (missing.includes("legal_accepted")) patch.legalAccepted = true;
+
+    if (Object.keys(patch).length === 0) break;
+    current = await current.update(patch);
+  }
+
+  const leftover = (current.missingFields ?? []).join(", ");
+  throw new Error(
+    leftover
+      ? `Clerk todavía pide: ${leftover}. En el dashboard de la app: User & authentication → Email, phone, username → apagá Password y Username.`
+      : "Clerk no terminó de crear la sesión. Revisá que Email verification esté activo."
+  );
+}
+
 function EmailCodeSignUpReady({
   client,
   activate,
@@ -45,17 +97,11 @@ function EmailCodeSignUpReady({
     setLoading(true);
     try {
       const result = await client.attemptEmailAddressVerification({ code: code.trim() });
-      if (result.status === "complete" && result.createdSessionId) {
-        await activate({ session: result.createdSessionId });
-        window.location.assign(redirectUrl);
-        return;
-      }
-      setError("Falta un paso más en Clerk. Intentá de nuevo.");
+      await finishSignUp(result, activate, email.trim(), redirectUrl);
+      return;
     } catch (err) {
-      const message = err && typeof err === "object" && "errors" in err
-        ? (err as { errors: { message: string }[] }).errors?.[0]?.message
-        : null;
-      setError(message ?? "Código inválido.");
+      const message = clerkErrorMessage(err) || (err instanceof Error ? err.message : "");
+      setError(message || "Código inválido.");
     } finally {
       setLoading(false);
     }
