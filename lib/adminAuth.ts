@@ -3,17 +3,17 @@
 // en el Edge Runtime, que no soporta el módulo "crypto" de Node.js.
 const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 días
 
-function getSecret(): string {
-  const secret = process.env.ADMIN_JWT_SECRET;
-  if (!secret) throw new Error("Falta ADMIN_JWT_SECRET en las variables de entorno");
-  return secret;
+function getSecret(): string | null {
+  return process.env.ADMIN_JWT_SECRET || null;
 }
 
 async function getKey(): Promise<CryptoKey> {
+  const secret = getSecret();
+  if (!secret) throw new Error("Falta ADMIN_JWT_SECRET en las variables de entorno");
   const encoder = new TextEncoder();
   return crypto.subtle.importKey(
     "raw",
-    encoder.encode(getSecret()),
+    encoder.encode(secret),
     { name: "HMAC", hash: "SHA-256" },
     false,
     ["sign", "verify"]
@@ -51,7 +51,7 @@ export async function createAdminSessionToken(): Promise<string> {
 }
 
 export async function verifyAdminSessionToken(token: string | undefined | null): Promise<boolean> {
-  if (!token) return false;
+  if (!token || !getSecret()) return false;
   const [payloadBase64, signature] = token.split(".");
   if (!payloadBase64 || !signature) return false;
 
