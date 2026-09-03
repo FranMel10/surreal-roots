@@ -34,7 +34,6 @@ async function finishSignUp(
       lastName?: string;
       username?: string;
       password?: string;
-      legalAccepted?: boolean;
     } = {};
     const local = email.split("@")[0]?.replace(/[^a-zA-Z0-9]/g, "").slice(0, 16) || "cliente";
 
@@ -42,7 +41,6 @@ async function finishSignUp(
     if (missing.includes("last_name")) patch.lastName = "SR";
     if (missing.includes("username")) patch.username = `sr${Date.now().toString(36)}`;
     if (missing.includes("password")) patch.password = `Sr.${crypto.randomUUID()}Aa1!`;
-    if (missing.includes("legal_accepted")) patch.legalAccepted = true;
 
     if (Object.keys(patch).length === 0) break;
     current = await current.update(patch);
