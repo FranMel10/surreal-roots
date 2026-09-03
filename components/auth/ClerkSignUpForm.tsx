@@ -1,10 +1,10 @@
 "use client";
 
+import { SignUp, useAuth } from "@clerk/nextjs";
 import { useSearchParams } from "next/navigation";
-import { useAuth } from "@clerk/nextjs";
-import { EmailCodeSignUp } from "@/components/auth/EmailCodeSignUp";
 import { ContinueSession } from "@/components/auth/ContinueSession";
 import { appRedirectPath } from "@/lib/auth/appRedirectPath";
+import { clerkAppearance } from "@/lib/auth/clerkAppearance";
 
 export function ClerkSignUpForm() {
   const raw = useSearchParams().get("redirect_url");
@@ -20,5 +20,13 @@ export function ClerkSignUpForm() {
     return <ContinueSession />;
   }
 
-  return <EmailCodeSignUp redirectUrl={redirect} />;
+  return (
+    <SignUp
+      routing="path"
+      path="/sign-up"
+      signInUrl="/sign-in"
+      forceRedirectUrl={redirect}
+      appearance={clerkAppearance}
+    />
+  );
 }

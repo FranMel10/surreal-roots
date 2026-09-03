@@ -1,6 +1,7 @@
 "use client";
 
 import { ClerkProvider } from "@clerk/nextjs";
+import { clerkAppearance } from "@/lib/auth/clerkAppearance";
 
 export function AppClerkProvider({
   publishableKey,
@@ -10,21 +11,7 @@ export function AppClerkProvider({
   children: React.ReactNode;
 }) {
   return (
-    <ClerkProvider
-      publishableKey={publishableKey}
-      appearance={{
-        variables: {
-          colorPrimary: "#8B5A3C",
-          colorBackground: "#FBF8F3",
-          colorText: "#211511",
-          borderRadius: "0.375rem",
-        },
-        elements: {
-          rootBox: "w-full",
-          card: "bg-[#FBF8F3] shadow-none",
-        },
-      }}
-    >
+    <ClerkProvider publishableKey={publishableKey} appearance={clerkAppearance}>
       {children}
     </ClerkProvider>
   );
