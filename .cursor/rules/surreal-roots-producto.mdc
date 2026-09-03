@@ -1,0 +1,36 @@
+---
+description: Contexto de producto y prioridades de Surreal Roots (MVP feria vs identidad)
+alwaysApply: true
+---
+
+# Surreal Roots — cómo trabajar
+
+App single-tenant Next.js + Supabase + Wompi (El Salvador). Clientes con Clerk por correo (el menú es público; la cuenta entra en checkout o al afiliarse). Admin valida códigos en el local (HMAC, no Clerk). Dual economía: cashback ($) + puntos.
+
+Plan detallado: `docs/plan-mvp-feria.md`. README del repo está desactualizado.
+
+## Prioridad (hasta feria)
+
+Cerrar loop comercial + oferta de lanzamiento. No rehacer Días 1–7 del plan original.
+
+1. PWA instalable.
+2. Perfil: nombre, cumpleaños; logout real.
+3. Café gratis al crear perfil (código de un uso, validable en admin).
+4. 15% en primera libra (una vez por cliente, salvo que se acuerde otra cosa).
+5. Cashback aplicable en checkout (hoy se acredita y no se gasta).
+6. Formulario admin para % de cashback. Arreglar home/nav admin (links rotos a categorías/recompensas).
+7. Schema en repo alineado con puntos/rewards (hoy viven en Supabase, no en `schema.sql`).
+
+Tres palancas distintas: código café, descuento libra, saldo cashback. No mezclarlas.
+
+## Después (Semana B)
+
+Ruleta (premios gordos rarísimos), biblioteca, niveles, cumpleaños automático. Si el loop de dinero no está estable, no empezar esto.
+
+## No este mes
+
+Push, QR de compra física, sellos, ranking, membresías, suscripción, IA, podcast.
+
+## Al implementar
+
+No tocar el login admin HMAC. Clerk es solo para clientes (correo). No añadir Twilio. Preferir migraciones en `supabase/migrations`.

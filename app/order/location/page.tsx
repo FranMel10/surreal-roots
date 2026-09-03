@@ -18,7 +18,7 @@ export default async function LocationPage() {
           locations.map((loc) => (
             <Link
               key={loc.id}
-              href={`/order/phone?location=${loc.id}`}
+              href={`/order/continue?location=${loc.id}`}
               className="rounded-md border border-[var(--border)] bg-[var(--card)] p-4 hover:border-clay transition-colors"
             >
               <p className="font-medium">{loc.name}</p>

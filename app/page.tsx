@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
+import { SignedIn, SignedOut } from "@clerk/nextjs";
 
 export default function HomePage() {
   return (
@@ -9,7 +10,12 @@ export default function HomePage() {
         <nav className="flex items-center gap-6 text-sm">
           <Link href="/menu">Menú</Link>
           <Link href="/aliados">Aliados</Link>
-          <Link href="/portal">Portal</Link>
+          <SignedIn>
+            <Link href="/portal">Portal</Link>
+          </SignedIn>
+          <SignedOut>
+            <Link href="/afiliate">Afiliate</Link>
+          </SignedOut>
         </nav>
         <ThemeToggle />
       </header>
@@ -22,15 +28,23 @@ export default function HomePage() {
           Ganá con cada pedido.
         </h1>
         <p className="text-espresso-400 dark:text-espresso-100 mb-10">
-          Pickup en tu sucursal más cercana o delivery a tu puerta. Verificás
-          con tu número por WhatsApp — sin contraseñas.
+          Mirate el menú sin compromiso. Pickup o delivery. La cuenta es con tu correo, y solo cuando
+          vas a pedir o cuando te afiliás.
         </p>
-        <Link
-          href="/order"
-          className="inline-block rounded-md bg-espresso-900 dark:bg-cream text-cream dark:text-espresso-900 px-8 py-3 font-medium hover:opacity-90 transition-opacity"
-        >
-          Ordenar ahora
-        </Link>
+        <div className="flex flex-col sm:flex-row gap-3 justify-center">
+          <Link
+            href="/menu"
+            className="inline-block rounded-md bg-espresso-900 dark:bg-cream text-cream dark:text-espresso-900 px-8 py-3 font-medium hover:opacity-90 transition-opacity"
+          >
+            Ver menú
+          </Link>
+          <Link
+            href="/afiliate"
+            className="inline-block rounded-md border border-[var(--fg)] text-[var(--fg)] px-8 py-3 font-medium hover:border-clay hover:text-clay transition-colors"
+          >
+            Afiliate a Surreal Roots
+          </Link>
+        </div>
       </section>
     </div>
   );

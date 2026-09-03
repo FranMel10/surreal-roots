@@ -1,9 +1,7 @@
 import { cookies } from "next/headers";
 
-// Cookies httpOnly seteadas por /api/auth/check-verification al confirmarse
-// el código por WhatsApp. Guardan quién es el cliente y qué eligió antes de
-// verificar (pickup+sucursal o delivery+dirección), para que /menu y
-// /checkout no dependan de query params que se pierden entre navegaciones.
+// Pickup/delivery del pedido en curso. La identidad del cliente ya no va
+// en cookie: sale de Clerk (correo) → customers.clerk_user_id.
 const CUSTOMER_COOKIE = "sr_customer_id";
 const ORDER_CONTEXT_COOKIE = "sr_order_context";
 

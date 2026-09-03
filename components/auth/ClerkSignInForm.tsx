@@ -1,0 +1,24 @@
+"use client";
+
+import { useSearchParams } from "next/navigation";
+import { useAuth } from "@clerk/nextjs";
+import { EmailCodeSignIn } from "@/components/auth/EmailCodeSignIn";
+import { ContinueSession } from "@/components/auth/ContinueSession";
+import { appRedirectPath } from "@/lib/auth/appRedirectPath";
+
+export function ClerkSignInForm() {
+  const raw = useSearchParams().get("redirect_url");
+  const origin = typeof window === "undefined" ? "http://localhost:3000" : window.location.origin;
+  const redirect = appRedirectPath(raw, origin);
+  const { isLoaded, isSignedIn } = useAuth();
+
+  if (!isLoaded) {
+    return <p className="text-sm text-center">Cargando el acceso…</p>;
+  }
+
+  if (isSignedIn) {
+    return <ContinueSession />;
+  }
+
+  return <EmailCodeSignIn redirectUrl={redirect} />;
+}

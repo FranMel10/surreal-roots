@@ -24,12 +24,18 @@ create table locations (
 -- ---------- CLIENTES (identificados por teléfono, sin password) ----------
 create table customers (
   id uuid primary key default uuid_generate_v4(),
-  phone_number text unique not null,      -- formato E.164, ej: +503XXXXXXXX
+  phone_number text unique,               -- opcional; la cuenta vive en Clerk por correo
+  email text unique,
+  clerk_user_id text unique,
   name text,
+  birthday date,
   created_at timestamptz default now(),
   last_order_at timestamptz,
   cashback_balance numeric(10,2) default 0,
-  total_earned numeric(10,2) default 0  -- histórico acumulado, nunca baja
+  total_earned numeric(10,2) default 0,  -- histórico acumulado, nunca baja
+  points_balance int default 0,
+  first_pound_discount_used boolean default false,
+  active boolean default true
 );
 
 -- ---------- VERIFICACIÓN por WhatsApp (flujo inverso, costo cero) ----------
@@ -66,7 +72,7 @@ create table products (
 
 -- ---------- ÓRDENES ----------
 create type fulfillment_type as enum ('pickup', 'delivery');
-create type order_status as enum ('pending_payment', 'paid', 'preparing', 'ready', 'completed', 'cancelled');
+create type order_status as enum ('pending_payment', 'paid', 'preparing', 'ready', 'completed', 'cancelled', 'abandoned');
 
 create table orders (
   id uuid primary key default uuid_generate_v4(),
@@ -78,6 +84,8 @@ create table orders (
   delivery_longitude numeric(9,6),
   subtotal numeric(10,2) not null,
   discount_applied numeric(10,2) default 0,
+  cashback_applied numeric(10,2) default 0,       -- saldo gastado en este pedido
+  first_pound_discount numeric(10,2) default 0,   -- 15% de una libra, una vez
   total numeric(10,2) not null,
   status order_status default 'pending_payment',
   wompi_transaction_id text,
@@ -322,6 +330,159 @@ begin
   returning cashback_balance into v_new_balance;
 
   return v_new_balance;
+end;
+$$;
+
+create or replace function decrement_cashback_balance(p_customer_id uuid, p_amount numeric)
+returns numeric
+language plpgsql
+as $$
+declare
+  v_new_balance numeric;
+begin
+  if p_amount <= 0 then
+    raise exception 'invalid_amount';
+  end if;
+
+  update customers
+  set cashback_balance = cashback_balance - p_amount
+  where id = p_customer_id
+    and cashback_balance >= p_amount
+  returning cashback_balance into v_new_balance;
+
+  if v_new_balance is null then
+    raise exception 'insufficient_cashback';
+  end if;
+
+  return v_new_balance;
+end;
+$$;
+
+create or replace function restore_cashback_balance(p_customer_id uuid, p_amount numeric)
+returns numeric
+language plpgsql
+as $$
+declare
+  v_new_balance numeric;
+begin
+  if p_amount <= 0 then
+    raise exception 'invalid_amount';
+  end if;
+
+  update customers
+  set cashback_balance = cashback_balance + p_amount
+  where id = p_customer_id
+  returning cashback_balance into v_new_balance;
+
+  return v_new_balance;
+end;
+$$;
+
+create or replace function increment_points_balance(p_customer_id uuid, p_amount int)
+returns int
+language plpgsql
+as $$
+declare
+  v_new_balance int;
+begin
+  update customers
+  set points_balance = coalesce(points_balance, 0) + p_amount
+  where id = p_customer_id
+  returning points_balance into v_new_balance;
+
+  return v_new_balance;
+end;
+$$;
+
+-- ============================================================
+-- PUNTOS Y RECOMPENSAS (canje en local con código)
+-- ============================================================
+create table rewards (
+  id uuid primary key default gen_random_uuid(),
+  title text not null,
+  description text,
+  points_cost int not null check (points_cost > 0),
+  sort_order int default 0,
+  is_active boolean default true,
+  created_at timestamptz default now()
+);
+
+create table point_transactions (
+  id uuid primary key default gen_random_uuid(),
+  customer_id uuid not null references customers(id),
+  order_id uuid references orders(id),
+  type text not null check (type in ('earn','redeem','adjustment')),
+  amount int not null,
+  balance_after int not null,
+  created_at timestamptz default now()
+);
+
+create table reward_redemptions (
+  id uuid primary key default gen_random_uuid(),
+  customer_id uuid not null references customers(id),
+  reward_id uuid not null references rewards(id),
+  code text unique not null,
+  points_spent int not null,
+  redeemed_at timestamptz,
+  redeemed_note text,
+  created_at timestamptz default now()
+);
+
+create index idx_reward_redemptions_customer_id on reward_redemptions (customer_id);
+
+-- Café feria: palanca aparte de puntos y de cashback. Un perfil = un código.
+create table welcome_codes (
+  id uuid primary key default gen_random_uuid(),
+  customer_id uuid not null unique references customers(id),
+  kind text not null default 'fair_coffee' check (kind in ('fair_coffee')),
+  code text unique not null,
+  issued_at timestamptz default now(),
+  redeemed_at timestamptz,
+  redeemed_note text
+);
+
+alter table rewards enable row level security;
+alter table point_transactions enable row level security;
+alter table reward_redemptions enable row level security;
+alter table welcome_codes enable row level security;
+
+create policy "public read rewards" on rewards for select using (is_active = true);
+
+create or replace function redeem_reward(p_customer_id uuid, p_reward_id uuid, p_code text)
+returns table (redemption_id uuid, points_spent int, balance_after int)
+language plpgsql
+as $$
+declare
+  v_reward rewards%rowtype;
+  v_balance int;
+  v_new_balance int;
+  v_id uuid;
+begin
+  select * into v_reward from rewards where id = p_reward_id;
+  if not found then
+    raise exception 'reward_not_found';
+  end if;
+  if not v_reward.is_active then
+    raise exception 'reward_inactive';
+  end if;
+
+  select points_balance into v_balance from customers where id = p_customer_id for update;
+  if v_balance is null or v_balance < v_reward.points_cost then
+    raise exception 'insufficient_points';
+  end if;
+
+  v_new_balance := v_balance - v_reward.points_cost;
+
+  update customers set points_balance = v_new_balance where id = p_customer_id;
+
+  insert into point_transactions (customer_id, type, amount, balance_after)
+  values (p_customer_id, 'redeem', v_reward.points_cost, v_new_balance);
+
+  insert into reward_redemptions (customer_id, reward_id, code, points_spent)
+  values (p_customer_id, p_reward_id, p_code, v_reward.points_cost)
+  returning id into v_id;
+
+  return query select v_id, v_reward.points_cost, v_new_balance;
 end;
 $$;
 

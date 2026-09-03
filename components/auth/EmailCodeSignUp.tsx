@@ -1,0 +1,118 @@
+"use client";
+
+import { useState } from "react";
+import { useSignUp } from "@clerk/nextjs";
+import type { SetActive, SignUpResource } from "@clerk/types";
+
+function EmailCodeSignUpReady({
+  client,
+  activate,
+  redirectUrl,
+}: {
+  client: SignUpResource;
+  activate: SetActive;
+  redirectUrl: string;
+}) {
+  const [email, setEmail] = useState("");
+  const [code, setCode] = useState("");
+  const [step, setStep] = useState<"email" | "code">("email");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  async function sendCode(e: React.FormEvent) {
+    e.preventDefault();
+    setError("");
+    setLoading(true);
+    try {
+      await client.create({ emailAddress: email.trim() });
+      await client.prepareEmailAddressVerification({ strategy: "email_code" });
+      setStep("code");
+    } catch (err) {
+      const message = err && typeof err === "object" && "errors" in err
+        ? (err as { errors: { message: string }[] }).errors?.[0]?.message
+        : null;
+      setError(message ?? "No se pudo crear la cuenta. Si ya existe, usá Entrar.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function confirmCode(e: React.FormEvent) {
+    e.preventDefault();
+    setError("");
+    setLoading(true);
+    try {
+      const result = await client.attemptEmailAddressVerification({ code: code.trim() });
+      if (result.status === "complete" && result.createdSessionId) {
+        await activate({ session: result.createdSessionId });
+        window.location.assign(redirectUrl);
+        return;
+      }
+      setError("Falta un paso más en Clerk. Intentá de nuevo.");
+    } catch (err) {
+      const message = err && typeof err === "object" && "errors" in err
+        ? (err as { errors: { message: string }[] }).errors?.[0]?.message
+        : null;
+      setError(message ?? "Código inválido.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
+    <form
+      onSubmit={step === "email" ? sendCode : confirmCode}
+      className="w-full max-w-md rounded-md border border-[var(--border)] bg-[var(--card)] p-5 grid gap-3"
+    >
+      {step === "email" ? (
+        <>
+          <label className="text-sm">Correo</label>
+          <input
+            type="email"
+            required
+            autoComplete="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="vos@correo.com"
+            className="w-full rounded-sm border border-[var(--border)] bg-[var(--bg)] px-4 py-3 outline-none focus:border-clay"
+          />
+        </>
+      ) : (
+        <>
+          <p className="text-sm">Te mandamos un código a {email}.</p>
+          <input
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            value={code}
+            onChange={(e) => setCode(e.target.value)}
+            placeholder="Código de 6 dígitos"
+            className="w-full rounded-sm border border-[var(--border)] bg-[var(--bg)] px-4 py-3 outline-none focus:border-clay"
+          />
+        </>
+      )}
+      {error && <p className="text-sm text-red-600">{error}</p>}
+      <button
+        type="submit"
+        disabled={loading}
+        className="rounded-md bg-espresso-900 dark:bg-cream text-cream dark:text-espresso-900 px-6 py-3 font-medium disabled:opacity-50"
+      >
+        {loading ? "Esperá…" : step === "email" ? "Enviar código" : "Crear cuenta"}
+      </button>
+      {step === "code" && (
+        <button type="button" className="text-sm text-clay" onClick={() => setStep("email")}>
+          Usar otro correo
+        </button>
+      )}
+    </form>
+  );
+}
+
+export function EmailCodeSignUp({ redirectUrl }: { redirectUrl: string }) {
+  const { isLoaded, signUp, setActive } = useSignUp();
+
+  if (!isLoaded || !signUp || !setActive) {
+    return <p className="text-sm text-center">Cargando el registro…</p>;
+  }
+
+  return <EmailCodeSignUpReady client={signUp} activate={setActive} redirectUrl={redirectUrl} />;
+}

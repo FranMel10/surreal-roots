@@ -1,9 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createServiceClient } from "@/lib/supabase/server";
-import { getCustomerIdFromCookies } from "@/lib/session";
+import { getCurrentCustomerId } from "@/lib/customer";
+import { ensureWelcomeCoffee } from "@/lib/welcome/fairCoffee";
 
 export async function POST(req: NextRequest) {
-  const customerId = getCustomerIdFromCookies();
+  const customerId = await getCurrentCustomerId();
   if (!customerId) {
     return NextResponse.json({ error: "No autenticado" }, { status: 401 });
   }
@@ -23,6 +24,8 @@ export async function POST(req: NextRequest) {
     console.error("Error actualizando nombre:", error);
     return NextResponse.json({ error: "No se pudo guardar tu nombre" }, { status: 500 });
   }
+
+  await ensureWelcomeCoffee(supabase, customerId);
 
   return NextResponse.json({ ok: true });
 }

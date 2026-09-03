@@ -21,7 +21,10 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     <div className="min-h-screen bg-[var(--bg)] text-[var(--fg)]">
       <header className="px-6 py-4 border-b border-[var(--border)] flex items-center gap-6">
         <h1 className="font-display text-lg">Admin — Surreal Roots</h1>
-        <nav className="flex gap-4 text-sm">
+        <nav className="flex gap-4 text-sm flex-wrap">
+          <Link href="/admin" className="hover:text-clay transition-colors">
+            Inicio
+          </Link>
           <Link href="/admin/productos" className="hover:text-clay transition-colors">
             Productos
           </Link>
@@ -29,19 +32,21 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             Categorías
           </Link>
           <Link href="/admin/cashback-rules" className="hover:text-clay transition-colors">
-            Cashback rules
+            Cashback
           </Link>
           <Link href="/admin/aliados" className="hover:text-clay transition-colors">
             Aliados
           </Link>
-          
+          <Link href="/admin/aliados/validar" className="hover:text-clay transition-colors">
+            Validar
+          </Link>
           <Link href="/admin/recompensas" className="hover:text-clay transition-colors">
             Recompensas
           </Link>
-          <Link href="/admin/recompensas" className="hover:text-clay transition-colors">
+          <Link href="/admin/pedidos" className="hover:text-clay transition-colors">
             Pedidos
           </Link>
-          <Link href="/admin/recompensas" className="hover:text-clay transition-colors">
+          <Link href="/admin/usuarios" className="hover:text-clay transition-colors">
             Usuarios
           </Link>
         </nav>

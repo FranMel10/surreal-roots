@@ -1,4 +1,4 @@
-import { getCustomerIdFromCookies } from "@/lib/session";
+import { getCurrentCustomerId } from "@/lib/customer";
 import { createServiceClient } from "@/lib/supabase/server";
 import { getLatestPaidOrder } from "@/lib/orders/getOrderConfirmation";
 import { HeroCard } from "@/components/portal/HeroCard";
@@ -9,12 +9,14 @@ import { RewardCarousel } from "@/components/portal/RewardCarousel";
 import { RecentActivityCard } from "@/components/portal/RecentActivityCard";
 import { ComingSoonOverlay } from "@/components/portal/ComingSoonOverlay";
 import { AlliedBusinessesCard } from "@/components/portal/AlliedBusinessesCard";
+import { WelcomeCoffeeCard } from "@/components/portal/WelcomeCoffeeCard";
+import { ensureWelcomeCoffee } from "@/lib/welcome/fairCoffee";
 
 export default async function PortalHomePage() {
-  const customerId = getCustomerIdFromCookies()!; // el layout ya garantiza que existe
+  const customerId = (await getCurrentCustomerId())!;
 
   const supabase = createServiceClient();
-  const [{ data: customer }, latestOrder, { count: alliedCount }, { data: previewRewards }] = await Promise.all([
+  const [{ data: customer }, latestOrder, { count: alliedCount }, { data: previewRewards }, welcome] = await Promise.all([
     supabase
       .from("customers")
       .select("cashback_balance, total_earned, points_balance")
@@ -29,11 +31,16 @@ export default async function PortalHomePage() {
       .order("sort_order")
       .order("title")
       .limit(6),
+    ensureWelcomeCoffee(supabase, customerId),
   ]);
 
   return (
     <div className="px-6 grid gap-6 max-w-2xl mx-auto">
       <HeroCard />
+
+      {welcome && !welcome.redeemedAt && (
+        <WelcomeCoffeeCard code={welcome.code} redeemedAt={welcome.redeemedAt} />
+      )}
 
       <WalletCard balance={customer?.cashback_balance ?? 0} totalEarned={customer?.total_earned ?? 0} />
 

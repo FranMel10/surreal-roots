@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { getCustomerIdFromCookies } from "@/lib/session";
+import { getCurrentCustomerId } from "@/lib/customer";
 import { getAlliedBusinessBySlug, getActiveRedemptionsByBenefit } from "@/lib/allied/queries";
 import { BenefitList } from "@/components/allied/BenefitList";
 
@@ -25,7 +25,7 @@ export default async function AliadoDetailPage({ params }: { params: { slug: str
 
   // La página se ve sin sesión (el aliado comparte el link), pero reclamar
   // exige cliente identificado: el código se emite a nombre de alguien.
-  const customerId = getCustomerIdFromCookies();
+  const customerId = await getCurrentCustomerId();
   const initialCodes = customerId
     ? await getActiveRedemptionsByBenefit(
         customerId,

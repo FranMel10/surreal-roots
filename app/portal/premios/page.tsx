@@ -1,9 +1,9 @@
-import { getCustomerIdFromCookies } from "@/lib/session";
+import { getCurrentCustomerId } from "@/lib/customer";
 import { createServiceClient } from "@/lib/supabase/server";
 import { RewardsRedeemSection } from "@/components/portal/RewardsRedeemSection";
 
 export default async function PortalPremiosPage() {
-  const customerId = getCustomerIdFromCookies()!;
+  const customerId = (await getCurrentCustomerId())!;
   const supabase = createServiceClient();
 
   const [{ data: customer }, { data: rewards }] = await Promise.all([

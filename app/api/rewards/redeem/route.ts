@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { createServiceClient } from "@/lib/supabase/server";
-import { getCustomerIdFromCookies } from "@/lib/session";
+import { getCurrentCustomerId } from "@/lib/customer";
 import { generateRedemptionCode } from "@/lib/allied/codes";
 
 const bodySchema = z.object({
@@ -15,9 +15,9 @@ const bodySchema = z.object({
 const MAX_CODE_ATTEMPTS = 5;
 
 export async function POST(req: NextRequest) {
-  const customerId = getCustomerIdFromCookies();
+  const customerId = await getCurrentCustomerId();
   if (!customerId) {
-    return NextResponse.json({ error: "Sesión inválida, volvé a entrar a tu perfil" }, { status: 401 });
+    return NextResponse.json({ error: "Sesión inválida, volvé a entrar con tu correo" }, { status: 401 });
   }
 
   const parsed = bodySchema.safeParse(await req.json().catch(() => null));

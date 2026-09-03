@@ -1,0 +1,18 @@
+import type { MetadataRoute } from "next";
+
+export default function manifest(): MetadataRoute.Manifest {
+  return {
+    name: "Surreal Roots Coffee",
+    short_name: "Surreal Roots",
+    description: "Ordená café, juntá cashback y canjeá en el local.",
+    start_url: "/",
+    display: "standalone",
+    background_color: "#FBF8F3",
+    theme_color: "#211511",
+    lang: "es",
+    icons: [
+      { src: "/icon-192", sizes: "192x192", type: "image/png", purpose: "any" },
+      { src: "/icon-512", sizes: "512x512", type: "image/png", purpose: "any" },
+    ],
+  };
+}

@@ -7,9 +7,15 @@ export default function AddressPage() {
   const router = useRouter();
   const [address, setAddress] = useState("");
 
-  function handleContinue() {
+  async function handleContinue() {
     if (!address.trim()) return;
-    router.push(`/order/phone?address=${encodeURIComponent(address)}`);
+    const res = await fetch("/order/continue", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ address }),
+    });
+    if (!res.ok) return;
+    router.push("/checkout");
   }
 
   return (

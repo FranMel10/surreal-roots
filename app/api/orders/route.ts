@@ -2,13 +2,15 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { createServiceClient } from "@/lib/supabase/server";
 import {
-  getCustomerIdFromCookies,
   getOrderContextFromCookies,
   getReferralCodeFromCookies,
   SESSION_COOKIE_NAMES,
 } from "@/lib/session";
+import { getCurrentCustomerId } from "@/lib/customer";
 import { crearEnlacePago } from "@/lib/wompi";
 import { attributeAllyReferral } from "@/lib/allied/referrals";
+import { priceCart } from "@/lib/orders/priceCart";
+import { abandonPendingOrders } from "@/lib/orders/abandonPending";
 
 const bodySchema = z.object({
   items: z
@@ -19,14 +21,15 @@ const bodySchema = z.object({
       })
     )
     .min(1),
+  applyCashback: z.boolean().optional(),
 });
 
 export async function POST(req: NextRequest) {
-  const customerId = getCustomerIdFromCookies();
+  const customerId = await getCurrentCustomerId();
   const orderContext = getOrderContextFromCookies();
 
   if (!customerId || !orderContext) {
-    return NextResponse.json({ error: "Sesión inválida, volvé a empezar el pedido" }, { status: 401 });
+    return NextResponse.json({ error: "Sesión inválida, volvé a entrar con tu correo" }, { status: 401 });
   }
 
   const parsed = bodySchema.safeParse(await req.json());
@@ -35,40 +38,58 @@ export async function POST(req: NextRequest) {
   }
 
   const supabase = createServiceClient();
+  const applyCashback = parsed.data.applyCashback ?? false;
 
-  // Precios recalculados server-side: nunca confiamos en lo que manda el cliente.
-  const productIds = parsed.data.items.map((i) => i.productId);
-  const { data: products } = await supabase
-    .from("products")
-    .select("id, price, is_available")
-    .in("id", productIds);
+  const priced = await priceCart(supabase, {
+    customerId,
+    items: parsed.data.items,
+    applyCashback,
+  });
 
-  const priceByProduct = new Map((products ?? []).filter((p) => p.is_available).map((p) => [p.id, p.price]));
-
-  const orderItems = parsed.data.items
-    .filter((item) => priceByProduct.has(item.productId))
-    .map((item) => ({
-      product_id: item.productId,
-      quantity: item.quantity,
-      unit_price: priceByProduct.get(item.productId)!,
-    }));
-
-  if (orderItems.length === 0) {
-    return NextResponse.json({ error: "Los productos del carrito ya no están disponibles" }, { status: 400 });
+  if (!priced.ok) {
+    return NextResponse.json({ error: priced.error }, { status: priced.status });
   }
 
-  // Si el cliente ya tiene una orden sin pagar (pago falló, cerró la app,
-  // reintentó), se abandona antes de crear la nueva — evita que queden
-  // filas duplicadas vivas en pending_payment por cada reintento.
-  
-  await supabase
-    .from("orders")
-    .update({ status: "abandoned", updated_at: new Date().toISOString() })
-    .eq("customer_id", customerId)
-    .eq("status", "pending_payment");
+  const { orderItems, subtotal, firstPoundDiscount, cashbackApplied, total } = priced.priced;
+  const discountApplied = Math.round((firstPoundDiscount + cashbackApplied) * 100) / 100;
 
-  const subtotal = orderItems.reduce((sum, item) => sum + item.unit_price * item.quantity, 0);
+  await abandonPendingOrders(supabase, customerId);
 
+  if (firstPoundDiscount > 0) {
+    const { data: reserved } = await supabase
+      .from("customers")
+      .update({ first_pound_discount_used: true })
+      .eq("id", customerId)
+      .eq("first_pound_discount_used", false)
+      .select("id")
+      .maybeSingle();
+
+    if (!reserved) {
+      return NextResponse.json(
+        { error: "El 15% de la primera libra ya se usó en otro pedido" },
+        { status: 409 }
+      );
+    }
+  }
+
+  let cashbackBalanceAfter: number | null = null;
+  if (cashbackApplied > 0) {
+    const { data: newBalance, error: cashbackError } = await supabase.rpc("decrement_cashback_balance", {
+      p_customer_id: customerId,
+      p_amount: cashbackApplied,
+    });
+
+    if (cashbackError || newBalance == null) {
+      if (firstPoundDiscount > 0) {
+        await supabase
+          .from("customers")
+          .update({ first_pound_discount_used: false })
+          .eq("id", customerId);
+      }
+      return NextResponse.json({ error: "No se pudo aplicar el cashback" }, { status: 409 });
+    }
+    cashbackBalanceAfter = Number(newBalance);
+  }
 
   const { data: order, error } = await supabase
     .from("orders")
@@ -78,13 +99,25 @@ export async function POST(req: NextRequest) {
       fulfillment_type: orderContext.type,
       delivery_address: orderContext.type === "delivery" ? orderContext.address : null,
       subtotal,
-      total: subtotal,
-      status: "pending_payment",
+      discount_applied: discountApplied,
+      cashback_applied: cashbackApplied,
+      first_pound_discount: firstPoundDiscount,
+      total,
+      status: total <= 0 ? "paid" : "pending_payment",
     })
     .select("id")
     .single();
 
   if (error || !order) {
+    if (cashbackApplied > 0) {
+      await supabase.rpc("restore_cashback_balance", {
+        p_customer_id: customerId,
+        p_amount: cashbackApplied,
+      });
+    }
+    if (firstPoundDiscount > 0) {
+      await supabase.from("customers").update({ first_pound_discount_used: false }).eq("id", customerId);
+    }
     return NextResponse.json({ error: "No se pudo crear el pedido" }, { status: 500 });
   }
 
@@ -93,12 +126,30 @@ export async function POST(req: NextRequest) {
     .insert(orderItems.map((item) => ({ ...item, order_id: order.id })));
 
   if (itemsError) {
+    if (cashbackApplied > 0) {
+      await supabase.rpc("restore_cashback_balance", {
+        p_customer_id: customerId,
+        p_amount: cashbackApplied,
+      });
+    }
+    if (firstPoundDiscount > 0) {
+      await supabase.from("customers").update({ first_pound_discount_used: false }).eq("id", customerId);
+    }
+    await supabase.from("orders").update({ status: "cancelled" }).eq("id", order.id);
     return NextResponse.json({ error: "No se pudo guardar el detalle del pedido" }, { status: 500 });
   }
 
-  // Referido aliado → Surreal Roots. Va acá, con la orden ya guardada, para
-  // que la fila apunte a una conversión real. No bloquea el checkout: si
-  // falla el tracking, el pedido sigue su curso.
+  if (cashbackApplied > 0 && cashbackBalanceAfter != null) {
+    await supabase.from("cashback_transactions").insert({
+      customer_id: customerId,
+      order_id: order.id,
+      type: "redeem",
+      amount: cashbackApplied,
+      balance_after: cashbackBalanceAfter,
+      note: "Aplicado en checkout",
+    });
+  }
+
   const referralCode = getReferralCodeFromCookies();
   let clearReferralCookie = false;
 
@@ -110,40 +161,37 @@ export async function POST(req: NextRequest) {
     });
   }
 
-  // El pedido ya quedó guardado en pending_payment aunque falle lo que
-  // sigue: no hacemos rollback por un error de Wompi, el checkout puede
-  // reintentar el pago después sin perder la orden ni su detalle.
   const identificadorEnlaceComercio = `order-${order.id}`;
   const origin = req.nextUrl.origin;
-
   let urlEnlace: string | null = null;
+  let alreadyPaid = total <= 0;
 
-  try {
-    const enlace = await crearEnlacePago({
-      identificadorEnlaceComercio,
-      monto: subtotal,
-      nombreProducto: "Pedido Surreal Roots Coffee",
-      urlRedirect: `${origin}/confirmacion/${order.id}`,
-      urlWebhook: `${origin}/api/webhooks/wompi`,
-    });
+  if (!alreadyPaid) {
+    try {
+      const enlace = await crearEnlacePago({
+        identificadorEnlaceComercio,
+        monto: total,
+        nombreProducto: "Pedido Surreal Roots Coffee",
+        urlRedirect: `${origin}/confirmacion/${order.id}`,
+        urlWebhook: `${origin}/api/webhooks/wompi`,
+      });
 
-    urlEnlace = enlace.urlEnlace;
+      urlEnlace = enlace.urlEnlace;
 
-    await supabase
-      .from("orders")
-      .update({
-        identificador_enlace_comercio: identificadorEnlaceComercio,
-        id_enlace_wompi: String(enlace.idEnlace),
-      })
-      .eq("id", order.id);
-  } catch (err) {
-    console.error(`No se pudo crear el enlace de pago para la orden ${order.id}:`, err);
+      await supabase
+        .from("orders")
+        .update({
+          identificador_enlace_comercio: identificadorEnlaceComercio,
+          id_enlace_wompi: String(enlace.idEnlace),
+        })
+        .eq("id", order.id);
+    } catch (err) {
+      console.error(`No se pudo crear el enlace de pago para la orden ${order.id}:`, err);
+    }
   }
 
-  const res = NextResponse.json({ orderId: order.id, urlEnlace });
+  const res = NextResponse.json({ orderId: order.id, urlEnlace, alreadyPaid });
 
-  // Un referido se atribuye una sola vez: ya registrado, la cookie no debe
-  // seguir contando los pedidos siguientes como referidos del aliado.
   if (clearReferralCookie) {
     res.cookies.set(SESSION_COOKIE_NAMES.referral, "", { path: "/", maxAge: 0 });
   }

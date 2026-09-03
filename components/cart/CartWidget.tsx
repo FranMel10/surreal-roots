@@ -80,7 +80,7 @@ export function CartWidget() {
                   onClick={() => setOpen(false)}
                   className="block text-center w-full rounded-md bg-espresso-900 dark:bg-cream text-cream dark:text-espresso-900 px-6 py-3 font-medium hover:opacity-90 transition-opacity"
                 >
-                  Ir al checkout
+                  Ir a pedir
                 </Link>
               </div>
             )}

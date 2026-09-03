@@ -1,6 +1,8 @@
 import "./globals.css";
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter, Playfair_Display } from "next/font/google";
+import { ClerkProvider } from "@clerk/nextjs";
+import { RegisterServiceWorker } from "@/components/pwa/RegisterServiceWorker";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -15,12 +17,41 @@ const playfair = Playfair_Display({
 export const metadata: Metadata = {
   title: "Surreal Roots Coffee",
   description: "Ordená tu café. Pickup o delivery. Gana puntos con cada pedido.",
+  applicationName: "Surreal Roots",
+  appleWebApp: {
+    capable: true,
+    title: "Surreal Roots",
+    statusBarStyle: "default",
+  },
+  formatDetection: { telephone: false },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#211511",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="es" className={`${inter.variable} ${playfair.variable}`}>
-      <body className="font-body min-h-screen">{children}</body>
+      <body className="font-body min-h-screen">
+        <ClerkProvider
+          appearance={{
+            variables: {
+              colorPrimary: "#8B5A3C",
+              colorBackground: "#FBF8F3",
+              colorText: "#211511",
+              borderRadius: "0.375rem",
+            },
+            elements: {
+              rootBox: "w-full",
+              card: "bg-[#FBF8F3] shadow-none",
+            },
+          }}
+        >
+          <RegisterServiceWorker />
+          {children}
+        </ClerkProvider>
+      </body>
     </html>
   );
 }

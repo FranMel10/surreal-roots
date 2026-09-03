@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { createServiceClient } from "@/lib/supabase/server";
-import { getCustomerIdFromCookies } from "@/lib/session";
+import { getCurrentCustomerId } from "@/lib/customer";
 import { isBenefitCurrentlyValid } from "@/lib/allied/benefits";
 import { generateRedemptionCode, redemptionExpiresAt } from "@/lib/allied/codes";
 
@@ -16,10 +16,10 @@ const MAX_CODE_ATTEMPTS = 3;
 const UNIQUE_VIOLATION = "23505";
 
 export async function POST(req: NextRequest) {
-  const customerId = getCustomerIdFromCookies();
+  const customerId = await getCurrentCustomerId();
   if (!customerId) {
     return NextResponse.json(
-      { error: "Verificá tu número por WhatsApp para reclamar beneficios" },
+      { error: "Entrá con tu correo para reclamar beneficios" },
       { status: 401 }
     );
   }

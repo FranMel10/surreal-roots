@@ -6,7 +6,7 @@ type ValidationResult = {
   ok: boolean;
   message: string;
   detail?: {
-    kind: "benefit" | "reward";
+    kind: "benefit" | "reward" | "fair_coffee";
     customerName: string | null;
     itemTitle: string;
     extra: string;
@@ -58,7 +58,7 @@ export function RedemptionValidator() {
             className="w-full rounded-sm border border-[var(--border)] bg-[var(--card)] px-4 py-3 font-display text-xl tracking-widest outline-none focus:border-clay"
           />
           <p className="text-xs text-espresso-400 dark:text-espresso-100 mt-1">
-            Funciona tanto para beneficios de aliados como para recompensas canjeadas.
+            Funciona para café de feria, recompensas canjeadas y beneficios de aliados.
           </p>
         </div>
 
@@ -95,8 +95,22 @@ export function RedemptionValidator() {
           {result.detail && (
             <div className="text-sm mt-2 grid gap-0.5 text-espresso-400 dark:text-espresso-100">
               <p>Cliente: {result.detail.customerName ?? "sin nombre"}</p>
-              <p>{result.detail.kind === "reward" ? "Recompensa" : "Beneficio"}: {result.detail.itemTitle}</p>
-              <p>{result.detail.kind === "reward" ? "Costo" : "Negocio"}: {result.detail.extra}</p>
+              <p>
+                {result.detail.kind === "fair_coffee"
+                  ? "Oferta"
+                  : result.detail.kind === "reward"
+                    ? "Recompensa"
+                    : "Beneficio"}
+                : {result.detail.itemTitle}
+              </p>
+              <p>
+                {result.detail.kind === "fair_coffee"
+                  ? "Uso"
+                  : result.detail.kind === "reward"
+                    ? "Costo"
+                    : "Negocio"}
+                : {result.detail.extra}
+              </p>
             </div>
           )}
         </div>

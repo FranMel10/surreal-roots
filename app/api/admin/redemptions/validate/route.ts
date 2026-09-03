@@ -15,10 +15,10 @@ type CustomerEmbed = { name: string | null };
 type RewardEmbed = { title: string; points_cost: number };
 
 type ValidationDetail = {
-  kind: "benefit" | "reward";
+  kind: "benefit" | "reward" | "fair_coffee";
   customerName: string | null;
   itemTitle: string;
-  extra: string; // negocio (beneficio) o puntos gastados (recompensa)
+  extra: string;
 };
 
 export async function POST(req: NextRequest) {
@@ -29,6 +29,50 @@ export async function POST(req: NextRequest) {
 
   const code = normalizeRedemptionCode(parsed.data.code);
   const supabase = createServiceClient();
+
+  const { data: welcomeCode } = await supabase
+    .from("welcome_codes")
+    .select("id, redeemed_at, kind, customers (name)")
+    .eq("code", code)
+    .maybeSingle();
+
+  if (welcomeCode) {
+    const customer = embeddedOne<CustomerEmbed>(welcomeCode.customers);
+    const detail: ValidationDetail = {
+      kind: "fair_coffee",
+      customerName: customer?.name ?? null,
+      itemTitle: "Café gratis feria",
+      extra: "un uso",
+    };
+
+    if (welcomeCode.redeemed_at) {
+      const usedAt = new Date(welcomeCode.redeemed_at).toLocaleString("es-SV", {
+        day: "numeric",
+        month: "short",
+        hour: "numeric",
+        minute: "2-digit",
+      });
+      return NextResponse.json({ error: `Este código ya se usó el ${usedAt}` }, { status: 409 });
+    }
+
+    const { data: updated, error } = await supabase
+      .from("welcome_codes")
+      .update({ redeemed_at: new Date().toISOString(), redeemed_note: parsed.data.note || null })
+      .eq("id", welcomeCode.id)
+      .is("redeemed_at", null)
+      .select("id")
+      .maybeSingle();
+
+    if (error) {
+      console.error(`No se pudo validar el café de feria ${code}:`, error);
+      return NextResponse.json({ error: "No se pudo validar el código" }, { status: 500 });
+    }
+    if (!updated) {
+      return NextResponse.json({ error: "Este código se acaba de usar en otra caja" }, { status: 409 });
+    }
+
+    return NextResponse.json({ message: "Código válido — café de feria entregado", detail });
+  }
 
   // Se prueba primero como beneficio de aliado; si no existe, como canje de
   // recompensa. Los códigos comparten el mismo formato SR-XXXXX y salen del

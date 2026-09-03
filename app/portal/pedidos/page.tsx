@@ -1,4 +1,4 @@
-import { getCustomerIdFromCookies } from "@/lib/session";
+import { getCurrentCustomerId } from "@/lib/customer";
 import { getCustomerOrders } from "@/lib/orders/getCustomerOrders";
 
 const STATUS_LABELS: Record<string, string> = {
@@ -11,7 +11,16 @@ const STATUS_LABELS: Record<string, string> = {
 };
 
 export default async function PortalPedidosPage() {
-  const customerId = getCustomerIdFromCookies()!;
+  const customerId = await getCurrentCustomerId();
+  if (!customerId) {
+    return (
+      <div className="px-6 max-w-2xl mx-auto">
+        <h1 className="font-display text-2xl mb-6">Tus pedidos</h1>
+        <p className="text-sm text-espresso-400 dark:text-espresso-100">No se pudieron cargar tus pedidos. Probá de nuevo.</p>
+      </div>
+    );
+  }
+
   const orders = await getCustomerOrders(customerId);
 
   return (

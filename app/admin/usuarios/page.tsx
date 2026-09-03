@@ -7,7 +7,7 @@ export default async function AdminUsuariosPage() {
 
   const { data: customers } = await supabase
     .from("customers")
-    .select("id, phone_number, name, created_at, active, cashback_balance, total_earned, points_balance")
+    .select("id, phone_number, email, name, created_at, active, cashback_balance, total_earned, points_balance")
     .order("created_at", { ascending: false })
     .limit(100);
 
@@ -28,9 +28,9 @@ export default async function AdminUsuariosPage() {
               className="rounded-md border border-[var(--border)] bg-[var(--card)] p-4 flex items-center gap-4"
             >
               <div className="flex-1 min-w-0">
-                <p className="font-medium truncate">{customer.name || customer.phone_number}</p>
+                <p className="font-medium truncate">{customer.name || customer.email || customer.phone_number}</p>
                 <p className="text-sm text-espresso-400 dark:text-espresso-100">
-                  {customer.phone_number} ·{" "}
+                  {customer.email || customer.phone_number} ·{" "}
                   {new Date(customer.created_at).toLocaleDateString("es-SV", {
                     day: "numeric",
                     month: "short",

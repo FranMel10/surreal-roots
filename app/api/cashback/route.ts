@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
 import { createServiceClient } from "@/lib/supabase/server";
-import { getCustomerIdFromCookies } from "@/lib/session";
+import { getCurrentCustomerId } from "@/lib/customer";
 
 export async function GET() {
-  const customerId = getCustomerIdFromCookies();
+  const customerId = await getCurrentCustomerId();
   if (!customerId) {
     return NextResponse.json({ error: "Sesión inválida" }, { status: 401 });
   }
