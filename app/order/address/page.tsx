@@ -1,10 +1,13 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useState, Suspense } from "react";
+import { safeInternalPath } from "@/lib/paths";
 
-export default function AddressPage() {
+function AddressForm() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const next = safeInternalPath(searchParams.get("next"), "/checkout");
   const [address, setAddress] = useState("");
 
   async function handleContinue() {
@@ -12,10 +15,11 @@ export default function AddressPage() {
     const res = await fetch("/order/continue", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ address }),
+      body: JSON.stringify({ address, next }),
     });
     if (!res.ok) return;
-    router.push("/checkout");
+    const data = (await res.json()) as { next?: string };
+    router.push(safeInternalPath(data.next, next));
   }
 
   return (
@@ -31,6 +35,7 @@ export default function AddressPage() {
           className="w-full rounded-sm border border-[var(--border)] bg-[var(--card)] px-4 py-3 mb-4 outline-none focus:border-clay"
         />
         <button
+          type="button"
           onClick={handleContinue}
           className="w-full rounded-md bg-espresso-900 dark:bg-cream text-cream dark:text-espresso-900 px-6 py-3 font-medium hover:opacity-90 transition-opacity"
         >
@@ -38,5 +43,19 @@ export default function AddressPage() {
         </button>
       </div>
     </div>
+  );
+}
+
+export default function AddressPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-[var(--bg)] text-[var(--fg)] px-6 py-12 text-center text-sm text-espresso-400">
+          Cargando...
+        </div>
+      }
+    >
+      <AddressForm />
+    </Suspense>
   );
 }

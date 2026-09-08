@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import Link from "next/link";
 import { createServiceClient } from "@/lib/supabase/server";
 import { ProductDetailActions } from "@/components/menu/ProductDetailActions";
 
@@ -15,6 +16,11 @@ export default async function ProductPage({ params }: { params: { id: string } }
 
   return (
     <div className="px-6 py-8 max-w-md mx-auto">
+      <p className="text-sm mb-6">
+        <Link href="/menu" className="text-clay">
+          ← Menú
+        </Link>
+      </p>
       <div className="w-full aspect-square rounded-md bg-espresso-50 dark:bg-espresso-700 overflow-hidden mb-6">
         {product.image_url && (
           // eslint-disable-next-line @next/next/no-img-element

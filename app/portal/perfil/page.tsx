@@ -9,12 +9,14 @@ import { CashbackHistory } from "@/components/portal/CashbackHistory";
 import { BirthdayCouponCard } from "@/components/portal/BirthdayCouponCard";
 import { getWelcomeCoffee } from "@/lib/welcome/fairCoffee";
 import { ensureBirthdayCoupon } from "@/lib/birthday/coupon";
+import { loadLifetimePoints, resolveLevel } from "@/lib/levels";
+import { LevelCard } from "@/components/portal/LevelCard";
 
 export default async function PortalPerfilPage() {
   const customerId = await getCurrentCustomerId();
   if (!customerId) redirect("/sign-in?redirect_url=/portal/perfil");
   const supabase = createServiceClient();
-  const [{ data: customer }, welcome, birthday, { data: transactions }] = await Promise.all([
+  const [{ data: customer }, welcome, birthday, { data: transactions }, lifetimePoints] = await Promise.all([
     supabase.from("customers").select("name, phone_number, birthday, email").eq("id", customerId).single(),
     getWelcomeCoffee(supabase, customerId),
     ensureBirthdayCoupon(supabase, customerId),
@@ -24,7 +26,9 @@ export default async function PortalPerfilPage() {
       .eq("customer_id", customerId)
       .order("created_at", { ascending: false })
       .limit(20),
+    loadLifetimePoints(supabase, customerId),
   ]);
+  const level = resolveLevel(lifetimePoints);
 
   return (
     <div className="px-6 max-w-md mx-auto">
@@ -36,6 +40,10 @@ export default async function PortalPerfilPage() {
         </div>
         <p className="font-medium">{customer?.name ?? "Sin nombre registrado"}</p>
         <p className="text-sm text-espresso-400 dark:text-espresso-100">{customer?.email ?? customer?.phone_number}</p>
+      </div>
+
+      <div className="mb-6">
+        <LevelCard progress={level} />
       </div>
 
       <ProfileForm

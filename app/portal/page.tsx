@@ -12,17 +12,27 @@ import { WelcomeCoffeeCard } from "@/components/portal/WelcomeCoffeeCard";
 import { CompleteProfileCard } from "@/components/portal/CompleteProfileCard";
 import { BirthdayCouponCard } from "@/components/portal/BirthdayCouponCard";
 import { RouletteCard } from "@/components/portal/RouletteCard";
+import { LevelCard } from "@/components/portal/LevelCard";
 import { getWelcomeCoffee } from "@/lib/welcome/fairCoffee";
 import { ensureBirthdayCoupon } from "@/lib/birthday/coupon";
 import { getRouletteView } from "@/lib/roulette/spin";
+import { loadLifetimePoints, resolveLevel } from "@/lib/levels";
 
 export default async function PortalHomePage() {
   const customerId = await getCurrentCustomerId();
   if (!customerId) redirect("/sign-in?redirect_url=/portal");
 
   const supabase = createServiceClient();
-  const [{ data: customer }, latestOrder, { count: alliedCount }, { data: previewRewards }, welcome, birthday, roulette] =
-    await Promise.all([
+  const [
+    { data: customer },
+    latestOrder,
+    { count: alliedCount },
+    { data: previewRewards },
+    welcome,
+    birthday,
+    roulette,
+    lifetimePoints,
+  ] = await Promise.all([
     supabase
       .from("customers")
       .select("cashback_balance, total_earned, points_balance")
@@ -40,7 +50,9 @@ export default async function PortalHomePage() {
     getWelcomeCoffee(supabase, customerId),
     ensureBirthdayCoupon(supabase, customerId),
     getRouletteView(supabase, customerId),
+    loadLifetimePoints(supabase, customerId),
   ]);
+  const level = resolveLevel(lifetimePoints);
 
   return (
     <div className="px-6 grid gap-6 max-w-2xl mx-auto">
@@ -59,6 +71,8 @@ export default async function PortalHomePage() {
       <WalletCard balance={customer?.cashback_balance ?? 0} totalEarned={customer?.total_earned ?? 0} />
 
       <PointsCard balance={customer?.points_balance ?? 0} />
+
+      <LevelCard progress={level} />
 
       <AlliedBusinessesCard businessCount={alliedCount ?? 0} />
 

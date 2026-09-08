@@ -1,6 +1,9 @@
 import Link from "next/link";
+import { safeInternalPath } from "@/lib/paths";
 
-export default function FulfillmentChoicePage() {
+export default function FulfillmentChoicePage({ searchParams }: { searchParams: { next?: string } }) {
+  const next = encodeURIComponent(safeInternalPath(searchParams.next, "/checkout"));
+
   return (
     <div className="bg-[var(--bg)] text-[var(--fg)] min-h-screen px-6 py-12">
       <h1 className="font-display text-2xl mb-2 text-center">¿Cómo querés tu pedido?</h1>
@@ -10,7 +13,7 @@ export default function FulfillmentChoicePage() {
 
       <div className="max-w-md mx-auto grid gap-4">
         <Link
-          href="/order/location"
+          href={`/order/location?next=${next}`}
           className="rounded-md border border-[var(--border)] bg-[var(--card)] p-6 hover:border-clay transition-colors"
         >
           <p className="font-medium text-lg mb-1">Pickup</p>
@@ -20,7 +23,7 @@ export default function FulfillmentChoicePage() {
         </Link>
 
         <Link
-          href="/order/address"
+          href={`/order/address?next=${next}`}
           className="rounded-md border border-[var(--border)] bg-[var(--card)] p-6 hover:border-clay transition-colors"
         >
           <p className="font-medium text-lg mb-1">Delivery</p>

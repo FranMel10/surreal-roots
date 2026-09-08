@@ -2,6 +2,21 @@ import Image from "next/image";
 import Link from "next/link";
 import { SiteHeader } from "@/components/home/SiteHeader";
 
+const OFFER = [
+  {
+    title: "Café de feria",
+    body: "Creás perfil (nombre y cumpleaños) y te sale un código de un uso. Lo validamos en caja.",
+  },
+  {
+    title: "15% en tu primera libra",
+    body: "Una vez por cliente, en el checkout. No es el café gratis ni el cashback.",
+  },
+  {
+    title: "Cashback en dólares",
+    body: "Se acredita al pagar. Lo usás en el próximo pedido, si querés, en el checkout.",
+  },
+] as const;
+
 export default function HomePage() {
   return (
     <div className="bg-[var(--bg)] text-[var(--fg)] min-h-screen">
@@ -43,6 +58,21 @@ export default function HomePage() {
               Afiliate a Surreal Roots
             </Link>
           </div>
+        </div>
+      </section>
+
+      <section className="px-4 sm:px-6 py-12 sm:py-16 max-w-4xl mx-auto">
+        <h2 className="font-display text-2xl text-center mb-2">Oferta de lanzamiento</h2>
+        <p className="text-sm text-espresso-400 dark:text-espresso-100 text-center mb-8 max-w-lg mx-auto">
+          Tres palancas distintas. En caja no se mezclan.
+        </p>
+        <div className="grid gap-4 sm:grid-cols-3">
+          {OFFER.map((item) => (
+            <div key={item.title} className="rounded-md border border-[var(--border)] bg-[var(--card)] p-5">
+              <p className="font-medium mb-2">{item.title}</p>
+              <p className="text-sm text-espresso-400 dark:text-espresso-100">{item.body}</p>
+            </div>
+          ))}
         </div>
       </section>
     </div>

@@ -1,7 +1,6 @@
 import { redirect } from "next/navigation";
 import { getCurrentCustomerId } from "@/lib/customer";
 import { createServiceClient } from "@/lib/supabase/server";
-import { ComingSoonProvider } from "@/components/portal/ComingSoonProvider";
 import { Header } from "@/components/portal/Header";
 import { BottomNav } from "@/components/portal/BottomNav";
 
@@ -31,12 +30,10 @@ export default async function PortalLayout({ children }: { children: React.React
   const greeting = greetingForHour(new Date().getHours());
 
   return (
-    <ComingSoonProvider>
-      <div className="min-h-screen bg-[var(--bg)] text-[var(--fg)]">
-        <Header greeting={greeting} customerName={customerName} />
-        <main className="pt-[90px] pb-24">{children}</main>
-        <BottomNav />
-      </div>
-    </ComingSoonProvider>
+    <div className="min-h-screen bg-[var(--bg)] text-[var(--fg)]">
+      <Header greeting={greeting} customerName={customerName} />
+      <main className="pt-[90px] pb-24">{children}</main>
+      <BottomNav />
+    </div>
   );
 }

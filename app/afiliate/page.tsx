@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SiteHeader } from "@/components/home/SiteHeader";
 
 const BENEFITS = [
   {
@@ -15,13 +16,15 @@ const BENEFITS = [
   },
   {
     title: "Café de altura, a tu casa",
-    body: "Lotes de distintas fincas de El Salvador y la región. Lo pedís por unidad cuando se te antoja, o te lo mandamos seguido si más adelante armás una suscripción.",
+    body: "Lotes de distintas fincas de El Salvador y la región. Lo pedís cuando se te antoja: pickup o delivery.",
   },
 ];
 
 export default function AffiliatePage() {
   return (
-    <div className="bg-[var(--bg)] text-[var(--fg)] min-h-screen px-6 py-12">
+    <div className="bg-[var(--bg)] text-[var(--fg)] min-h-screen">
+      <SiteHeader />
+      <div className="px-6 py-12">
       <div className="max-w-xl mx-auto">
         <p className="text-clay text-sm uppercase tracking-widest mb-3">Es gratis</p>
         <h1 className="font-display text-3xl sm:text-4xl leading-tight mb-4">
@@ -58,6 +61,7 @@ export default function AffiliatePage() {
             Seguir viendo el menú sin afiliarme
           </Link>
         </p>
+      </div>
       </div>
     </div>
   );
