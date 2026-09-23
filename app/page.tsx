@@ -27,7 +27,7 @@ export default async function HomePage() {
     <div className="bg-[var(--bg)] text-[var(--fg)] min-h-screen">
       <SiteHeader />
 
-      <section className="relative min-h-[78vh] sm:min-h-[85vh] flex items-end">
+      <section className="relative min-h-[78vh] sm:min-h-[88vh] flex items-end">
         <Image
           src="/images/home-banner.jpg"
           alt="Gatos de tres ojos en un cafetal, ilustración surrealista de Surreal Roots"
@@ -36,29 +36,40 @@ export default async function HomePage() {
           sizes="100vw"
           className="object-cover object-[center_30%]"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-espresso-900 via-espresso-900/55 to-espresso-900/20" />
+        <div className="absolute inset-0 bg-gradient-to-t from-espresso-900 via-espresso-900/70 to-espresso-900/25" />
 
-        <div className="relative z-10 w-full px-4 sm:px-6 pb-12 sm:pb-16 pt-24 max-w-2xl mx-auto text-center text-cream">
-          <p className="text-clay text-xs sm:text-sm uppercase tracking-widest mb-3">Surreal Roots Coffee</p>
-          <h1 className="font-display text-3xl sm:text-5xl leading-tight mb-4 sm:mb-6">
+        <div className="relative z-10 w-full px-4 sm:px-6 pb-12 sm:pb-16 pt-24 max-w-3xl mx-auto text-center text-cream">
+          <h1
+            className="font-display text-[2.6rem] sm:text-7xl leading-[0.95] text-cream mb-2"
+            style={{ textShadow: "0 2px 24px rgba(0,0,0,0.75), 0 0 2px rgba(0,0,0,0.9)" }}
+          >
+            Surreal Roots
+          </h1>
+          <p
+            className="text-[#E8C98A] text-sm sm:text-lg uppercase tracking-[0.42em] font-medium mb-8"
+            style={{ textShadow: "0 2px 14px rgba(0,0,0,0.8)" }}
+          >
+            Coffee
+          </p>
+          <p className="font-display text-2xl sm:text-4xl leading-tight mb-4 sm:mb-5 drop-shadow-[0_2px_12px_rgba(0,0,0,0.7)]">
             Ordená tu café.
             <br />
             Ganá con cada pedido.
-          </h1>
-          <p className="text-cream/85 text-sm sm:text-base mb-8 sm:mb-10">
+          </p>
+          <p className="text-cream/90 text-sm sm:text-base mb-8 sm:mb-10 max-w-xl mx-auto drop-shadow-[0_2px_8px_rgba(0,0,0,0.7)]">
             Mirate el menú sin compromiso. Pickup o delivery. La cuenta es con tu correo, y solo cuando
             vas a pedir o cuando te afiliás.
           </p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
             <Link
               href="/menu"
-              className="inline-block rounded-md bg-cream text-espresso-900 px-8 py-3 font-medium hover:opacity-90 transition-opacity"
+              className="inline-block rounded-full bg-cream text-espresso-900 px-8 py-3 font-medium hover:opacity-90 transition-opacity"
             >
               Ver menú
             </Link>
             <Link
               href="/afiliate"
-              className="inline-block rounded-md border border-cream/80 text-cream px-8 py-3 font-medium hover:border-clay hover:text-clay transition-colors"
+              className="inline-block rounded-full border border-[#E8C98A]/80 text-[#E8C98A] px-8 py-3 font-medium hover:bg-[#E8C98A]/10 transition-colors"
             >
               Afiliate a Surreal Roots
             </Link>
@@ -67,13 +78,13 @@ export default async function HomePage() {
       </section>
 
       <section className="px-4 sm:px-6 py-12 sm:py-16 max-w-4xl mx-auto">
-        <h2 className="font-display text-2xl text-center mb-2">Oferta de lanzamiento</h2>
+        <h2 className="font-display text-2xl sm:text-3xl text-center mb-2">Oferta de lanzamiento</h2>
         <p className="text-sm text-espresso-400 dark:text-espresso-100 text-center mb-8 max-w-lg mx-auto">
           Tres palancas distintas. En caja no se mezclan.
         </p>
         <div className="grid gap-4 sm:grid-cols-3">
           {OFFER.map((item) => (
-            <div key={item.title} className="rounded-md border border-[var(--border)] bg-[var(--card)] p-5">
+            <div key={item.title} className="rounded-[20px] border border-[var(--border)] bg-[var(--card)] p-5">
               <p className="font-medium mb-2">{item.title}</p>
               <p className="text-sm text-espresso-400 dark:text-espresso-100">{item.body}</p>
             </div>
