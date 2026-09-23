@@ -5,23 +5,23 @@ export function LevelCard({ progress }: { progress: LevelProgress }) {
   const { current, next, lifetimePoints, pointsToNext, percent } = progress;
 
   return (
-    <div className="rounded-md border border-[var(--border)] bg-[var(--card)] p-5">
-      <p className="text-sm text-espresso-400 dark:text-espresso-100 mb-1">Tu nivel</p>
-      <p className="font-display text-2xl mb-1">{current.name}</p>
-      <p className="text-sm text-espresso-400 dark:text-espresso-100 mb-4">{current.perk}</p>
+    <div className="sr-card p-5">
+      <p className="text-sm text-cream/50 mb-1">Tu nivel</p>
+      <p className="font-display text-2xl text-cream mb-1">{current.name}</p>
+      <p className="text-sm text-cream/55 mb-4">{current.perk}</p>
 
       {next ? (
         <>
-          <div className="h-2 rounded-full bg-espresso-50 dark:bg-espresso-700 overflow-hidden mb-1">
-            <div className="h-full bg-clay" style={{ width: `${percent}%` }} />
+          <div className="h-2 rounded-full bg-white/10 overflow-hidden mb-1">
+            <div className="h-full bg-[var(--gold)]" style={{ width: `${percent}%` }} />
           </div>
-          <p className="text-xs text-espresso-400 dark:text-espresso-100 mb-4">
+          <p className="text-xs text-cream/45 mb-4">
             {lifetimePoints.toLocaleString("es-SV")} pts · te faltan {pointsToNext.toLocaleString("es-SV")} para{" "}
             {next.name}
           </p>
         </>
       ) : (
-        <p className="text-xs text-espresso-400 dark:text-espresso-100 mb-4">
+        <p className="text-xs text-cream/45 mb-4">
           {lifetimePoints.toLocaleString("es-SV")} pts. Llegaste al tope.
         </p>
       )}
@@ -34,7 +34,7 @@ export function LevelCard({ progress }: { progress: LevelProgress }) {
             <li
               key={level.id}
               className={`text-sm flex justify-between gap-3 ${
-                active ? "text-[var(--fg)] font-medium" : reached ? "text-[var(--fg)]" : "text-espresso-400 dark:text-espresso-100"
+                active ? "text-cream font-medium" : reached ? "text-cream/80" : "text-cream/40"
               }`}
             >
               <span>

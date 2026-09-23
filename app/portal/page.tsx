@@ -28,6 +28,7 @@ export default async function PortalHomePage() {
     latestOrder,
     { count: alliedCount },
     { data: previewRewards },
+    { data: nextReward },
     welcome,
     birthday,
     roulette,
@@ -35,7 +36,7 @@ export default async function PortalHomePage() {
   ] = await Promise.all([
     supabase
       .from("customers")
-      .select("cashback_balance, total_earned, points_balance")
+      .select("name, cashback_balance, total_earned, points_balance")
       .eq("id", customerId)
       .single(),
     getLatestPaidOrder(customerId),
@@ -47,15 +48,36 @@ export default async function PortalHomePage() {
       .order("sort_order")
       .order("title")
       .limit(6),
+    supabase
+      .from("rewards")
+      .select("title, points_cost")
+      .eq("is_active", true)
+      .order("points_cost")
+      .limit(1)
+      .maybeSingle(),
     getWelcomeCoffee(supabase, customerId),
     ensureBirthdayCoupon(supabase, customerId),
     getRouletteView(supabase, customerId),
     loadLifetimePoints(supabase, customerId),
   ]);
   const level = resolveLevel(lifetimePoints);
+  const hour = new Date().getHours();
+  const greeting = hour < 12 ? "Buenos días" : hour < 19 ? "Buenas tardes" : "Buenas noches";
+  const name = customer?.name?.trim().split(/\s+/)[0] ?? null;
 
   return (
-    <div className="px-6 grid gap-6 max-w-2xl mx-auto">
+    <div className="px-5 grid gap-4 max-w-2xl mx-auto">
+      <div>
+        <p className="font-display text-[26px] text-cream leading-tight">
+          <span className="mr-1.5" aria-hidden>
+            ☕
+          </span>
+          {greeting}
+          {name ? `, ${name}` : ""}
+        </p>
+        <p className="text-sm text-cream/50 mt-1 mb-1">¿Qué café te acompaña hoy?</p>
+      </div>
+
       <HeroCard />
 
       {welcome && !welcome.redeemedAt ? (
@@ -68,32 +90,30 @@ export default async function PortalHomePage() {
         <BirthdayCouponCard code={birthday.code} redeemedAt={birthday.redeemedAt} />
       ) : null}
 
-      <WalletCard balance={customer?.cashback_balance ?? 0} totalEarned={customer?.total_earned ?? 0} />
-
-      <PointsCard balance={customer?.points_balance ?? 0} />
-
-      <LevelCard progress={level} />
-
-      <AlliedBusinessesCard businessCount={alliedCount ?? 0} />
+      <div className="grid grid-cols-2 gap-3">
+        <WalletCard balance={customer?.cashback_balance ?? 0} totalEarned={customer?.total_earned ?? 0} />
+        <PointsCard
+          balance={customer?.points_balance ?? 0}
+          nextReward={
+            nextReward
+              ? { title: nextReward.title, pointsCost: nextReward.points_cost }
+              : null
+          }
+        />
+      </div>
 
       <RouletteCard initial={roulette} />
 
-      <p className="text-sm">
-        <a href="/portal/biblioteca" className="text-clay">
-          Biblioteca Surreal
-        </a>
-      </p>
-
       <div>
         <div className="flex items-center justify-between mb-3">
-          <p className="font-medium">Recompensas</p>
-          <a href="/portal/premios" className="text-sm text-clay">
-            Ver todas
+          <p className="text-sm text-cream">Canjeá tus puntos</p>
+          <a href="/portal/premios" className="text-xs text-cream/50">
+            Ver todos
           </a>
         </div>
 
         {(previewRewards ?? []).length === 0 ? (
-          <p className="text-sm text-espresso-400 dark:text-espresso-100">Muy pronto vas a poder canjear tus puntos.</p>
+          <p className="text-sm text-cream/50">Muy pronto vas a poder canjear tus puntos.</p>
         ) : (
           <RewardCarousel
             rewards={(previewRewards ?? []).map((r) => ({
@@ -107,16 +127,36 @@ export default async function PortalHomePage() {
       </div>
 
       {latestOrder && (
-        <RecentActivityCard
-          dateLabel={new Date(latestOrder.order.created_at).toLocaleDateString("es-SV", {
-            day: "numeric",
-            month: "short",
-          })}
-          items={latestOrder.items.map((i) => ({ quantity: i.quantity, productName: i.productName }))}
-          total={latestOrder.order.total}
-          status={latestOrder.order.status}
-        />
+        <div>
+          <div className="flex items-center justify-between mb-3">
+            <p className="text-sm text-cream">Último pedido</p>
+            <a href="/portal/pedidos" className="text-xs text-cream/50">
+              Ver historial
+            </a>
+          </div>
+          <RecentActivityCard
+            dateLabel={new Date(latestOrder.order.created_at).toLocaleString("es-SV", {
+              day: "numeric",
+              month: "long",
+              hour: "numeric",
+              minute: "2-digit",
+            })}
+            items={latestOrder.items.map((i) => ({ quantity: i.quantity, productName: i.productName }))}
+            total={latestOrder.order.total}
+            status={latestOrder.order.status}
+          />
+        </div>
       )}
+
+      <LevelCard progress={level} />
+
+      <AlliedBusinessesCard businessCount={alliedCount ?? 0} />
+
+      <p className="text-sm pb-2">
+        <a href="/portal/biblioteca" className="text-cream/50">
+          Biblioteca Surreal
+        </a>
+      </p>
     </div>
   );
 }

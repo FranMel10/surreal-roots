@@ -21,16 +21,17 @@ export const metadata: Metadata = {
   appleWebApp: {
     capable: true,
     title: "Surreal Roots",
-    statusBarStyle: "default",
+    statusBarStyle: "black-translucent",
   },
   formatDetection: { telephone: false },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#211511",
+  themeColor: "#120e0b",
   width: "device-width",
   initialScale: 1,
   maximumScale: 5,
+  viewportFit: "cover",
 };
 
 export const dynamic = "force-dynamic";

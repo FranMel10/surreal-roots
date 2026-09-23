@@ -1,26 +1,26 @@
 export function RewardCard({
   title,
-  description,
+  pointsCost,
   imageUrl,
 }: {
   title: string;
-  description?: string;
+  pointsCost?: number;
   imageUrl?: string | null;
 }) {
   return (
-    <div className="shrink-0 w-40 rounded-md border border-[var(--border)] bg-[var(--card)] overflow-hidden">
-      <div className="w-full h-24 bg-espresso-50 dark:bg-espresso-700">
-        {imageUrl && (
+    <div className="shrink-0 w-[118px]">
+      <div className="w-full h-[92px] rounded-[16px] bg-[#2a211b] overflow-hidden mb-2 border border-white/5">
+        {imageUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={imageUrl} alt={title} className="w-full h-full object-cover" />
+        ) : (
+          <div className="w-full h-full flex items-center justify-center text-2xl">☕</div>
         )}
       </div>
-      <div className="p-3">
-        <p className="font-medium text-sm mb-1">{title}</p>
-        {description && (
-          <p className="text-xs text-espresso-400 dark:text-espresso-100 line-clamp-2">{description}</p>
-        )}
-      </div>
+      <p className="text-sm text-cream leading-tight mb-0.5 line-clamp-2">{title}</p>
+      {pointsCost != null && (
+        <p className="text-xs text-cream/45">{pointsCost.toLocaleString("es-SV")} pts</p>
+      )}
     </div>
   );
 }

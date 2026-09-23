@@ -17,7 +17,7 @@ export default async function PortalPremiosPage() {
   ]);
 
   return (
-    <div className="px-6 py-8 max-w-2xl mx-auto">
+    <div className="px-5 max-w-2xl mx-auto">
       <h1 className="font-display text-2xl mb-1">Recompensas</h1>
       <p className="text-sm text-espresso-400 dark:text-espresso-100 mb-6">
         Tenés{" "}

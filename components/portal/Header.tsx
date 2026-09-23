@@ -2,25 +2,26 @@
 
 import Link from "next/link";
 
-export function Header({ greeting, customerName }: { greeting: string; customerName: string | null }) {
+export function Header() {
   return (
-    <header className="fixed top-0 inset-x-0 z-40 h-[90px] bg-[var(--bg)] border-b border-[var(--border)] px-6 flex flex-col justify-center gap-1">
-      <div className="flex items-center justify-between">
-        <span className="font-display text-lg">Surreal Roots</span>
+    <header className="fixed top-0 inset-x-0 z-40 pt-[env(safe-area-inset-top)] bg-[var(--bg)]/95 backdrop-blur-md">
+      <div className="h-14 px-5 max-w-2xl mx-auto flex items-center justify-between">
+        <div className="leading-tight">
+          <p className="font-display text-[22px] text-cream">Surreal Roots</p>
+          <p className="text-[10px] uppercase tracking-[0.28em] text-[var(--gold)]">Coffee</p>
+        </div>
 
         <Link
           href="/portal/perfil"
           aria-label="Mi perfil"
-          className="w-9 h-9 rounded-full bg-espresso-900 dark:bg-cream text-cream dark:text-espresso-900 flex items-center justify-center text-xs font-medium"
+          className="w-10 h-10 rounded-full border border-[var(--border)] bg-espresso-900/80 text-cream/90 flex items-center justify-center"
         >
-          {customerName?.[0]?.toUpperCase() ?? "S"}
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7">
+            <circle cx="12" cy="8" r="3.5" />
+            <path d="M5 19c1.4-3.2 3.9-5 7-5s5.6 1.8 7 5" />
+          </svg>
         </Link>
       </div>
-
-      <p className="text-sm text-espresso-400 dark:text-espresso-100 truncate">
-        {greeting}
-        {customerName ? `, ${customerName}` : ""}
-      </p>
     </header>
   );
 }

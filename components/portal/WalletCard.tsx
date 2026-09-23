@@ -4,23 +4,23 @@ import Link from "next/link";
 
 export function WalletCard({ balance, totalEarned }: { balance: number; totalEarned: number }) {
   return (
-    <div className="rounded-md border border-[var(--border)] bg-[var(--card)] p-5">
-      <p className="text-sm text-espresso-400 dark:text-espresso-100 mb-1">Tu cashback</p>
-      <p className="font-display text-3xl mb-1">${balance.toFixed(2)}</p>
-      <p className="text-xs text-espresso-400 dark:text-espresso-100 mb-4">
-        ${totalEarned.toFixed(2)} acumulados en total
+    <div className="sr-card p-4 h-full flex flex-col">
+      <p className="text-xs text-cream/70 mb-3 flex items-center gap-1.5">
+        <span className="text-[var(--gold)]">$</span> Billetera Surreal
       </p>
+      <p className="text-[11px] text-cream/45 mb-1">Cashback disponible</p>
+      <p className="font-display text-[28px] text-cream leading-none mb-4">${balance.toFixed(2)}</p>
 
       {balance > 0 ? (
         <Link
           href="/menu"
-          className="block text-center w-full rounded-md border border-[var(--border)] px-4 py-2 text-sm font-medium hover:border-clay transition-colors"
+          className="mt-auto inline-flex items-center text-sm text-cream/90 hover:text-[var(--gold)]"
         >
-          Usar en el próximo pedido
+          Canjear ahora <span className="ml-1">→</span>
         </Link>
       ) : (
-        <p className="text-sm text-espresso-400 dark:text-espresso-100">
-          Se acredita al pagar y se descuenta en el checkout.
+        <p className="mt-auto text-xs text-cream/45">
+          ${totalEarned.toFixed(2)} acumulados. Se usa en el checkout.
         </p>
       )}
     </div>

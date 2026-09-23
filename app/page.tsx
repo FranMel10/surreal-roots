@@ -1,6 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { SiteHeader } from "@/components/home/SiteHeader";
+import { getCurrentCustomerId } from "@/lib/customer";
 
 const OFFER = [
   {
@@ -17,7 +19,10 @@ const OFFER = [
   },
 ] as const;
 
-export default function HomePage() {
+export default async function HomePage() {
+  const customerId = await getCurrentCustomerId();
+  if (customerId) redirect("/portal");
+
   return (
     <div className="bg-[var(--bg)] text-[var(--fg)] min-h-screen">
       <SiteHeader />

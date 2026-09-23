@@ -11,7 +11,7 @@ const LINKS = [
   { href: "/afiliate", label: "Afiliate" },
 ] as const;
 
-export function SiteHeader() {
+export function SiteHeader({ compact = false }: { compact?: boolean }) {
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
@@ -38,20 +38,22 @@ export function SiteHeader() {
           <ThemeToggle />
         </div>
 
-        <button
-          type="button"
-          className="md:hidden w-10 h-10 rounded-md border border-[var(--border)] flex flex-col items-center justify-center gap-1.5"
-          aria-label={open ? "Cerrar menú" : "Abrir menú"}
-          aria-expanded={open}
-          onClick={() => setOpen((v) => !v)}
-        >
-          <span className={`block h-0.5 w-5 bg-current transition-transform ${open ? "translate-y-2 rotate-45" : ""}`} />
-          <span className={`block h-0.5 w-5 bg-current transition-opacity ${open ? "opacity-0" : ""}`} />
-          <span className={`block h-0.5 w-5 bg-current transition-transform ${open ? "-translate-y-2 -rotate-45" : ""}`} />
-        </button>
+        {compact ? null : (
+          <button
+            type="button"
+            className="md:hidden w-10 h-10 rounded-md border border-[var(--border)] flex flex-col items-center justify-center gap-1.5"
+            aria-label={open ? "Cerrar menú" : "Abrir menú"}
+            aria-expanded={open}
+            onClick={() => setOpen((v) => !v)}
+          >
+            <span className={`block h-0.5 w-5 bg-current transition-transform ${open ? "translate-y-2 rotate-45" : ""}`} />
+            <span className={`block h-0.5 w-5 bg-current transition-opacity ${open ? "opacity-0" : ""}`} />
+            <span className={`block h-0.5 w-5 bg-current transition-transform ${open ? "-translate-y-2 -rotate-45" : ""}`} />
+          </button>
+        )}
       </div>
 
-      {open ? (
+      {!compact && open ? (
         <div className="md:hidden border-t border-[var(--border)] px-4 pb-4 grid gap-1">
           {LINKS.map((link) => (
             <Link

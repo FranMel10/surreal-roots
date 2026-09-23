@@ -1,14 +1,7 @@
 import { redirect } from "next/navigation";
 import { getCurrentCustomerId } from "@/lib/customer";
-import { createServiceClient } from "@/lib/supabase/server";
 import { Header } from "@/components/portal/Header";
 import { BottomNav } from "@/components/portal/BottomNav";
-
-function greetingForHour(hour: number): string {
-  if (hour < 12) return "Buenos días";
-  if (hour < 19) return "Buenas tardes";
-  return "Buenas noches";
-}
 
 function redirectToSignIn(next: string): never {
   redirect(`/sign-in?redirect_url=${encodeURIComponent(next)}`);
@@ -20,19 +13,12 @@ export default async function PortalLayout({ children }: { children: React.React
   const customerId = await getCurrentCustomerId();
   if (!customerId) redirectToSignIn("/portal");
 
-  let customerName: string | null = null;
-  if (customerId) {
-    const supabase = createServiceClient();
-    const { data: customer } = await supabase.from("customers").select("name").eq("id", customerId).maybeSingle();
-    customerName = customer?.name ?? null;
-  }
-
-  const greeting = greetingForHour(new Date().getHours());
-
   return (
-    <div className="min-h-screen bg-[var(--bg)] text-[var(--fg)]">
-      <Header greeting={greeting} customerName={customerName} />
-      <main className="pt-[90px] pb-24">{children}</main>
+    <div className="sr-app min-h-dvh">
+      <Header />
+      <main className="pt-[calc(env(safe-area-inset-top)+4.25rem)] pb-[calc(env(safe-area-inset-bottom)+5.5rem)]">
+        {children}
+      </main>
       <BottomNav />
     </div>
   );

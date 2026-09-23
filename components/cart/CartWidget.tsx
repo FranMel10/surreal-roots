@@ -11,9 +11,14 @@ export function CartWidget() {
   return (
     <>
       <button
+        type="button"
         onClick={() => setOpen(true)}
-        className="fixed bottom-6 right-6 z-40 flex items-center gap-2 rounded-full bg-espresso-900 dark:bg-cream text-cream dark:text-espresso-900 px-5 py-3 font-medium shadow-lg hover:opacity-90 transition-opacity"
+        className="fixed right-4 z-50 flex items-center gap-2 rounded-full bg-cream text-espresso-900 px-4 py-3 font-medium shadow-[0_8px_28px_rgba(0,0,0,0.45)] border border-espresso-900/10 hover:opacity-95 transition-opacity bottom-[calc(env(safe-area-inset-bottom)+4.75rem)]"
       >
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
+          <path d="M6 8h12l-1 11H7L6 8Z" />
+          <path d="M9 8V6a3 3 0 0 1 6 0v2" />
+        </svg>
         Carrito
         {itemCount > 0 && (
           <span className="inline-flex items-center justify-center min-w-[1.5rem] h-6 rounded-full bg-clay text-cream text-xs px-1.5">

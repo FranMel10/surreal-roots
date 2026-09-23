@@ -26,3 +26,19 @@ body {
   transition: background-color 0.2s ease, color 0.2s ease;
   overflow-x: hidden;
 }
+
+.sr-app {
+  --bg: #120e0b;
+  --fg: #f5f1ec;
+  --card: #1c1510;
+  --border: rgba(197, 165, 114, 0.18);
+  --gold: #c5a572;
+  background-color: var(--bg);
+  color: var(--fg);
+}
+
+.sr-card {
+  border-radius: 22px;
+  border: 1px solid var(--border);
+  background: var(--card);
+}

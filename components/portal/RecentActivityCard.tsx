@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 const STATUS_LABELS: Record<string, string> = {
   pending_payment: "Pendiente de pago",
   paid: "Pagado",
@@ -18,27 +20,27 @@ export function RecentActivityCard({
   total: number;
   status: string;
 }) {
+  const headline = items[0]
+    ? items.length > 1
+      ? `${items[0].productName} +${items.length - 1}`
+      : items[0].productName
+    : "Pedido";
+
   return (
-    <div className="rounded-md border border-[var(--border)] bg-[var(--card)] p-5">
-      <div className="flex items-center justify-between mb-3">
-        <p className="font-medium">Tu último pedido</p>
-        <span className="text-xs text-espresso-400 dark:text-espresso-100">{dateLabel}</span>
+    <Link href="/portal/pedidos" className="sr-card p-4 flex items-center gap-3">
+      <div className="w-12 h-12 rounded-[14px] bg-[#2a211b] flex items-center justify-center text-xl shrink-0">
+        🧊
       </div>
-
-      <div className="grid gap-1 mb-3">
-        {items.map((item, idx) => (
-          <p key={idx} className="text-sm text-espresso-400 dark:text-espresso-100">
-            {item.quantity}× {item.productName}
-          </p>
-        ))}
+      <div className="min-w-0 flex-1">
+        <p className="text-sm text-cream truncate">{headline}</p>
+        <p className="text-[11px] text-cream/45">
+          {dateLabel} · {STATUS_LABELS[status] ?? status}
+        </p>
       </div>
-
-      <div className="flex items-center justify-between border-t border-[var(--border)] pt-3">
-        <span className="text-xs px-2 py-1 rounded-sm bg-espresso-50 dark:bg-espresso-700 text-espresso-400 dark:text-espresso-100">
-          {STATUS_LABELS[status] ?? status}
-        </span>
-        <span className="font-medium">${total.toFixed(2)}</span>
-      </div>
-    </div>
+      <p className="font-medium text-cream shrink-0">${total.toFixed(2)}</p>
+      <span className="text-cream/35" aria-hidden>
+        ›
+      </span>
+    </Link>
   );
 }
