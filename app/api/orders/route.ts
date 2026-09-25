@@ -7,10 +7,11 @@ import {
   SESSION_COOKIE_NAMES,
 } from "@/lib/session";
 import { getCurrentCustomerId } from "@/lib/customer";
-import { crearEnlacePago } from "@/lib/wompi";
+import { attachWompiPaymentLink } from "@/lib/orders/attachWompiPaymentLink";
 import { attributeAllyReferral } from "@/lib/allied/referrals";
 import { priceCart } from "@/lib/orders/priceCart";
 import { abandonPendingOrders } from "@/lib/orders/abandonPending";
+import { cancelUnpaidOrder } from "@/lib/orders/cancelUnpaidOrder";
 
 const bodySchema = z.object({
   items: z
@@ -168,25 +169,19 @@ export async function POST(req: NextRequest) {
 
   if (!alreadyPaid) {
     try {
-      const enlace = await crearEnlacePago({
-        identificadorEnlaceComercio,
-        monto: total,
-        nombreProducto: "Pedido Surreal Roots Coffee",
-        urlRedirect: `${origin}/confirmacion/${order.id}`,
-        urlWebhook: `${origin}/api/webhooks/wompi`,
+      urlEnlace = await attachWompiPaymentLink(supabase, {
+        orderId: order.id,
+        total,
+        origin,
+        identificador: identificadorEnlaceComercio,
       });
-
-      urlEnlace = enlace.urlEnlace;
-
-      await supabase
-        .from("orders")
-        .update({
-          identificador_enlace_comercio: identificadorEnlaceComercio,
-          id_enlace_wompi: String(enlace.idEnlace),
-        })
-        .eq("id", order.id);
     } catch (err) {
       console.error(`No se pudo crear el enlace de pago para la orden ${order.id}:`, err);
+      await cancelUnpaidOrder(supabase, customerId, order.id);
+      return NextResponse.json(
+        { error: "No se pudo abrir el pago. Tu cashback sigue disponible." },
+        { status: 502 }
+      );
     }
   }
 

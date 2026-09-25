@@ -26,6 +26,8 @@ export function CheckoutClient({
   const [error, setError] = useState("");
   const [applyCashback, setApplyCashback] = useState(false);
   const [preview, setPreview] = useState<Preview | null>(null);
+  const [previewTick, setPreviewTick] = useState(0);
+  const [pendingPay, setPendingPay] = useState<{ orderId: string; urlEnlace: string } | null>(null);
 
   useEffect(() => {
     if (items.length === 0) {
@@ -55,7 +57,7 @@ export function CheckoutClient({
     });
 
     return () => controller.abort();
-  }, [items, applyCashback]);
+  }, [items, applyCashback, previewTick]);
 
   async function handleConfirm() {
     setError("");
@@ -87,12 +89,63 @@ export function CheckoutClient({
     }
 
     if (!urlEnlace) {
-      setError("No se pudo procesar el pago. Intentá de nuevo en unos segundos.");
+      setError("No se pudo abrir el pago. Tu cashback sigue disponible.");
       return;
     }
 
+    setPendingPay({ orderId, urlEnlace });
+  }
+
+  async function goToWompi() {
+    if (!pendingPay) return;
     clear();
-    window.location.assign(urlEnlace);
+    window.location.assign(pendingPay.urlEnlace);
+  }
+
+  async function cancelPendingPay() {
+    if (!pendingPay) return;
+    setError("");
+    setLoading(true);
+    const res = await fetch(`/api/orders/${pendingPay.orderId}/cancel`, { method: "POST" });
+    const data = await res.json().catch(() => ({}));
+    setLoading(false);
+    if (!res.ok) {
+      setError(data.error ?? "No se pudo cancelar el pedido");
+      return;
+    }
+    setPendingPay(null);
+    setPreviewTick((n) => n + 1);
+  }
+
+  if (pendingPay) {
+    return (
+      <div className="px-6 py-8 max-w-xl mx-auto">
+        <h1 className="font-display text-2xl mb-2">¿Seguimos al pago?</h1>
+        <p className="text-sm text-espresso-400 dark:text-espresso-100 mb-6">
+          Todavía no pagaste. Si cancelás, el cashback vuelve a tu billetera. Si seguís, te
+          llevamos a Wompi.
+        </p>
+        {error && <p className="text-sm text-red-600 mb-4">{error}</p>}
+        <div className="grid gap-3">
+          <button
+            type="button"
+            onClick={goToWompi}
+            disabled={loading}
+            className="w-full rounded-full bg-cream text-espresso-900 px-6 py-3 font-medium disabled:opacity-50"
+          >
+            Ir a pagar
+          </button>
+          <button
+            type="button"
+            onClick={cancelPendingPay}
+            disabled={loading}
+            className="w-full rounded-full border border-[var(--border)] px-6 py-3 font-medium disabled:opacity-50"
+          >
+            {loading ? "Cancelando..." : "Cancelar venta"}
+          </button>
+        </div>
+      </div>
+    );
   }
 
   if (items.length === 0) {
@@ -195,9 +248,17 @@ export function CheckoutClient({
       <button
         onClick={handleConfirm}
         disabled={loading}
-        className="w-full rounded-md bg-espresso-900 dark:bg-cream text-cream dark:text-espresso-900 px-6 py-3 font-medium hover:opacity-90 transition-opacity disabled:opacity-50"
+        className="w-full rounded-full bg-espresso-900 dark:bg-cream text-cream dark:text-espresso-900 px-6 py-3 font-medium hover:opacity-90 transition-opacity disabled:opacity-50"
       >
-        {loading ? "Confirmando..." : shownTotal <= 0 ? "Confirmar pedido" : "Confirmar pedido"}
+        {loading ? "Preparando..." : "Continuar"}
+      </button>
+      <button
+        type="button"
+        onClick={() => router.push("/menu")}
+        disabled={loading}
+        className="w-full mt-3 rounded-full border border-[var(--border)] px-6 py-3 text-sm font-medium disabled:opacity-50"
+      >
+        Cancelar venta
       </button>
     </div>
   );

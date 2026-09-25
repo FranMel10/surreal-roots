@@ -29,6 +29,7 @@ export default async function PortalHomePage() {
     { count: alliedCount },
     { data: previewRewards },
     { data: nextReward },
+    { data: pendingHolds },
     welcome,
     birthday,
     roulette,
@@ -55,11 +56,20 @@ export default async function PortalHomePage() {
       .order("points_cost")
       .limit(1)
       .maybeSingle(),
+    supabase
+      .from("orders")
+      .select("cashback_applied")
+      .eq("customer_id", customerId)
+      .eq("status", "pending_payment"),
     getWelcomeCoffee(supabase, customerId),
     ensureBirthdayCoupon(supabase, customerId),
     getRouletteView(supabase, customerId),
     loadLifetimePoints(supabase, customerId),
   ]);
+  const heldCashback = (pendingHolds ?? []).reduce(
+    (sum, row) => sum + Number(row.cashback_applied ?? 0),
+    0
+  );
   const level = resolveLevel(lifetimePoints);
   const hour = new Date().getHours();
   const greeting = hour < 12 ? "Buenos días" : hour < 19 ? "Buenas tardes" : "Buenas noches";
@@ -91,7 +101,11 @@ export default async function PortalHomePage() {
       ) : null}
 
       <div className="grid grid-cols-2 gap-3">
-        <WalletCard balance={customer?.cashback_balance ?? 0} totalEarned={customer?.total_earned ?? 0} />
+        <WalletCard
+          balance={customer?.cashback_balance ?? 0}
+          totalEarned={customer?.total_earned ?? 0}
+          heldCashback={heldCashback}
+        />
         <PointsCard
           balance={customer?.points_balance ?? 0}
           nextReward={
