@@ -22,13 +22,13 @@ export function SiteHeader({ compact = false }: { compact?: boolean }) {
   return (
     <header className="relative z-50 border-b border-[var(--border)] bg-[var(--bg)]/90 backdrop-blur-sm">
       <div className="flex items-center justify-between gap-3 px-4 sm:px-6 py-3">
-        <Link href="/" className="font-display text-lg sm:text-xl tracking-tight shrink-0">
+        <Link href="/" className="sr-press font-display text-lg sm:text-xl tracking-tight shrink-0 inline-block">
           Surreal Roots
         </Link>
 
         <nav className="hidden md:flex items-center gap-6 text-sm">
           {LINKS.map((link) => (
-            <Link key={link.href} href={link.href} className="hover:text-clay transition-colors">
+            <Link key={link.href} href={link.href} className="sr-press inline-block hover:text-clay">
               {link.label}
             </Link>
           ))}
@@ -41,7 +41,7 @@ export function SiteHeader({ compact = false }: { compact?: boolean }) {
         {compact ? null : (
           <button
             type="button"
-            className="md:hidden w-10 h-10 rounded-md border border-[var(--border)] flex flex-col items-center justify-center gap-1.5"
+            className="sr-press md:hidden w-10 h-10 rounded-md border border-[var(--border)] flex flex-col items-center justify-center gap-1.5"
             aria-label={open ? "Cerrar menú" : "Abrir menú"}
             aria-expanded={open}
             onClick={() => setOpen((v) => !v)}

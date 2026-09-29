@@ -2,26 +2,87 @@ import Image from "next/image";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { SiteHeader } from "@/components/home/SiteHeader";
+import { LandingPwa } from "@/components/home/LandingPwa";
 import { getCurrentCustomerId } from "@/lib/customer";
+import { createServiceClient } from "@/lib/supabase/server";
+import { LIBRA_CATEGORY_NAME } from "@/lib/orders/priceCart";
 
-const OFFER = [
-  {
-    title: "Café de feria",
-    body: "Creás perfil (nombre y cumpleaños) y te sale un código de un uso. Lo validamos en caja.",
-  },
+const BENEFITS = [
   {
     title: "15% en tu primera libra",
-    body: "Una vez por cliente, en el checkout. No es el café gratis ni el cashback.",
+    body: "Voucher de bienvenida. Una vez por cliente, en tu primer compra de cualquier libra del menú.",
   },
   {
     title: "Cashback en dólares",
-    body: "Se acredita al pagar. Lo usás en el próximo pedido, si querés, en el checkout.",
+    body: "Redimible en próximas compras. En ciertas fechas del año tu pedido entra en ofertas de cashback.",
+  },
+  {
+    title: "Ruleta Surreal",
+    body: "La podés girar una vez cada 24 horas. Ganá puntos para canjear regalos con nuestras marcas aliadas.",
   },
 ] as const;
+
+const STEPS = [
+  {
+    n: "01",
+    title: "Elegí cómo lo querés",
+    body: "Pickup en una tienda asociada, o delivery: nos dejás la dirección y te lo llevamos a la puerta.",
+  },
+  {
+    n: "02",
+    title: "Armá tu pedido",
+    body: "Libras, café para tomar o utensilios. El menú se mira sin cuenta; el correo entra al pagar o al afiliarte.",
+  },
+  {
+    n: "03",
+    title: "Pagá y volvé",
+    body: "Pagás, sumás puntos y cashback. Al día siguiente podés girar la ruleta otra vez.",
+  },
+] as const;
+
+const LANDING_SHOT: Record<string, { src: string; displayName: string; limited?: boolean }> = {
+  temporada: {
+    src: "/images/elixir-otono-hero.png",
+    displayName: "Elixir de Otoño",
+    limited: true,
+  },
+  clásico: { src: "/images/libra-clasico-label.png", displayName: "Café Clásico" },
+  clasico: { src: "/images/libra-clasico-label.png", displayName: "Café Clásico" },
+  pacamara: { src: "/images/libra-pacamara-label.png", displayName: "Café Pacamara" },
+};
+
+function shotFor(name: string) {
+  const key = name.toLowerCase();
+  if (key.includes("temporada") || key.includes("elixir") || key.includes("otoño") || key.includes("otono")) {
+    return LANDING_SHOT.temporada;
+  }
+  if (key.includes("pacamara")) return LANDING_SHOT.pacamara;
+  if (key.includes("clásico") || key.includes("clasico")) return LANDING_SHOT.clasico;
+  return null;
+}
 
 export default async function HomePage() {
   const customerId = await getCurrentCustomerId();
   if (customerId) redirect("/portal");
+
+  const supabase = createServiceClient();
+  const [{ data: categories }, { data: products }] = await Promise.all([
+    supabase.from("categories").select("id, name"),
+    supabase
+      .from("products")
+      .select("id, category_id, name, description, price, image_url")
+      .eq("is_available", true)
+      .order("sort_order"),
+  ]);
+
+  const libraId = categories?.find((c) => c.name === LIBRA_CATEGORY_NAME)?.id;
+  const pounds = (products ?? []).filter((p) => p.category_id === libraId);
+  const star =
+    pounds.find((p) => {
+      const n = p.name.toLowerCase();
+      return n.includes("temporada") || n.includes("elixir") || n.includes("otoño") || n.includes("otono");
+    }) ?? pounds[0];
+  const rest = pounds.filter((p) => p.id !== star?.id);
 
   return (
     <div className="bg-[var(--bg)] text-[var(--fg)] min-h-screen">
@@ -57,19 +118,20 @@ export default async function HomePage() {
             Ganá con cada pedido.
           </p>
           <p className="text-cream/90 text-sm sm:text-base mb-8 sm:mb-10 max-w-xl mx-auto drop-shadow-[0_2px_8px_rgba(0,0,0,0.7)]">
-            Mirate el menú sin compromiso. Pickup o delivery. La cuenta es con tu correo, y solo cuando
-            vas a pedir o cuando te afiliás.
+            Podés pasar a traer tu café en nuestras tiendas asociadas, o te lo dejamos en la puerta de
+            tu casa: agregá la dirección. También podés afiliarte para vender nuestro café y ganar un
+            ingreso extra.
           </p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
             <Link
               href="/menu"
-              className="inline-block rounded-full bg-cream text-espresso-900 px-8 py-3 font-medium hover:opacity-90 transition-opacity"
+              className="sr-press inline-block rounded-full bg-cream text-espresso-900 px-8 py-3 font-medium shadow-[0_8px_20px_rgba(0,0,0,0.35)]"
             >
               Ver menú
             </Link>
             <Link
               href="/afiliate"
-              className="inline-block rounded-full border border-[#E8C98A]/80 text-[#E8C98A] px-8 py-3 font-medium hover:bg-[#E8C98A]/10 transition-colors"
+              className="sr-press inline-block rounded-full border border-[#E8C98A]/80 text-[#E8C98A] px-8 py-3 font-medium"
             >
               Afiliate a Surreal Roots
             </Link>
@@ -77,18 +139,146 @@ export default async function HomePage() {
         </div>
       </section>
 
+      {star && (
+        <section className="px-4 sm:px-6 py-12 sm:py-16 max-w-5xl mx-auto">
+          <p className="text-clay text-xs uppercase tracking-[0.22em] text-center mb-2">Edición limitada</p>
+          <h2 className="font-display text-2xl sm:text-4xl text-center mb-3">Elixir de Otoño</h2>
+          <p className="text-sm text-espresso-400 dark:text-espresso-100 text-center max-w-lg mx-auto mb-8">
+            Nuestra mezcla de temporada. Bourbon dulce, canela, nuez moscada y jengibre. Sabores que
+            abrazan el momento — mientras dure el lote.
+          </p>
+          <Link href={`/producto/${star.id}`} className="sr-lift block rounded-[28px] overflow-hidden border border-[var(--border)]">
+            <div className="relative aspect-[4/3] bg-espresso-900">
+              <Image
+                src={shotFor(star.name)?.src ?? star.image_url ?? "/images/elixir-otono-hero.png"}
+                alt="Elixir de Otoño, libra de temporada Surreal Roots"
+                fill
+                sizes="(max-width: 1024px) 100vw, 1024px"
+                className="object-cover"
+                priority
+              />
+            </div>
+          </Link>
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-3 mt-6">
+            <p className="font-display text-2xl">${Number(star.price).toFixed(2)}</p>
+            <Link
+              href={`/producto/${star.id}`}
+              className="sr-press rounded-full bg-espresso-900 dark:bg-cream text-cream dark:text-espresso-900 px-7 py-2.5 text-sm font-medium"
+            >
+              Pedir Elixir de Otoño
+            </Link>
+          </div>
+        </section>
+      )}
+
       <section className="px-4 sm:px-6 py-12 sm:py-16 max-w-4xl mx-auto">
-        <h2 className="font-display text-2xl sm:text-3xl text-center mb-2">Oferta de lanzamiento</h2>
-        <p className="text-sm text-espresso-400 dark:text-espresso-100 text-center mb-8 max-w-lg mx-auto">
-          Tres palancas distintas. En caja no se mezclan.
-        </p>
+        <h2 className="font-display text-2xl sm:text-3xl text-center mb-8">Así pedís</h2>
         <div className="grid gap-4 sm:grid-cols-3">
-          {OFFER.map((item) => (
-            <div key={item.title} className="rounded-[20px] border border-[var(--border)] bg-[var(--card)] p-5">
+          {STEPS.map((step) => (
+            <div key={step.n} className="sr-lift rounded-[20px] border border-[var(--border)] bg-[var(--card)] p-5">
+              <p className="text-[#C5A572] text-xs tracking-[0.2em] mb-2">{step.n}</p>
+              <p className="font-medium mb-2">{step.title}</p>
+              <p className="text-sm text-espresso-400 dark:text-espresso-100">{step.body}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {rest.length > 0 && (
+        <section className="px-4 sm:px-6 py-12 sm:py-16 max-w-4xl mx-auto">
+          <h2 className="font-display text-2xl sm:text-3xl text-center mb-2">Más libras de la casa</h2>
+          <p className="text-sm text-espresso-400 dark:text-espresso-100 text-center mb-8">
+            Café de altura. Fondo de finca, bolsa de verdad.
+          </p>
+          <div className="grid gap-5 sm:grid-cols-2">
+            {rest.map((product) => {
+              const shot = shotFor(product.name);
+              const img = shot?.src ?? product.image_url;
+              return (
+                <Link
+                  key={product.id}
+                  href={`/producto/${product.id}`}
+                  className="sr-lift rounded-[24px] border border-[var(--border)] bg-[var(--card)] overflow-hidden"
+                >
+                  <div className="relative aspect-[3/4] bg-espresso-900">
+                    {img ? (
+                      <Image src={img} alt={shot?.displayName ?? product.name} fill sizes="(max-width: 640px) 100vw, 50vw" className="object-cover" />
+                    ) : null}
+                  </div>
+                  <div className="p-4 flex items-center justify-between">
+                    <p className="font-medium">{shot?.displayName ?? product.name}</p>
+                    <p className="text-sm">${Number(product.price).toFixed(2)}</p>
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
+      <section className="px-4 sm:px-6 py-12 sm:py-16 max-w-4xl mx-auto">
+        <h2 className="font-display text-2xl sm:text-3xl text-center mb-2">Beneficios de hacer tu perfil</h2>
+        <div className="grid gap-4 sm:grid-cols-3 mt-8">
+          {BENEFITS.map((item) => (
+            <div key={item.title} className="sr-lift rounded-[20px] border border-[var(--border)] bg-[var(--card)] p-5">
               <p className="font-medium mb-2">{item.title}</p>
               <p className="text-sm text-espresso-400 dark:text-espresso-100">{item.body}</p>
             </div>
           ))}
+        </div>
+      </section>
+
+      <section className="px-4 sm:px-6 py-12 sm:py-16 max-w-4xl mx-auto">
+        <div className="sr-lift rounded-[24px] border border-[var(--border)] bg-[var(--card)] p-6 sm:p-8 text-center">
+          <p className="text-clay text-xs uppercase tracking-[0.22em] mb-2">Premios</p>
+          <h2 className="font-display text-2xl sm:text-3xl mb-3">Girá, juntá puntos, reclama regalos</h2>
+          <p className="text-sm text-espresso-400 dark:text-espresso-100 max-w-lg mx-auto mb-6">
+            Ruleta una vez al día. Puntos canjeables en Premios — marcas asociadas y piezas de la casa,
+            como la prensa francesa Surreal Roots.
+          </p>
+          <Link
+            href="/sign-up?redirect_url=/portal/premios"
+            className="sr-press inline-block rounded-full bg-espresso-900 dark:bg-cream text-cream dark:text-espresso-900 px-7 py-2.5 text-sm font-medium"
+          >
+            Crear perfil y ver premios
+          </Link>
+        </div>
+      </section>
+
+      <section className="px-4 sm:px-6 py-12 sm:py-16 max-w-4xl mx-auto">
+        <div className="sr-lift rounded-[24px] border border-[var(--border)] bg-[var(--card)] p-6 sm:p-8">
+          <p className="text-clay text-xs uppercase tracking-[0.22em] mb-2">Comisión</p>
+          <h2 className="font-display text-2xl sm:text-3xl mb-3">Vendé la marca y ganá</h2>
+          <p className="text-sm text-espresso-400 dark:text-espresso-100 mb-6 max-w-lg">
+            Compartí la app, te capacitamos y cobrás por cada orden que entre por tu recomendación.
+            Ganancia desde que alguien pide con tu referido.
+          </p>
+          <Link
+            href="/afiliate"
+            className="sr-press inline-block rounded-full border border-[var(--border)] px-7 py-2.5 text-sm font-medium"
+          >
+            Quiero afiliarme
+          </Link>
+        </div>
+      </section>
+
+      <LandingPwa />
+
+      <section className="px-4 sm:px-6 py-12 sm:pb-20 max-w-xl mx-auto text-center">
+        <h2 className="font-display text-2xl sm:text-3xl mb-6">¿Qué se te antoja hoy?</h2>
+        <div className="flex flex-col sm:flex-row gap-3 justify-center">
+          <Link
+            href="/menu"
+            className="sr-press inline-block rounded-full bg-espresso-900 dark:bg-cream text-cream dark:text-espresso-900 px-8 py-3 font-medium"
+          >
+            Ver menú
+          </Link>
+          <Link
+            href="/sign-up?redirect_url=/portal"
+            className="sr-press inline-block rounded-full border border-[var(--border)] px-8 py-3 font-medium"
+          >
+            Crear cuenta
+          </Link>
         </div>
       </section>
     </div>

@@ -23,7 +23,7 @@ export function ThemeToggle() {
     <button
       onClick={toggle}
       aria-label="Cambiar tema"
-      className="rounded-sm border border-[var(--border)] px-2.5 py-1.5 text-xs sm:text-sm text-[var(--fg)] hover:bg-espresso-50 dark:hover:bg-espresso-900 transition-colors"
+      className="sr-press rounded-sm border border-[var(--border)] px-2.5 py-1.5 text-xs sm:text-sm text-[var(--fg)] hover:bg-espresso-50 dark:hover:bg-espresso-900"
     >
       {isDark ? "☀ Claro" : "● Oscuro"}
     </button>
