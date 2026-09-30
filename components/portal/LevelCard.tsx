@@ -41,7 +41,7 @@ export function LevelCard({ progress }: { progress: LevelProgress }) {
                 {level.name}
                 {active ? " · ahora" : ""}
               </span>
-              <span className="shrink-0 tabular-nums">{level.min === 0 ? "0" : `${level.min}+`} pts</span>
+              <span className="shrink-0 tabular-nums">{level.min.toLocaleString("es-SV")}+ pts</span>
             </li>
           );
         })}
