@@ -3,6 +3,9 @@ import { createServiceClient } from "@/lib/supabase/server";
 import { getOrderContextFromCookies } from "@/lib/session";
 import { getCurrentCustomerId } from "@/lib/customer";
 import { CheckoutClient } from "@/components/checkout/CheckoutClient";
+import { getActivePickupLocation } from "@/lib/orders/pickupLocations";
+
+export const dynamic = "force-dynamic";
 
 export default async function CheckoutPage() {
   const customerId = await getCurrentCustomerId();
@@ -12,7 +15,7 @@ export default async function CheckoutPage() {
 
   const orderContext = getOrderContextFromCookies();
   if (!orderContext) {
-    redirect("/order");
+    redirect("/order?next=/checkout");
   }
 
   const supabase = createServiceClient();
@@ -23,13 +26,14 @@ export default async function CheckoutPage() {
     .maybeSingle();
 
   let fulfillmentLabel = "";
+  let directionsUrl: string | null = null;
   if (orderContext.type === "pickup") {
-    const { data: location } = await supabase
-      .from("locations")
-      .select("name, address")
-      .eq("id", orderContext.locationId)
-      .single();
-    fulfillmentLabel = location ? `Retirás en ${location.name} — ${location.address}` : "Retiro en sucursal";
+    const location = await getActivePickupLocation(orderContext.locationId);
+    if (!location) {
+      redirect("/order/location?next=/checkout");
+    }
+    fulfillmentLabel = `Retirás en ${location.name} — ${location.address}`;
+    directionsUrl = location.directionsUrl;
   } else {
     fulfillmentLabel = `Entrega en: ${orderContext.address}`;
   }
@@ -37,6 +41,7 @@ export default async function CheckoutPage() {
   return (
     <CheckoutClient
       fulfillmentLabel={fulfillmentLabel}
+      directionsUrl={directionsUrl}
       cashbackBalance={Number(customer?.cashback_balance ?? 0)}
     />
   );

@@ -22,7 +22,7 @@ export function HeroCard() {
           <button
             type="button"
             onClick={() => setFulfillment("pickup")}
-            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs border transition-colors ${
+            className={`sr-press inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs border ${
               fulfillment === "pickup"
                 ? "bg-cream/10 border-cream/40 text-cream"
                 : "border-white/10 text-cream/55"
@@ -32,12 +32,12 @@ export function HeroCard() {
               <path d="M6 8h12l-1 11H7L6 8Z" />
               <path d="M9 8V6a3 3 0 0 1 6 0v2" />
             </svg>
-            Pickup
+            Pickup / Recogida
           </button>
           <button
             type="button"
             onClick={() => setFulfillment("delivery")}
-            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs border transition-colors ${
+            className={`sr-press inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs border ${
               fulfillment === "delivery"
                 ? "bg-cream/10 border-cream/40 text-cream"
                 : "border-white/10 text-cream/55"
@@ -55,7 +55,7 @@ export function HeroCard() {
 
         <Link
           href={href}
-          className="inline-flex items-center justify-center gap-2 rounded-full bg-cream text-espresso-900 px-5 py-2.5 text-sm font-medium hover:opacity-90 transition-opacity"
+          className="sr-press inline-flex items-center justify-center gap-2 rounded-full bg-cream text-espresso-900 px-5 py-2.5 text-sm font-medium"
         >
           Ordenar ahora
           <span aria-hidden>→</span>

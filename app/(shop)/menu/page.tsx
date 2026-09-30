@@ -3,6 +3,7 @@ import { createServiceClient } from "@/lib/supabase/server";
 import { getOrderContextFromCookies } from "@/lib/session";
 import { ProductCard } from "@/components/menu/ProductCard";
 import { getCurrentCustomerId } from "@/lib/customer";
+import { getActivePickupLocation } from "@/lib/orders/pickupLocations";
 
 function menuRank(name: string) {
   const key = name.toLowerCase();
@@ -30,13 +31,11 @@ export default async function MenuPage() {
   ]);
 
   let fulfillmentLabel = "";
+  let directionsUrl: string | null = null;
   if (orderContext?.type === "pickup") {
-    const { data: location } = await supabase
-      .from("locations")
-      .select("name, address")
-      .eq("id", orderContext.locationId)
-      .single();
-    fulfillmentLabel = location ? `Retirás en ${location.name}` : "Retiro en sucursal";
+    const location = await getActivePickupLocation(orderContext.locationId);
+    fulfillmentLabel = location ? `Retirás en ${location.name}` : "";
+    directionsUrl = location?.directionsUrl ?? null;
   } else if (orderContext?.type === "delivery") {
     fulfillmentLabel = `Entrega en: ${orderContext.address}`;
   }
@@ -49,10 +48,25 @@ export default async function MenuPage() {
       <header className="px-4 sm:px-6 py-6 max-w-4xl mx-auto">
         <h1 className="font-display text-3xl sm:text-4xl">Menú</h1>
         {fulfillmentLabel ? (
-          <p className="text-sm text-espresso-400 dark:text-espresso-100 mt-2">{fulfillmentLabel}</p>
+          <p className="text-sm text-espresso-400 dark:text-espresso-100 mt-2">
+            {fulfillmentLabel}
+            {directionsUrl ? (
+              <>
+                {" · "}
+                <a
+                  href={directionsUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-clay"
+                >
+                  Cómo llegar
+                </a>
+              </>
+            ) : null}
+          </p>
         ) : (
           <p className="text-sm text-espresso-400 dark:text-espresso-100 mt-2">
-            Pickup o delivery lo elegís al pedir.{" "}
+            Pickup / Recogida o delivery lo elegís al pedir.{" "}
             <Link href="/order?next=/menu" className="text-clay">
               Elegir ahora
             </Link>

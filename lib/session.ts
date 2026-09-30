@@ -79,7 +79,18 @@ export function getOrderContextFromCookies(): OrderContext | null {
   const raw = cookies().get(ORDER_CONTEXT_COOKIE)?.value;
   if (!raw) return null;
   try {
-    return JSON.parse(raw) as OrderContext;
+    const parsed = JSON.parse(raw) as Partial<OrderContext> & { locationId?: string; address?: string };
+    if (
+      parsed?.type === "pickup" &&
+      typeof parsed.locationId === "string" &&
+      /^[0-9a-f-]{36}$/i.test(parsed.locationId)
+    ) {
+      return { type: "pickup", locationId: parsed.locationId };
+    }
+    if (parsed?.type === "delivery" && typeof parsed.address === "string" && parsed.address.trim()) {
+      return { type: "delivery", address: parsed.address };
+    }
+    return null;
   } catch {
     return null;
   }

@@ -1,31 +1,43 @@
-import { createServiceClient } from "@/lib/supabase/server";
-import Link from "next/link";
+import { listPickupLocations } from "@/lib/orders/pickupLocations";
 import { safeInternalPath } from "@/lib/paths";
 
 export default async function LocationPage({ searchParams }: { searchParams: { next?: string } }) {
   const next = safeInternalPath(searchParams.next, "/checkout");
-  const supabase = createServiceClient();
-  const { data: locations } = await supabase
-    .from("locations")
-    .select("id, name, address")
-    .eq("supports_pickup", true)
-    .eq("is_active", true);
+  const locations = await listPickupLocations();
 
   return (
     <div className="bg-[var(--bg)] text-[var(--fg)] min-h-screen px-6 py-12">
-      <h1 className="font-display text-2xl mb-8 text-center">Elegí tu sucursal</h1>
+      <h1 className="font-display text-2xl mb-2 text-center">Elegí tu sucursal</h1>
+      <p className="text-sm text-espresso-400 dark:text-espresso-100 text-center mb-8">
+        Tocá la sucursal para recoger ahí. Cómo llegar abre el mapa de Google.
+      </p>
 
       <div className="max-w-md mx-auto grid gap-3">
-        {locations?.length ? (
+        {locations.length ? (
           locations.map((loc) => (
-            <Link
+            <div
               key={loc.id}
-              href={`/order/continue?location=${loc.id}&next=${encodeURIComponent(next)}`}
-              className="rounded-md border border-[var(--border)] bg-[var(--card)] p-4 hover:border-clay transition-colors"
+              className="rounded-[24px] border border-[var(--border)] bg-[var(--card)] p-4"
             >
-              <p className="font-medium">{loc.name}</p>
-              <p className="text-sm text-espresso-400 dark:text-espresso-100">{loc.address}</p>
-            </Link>
+              <form action="/order/continue" method="post">
+                <input type="hidden" name="locationId" value={loc.id} />
+                <input type="hidden" name="next" value={next} />
+                <button type="submit" className="sr-press w-full text-left">
+                  <p className="font-medium">{loc.name}</p>
+                  <p className="text-sm text-espresso-400 dark:text-espresso-100 mt-1">{loc.address}</p>
+                </button>
+              </form>
+              {loc.directionsUrl ? (
+                <a
+                  href={loc.directionsUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="sr-press mt-3 inline-flex text-sm text-clay"
+                >
+                  Cómo llegar
+                </a>
+              ) : null}
+            </div>
           ))
         ) : (
           <p className="text-center text-sm text-espresso-400">

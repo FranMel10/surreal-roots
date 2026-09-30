@@ -12,6 +12,7 @@ import { attributeAllyReferral } from "@/lib/allied/referrals";
 import { priceCart } from "@/lib/orders/priceCart";
 import { abandonPendingOrders } from "@/lib/orders/abandonPending";
 import { cancelUnpaidOrder } from "@/lib/orders/cancelUnpaidOrder";
+import { getActivePickupLocation } from "@/lib/orders/pickupLocations";
 
 const bodySchema = z.object({
   items: z
@@ -31,6 +32,15 @@ export async function POST(req: NextRequest) {
 
   if (!customerId || !orderContext) {
     return NextResponse.json({ error: "Sesión inválida, volvé a entrar con tu correo" }, { status: 401 });
+  }
+
+  let pickupLocationId: string | null = null;
+  if (orderContext.type === "pickup") {
+    const pickup = await getActivePickupLocation(orderContext.locationId);
+    if (!pickup) {
+      return NextResponse.json({ error: "Elegí de nuevo la sucursal de recogida" }, { status: 400 });
+    }
+    pickupLocationId = pickup.id;
   }
 
   const parsed = bodySchema.safeParse(await req.json());
@@ -96,7 +106,7 @@ export async function POST(req: NextRequest) {
     .from("orders")
     .insert({
       customer_id: customerId,
-      location_id: orderContext.type === "pickup" ? orderContext.locationId : null,
+      location_id: pickupLocationId,
       fulfillment_type: orderContext.type,
       delivery_address: orderContext.type === "delivery" ? orderContext.address : null,
       subtotal,

@@ -1,34 +1,49 @@
 import { NextRequest, NextResponse } from "next/server";
 import { orderContextCookieOptions, orderContextCookieValue, SESSION_COOKIE_NAMES } from "@/lib/session";
 import { safeInternalPath } from "@/lib/paths";
+import { getActivePickupLocation } from "@/lib/orders/pickupLocations";
 
-export async function GET(req: NextRequest) {
-  const locationId = req.nextUrl.searchParams.get("location");
-  if (!locationId) {
-    return NextResponse.redirect(new URL("/order", req.url));
-  }
-
-  const next = safeInternalPath(req.nextUrl.searchParams.get("next"), "/checkout");
+function setPickupCookie(res: NextResponse, locationId: string) {
   const value = orderContextCookieValue({ locationId });
-  const res = NextResponse.redirect(new URL(next, req.url));
   if (value) {
     res.cookies.set(SESSION_COOKIE_NAMES.orderContext, value, orderContextCookieOptions());
   }
-  return res;
+}
+
+/** Prefetch de Link no debe escribir la sucursal. La elección real va por POST. */
+export async function GET(req: NextRequest) {
+  const next = safeInternalPath(req.nextUrl.searchParams.get("next"), "/checkout");
+  return NextResponse.redirect(new URL(`/order/location?next=${encodeURIComponent(next)}`, req.url));
 }
 
 export async function POST(req: NextRequest) {
-  const body = await req.json().catch(() => null);
-  const address = typeof body?.address === "string" ? body.address.trim() : "";
-  if (!address) {
-    return NextResponse.json({ error: "Ingresá una dirección" }, { status: 400 });
+  const contentType = req.headers.get("content-type") ?? "";
+
+  if (contentType.includes("application/json")) {
+    const body = await req.json().catch(() => null);
+    const address = typeof body?.address === "string" ? body.address.trim() : "";
+    if (!address) {
+      return NextResponse.json({ error: "Ingresá una dirección" }, { status: 400 });
+    }
+
+    const next = safeInternalPath(typeof body?.next === "string" ? body.next : null, "/checkout");
+    const value = orderContextCookieValue({ address });
+    const res = NextResponse.json({ ok: true, next });
+    if (value) {
+      res.cookies.set(SESSION_COOKIE_NAMES.orderContext, value, orderContextCookieOptions());
+    }
+    return res;
   }
 
-  const next = safeInternalPath(typeof body?.next === "string" ? body.next : null, "/checkout");
-  const value = orderContextCookieValue({ address });
-  const res = NextResponse.json({ ok: true, next });
-  if (value) {
-    res.cookies.set(SESSION_COOKIE_NAMES.orderContext, value, orderContextCookieOptions());
+  const form = await req.formData().catch(() => null);
+  const locationId = typeof form?.get("locationId") === "string" ? String(form.get("locationId")).trim() : "";
+  const next = safeInternalPath(typeof form?.get("next") === "string" ? String(form.get("next")) : null, "/checkout");
+  const location = await getActivePickupLocation(locationId);
+  if (!location) {
+    return NextResponse.redirect(new URL(`/order/location?next=${encodeURIComponent(next)}`, req.url));
   }
+
+  const res = NextResponse.redirect(new URL(next, req.url));
+  setPickupCookie(res, location.id);
   return res;
 }

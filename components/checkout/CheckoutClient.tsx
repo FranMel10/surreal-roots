@@ -15,9 +15,11 @@ type Preview = {
 
 export function CheckoutClient({
   fulfillmentLabel,
+  directionsUrl = null,
   cashbackBalance,
 }: {
   fulfillmentLabel: string;
+  directionsUrl?: string | null;
   cashbackBalance: number;
 }) {
   const { items, subtotal, updateQuantity, removeItem, clear } = useCart();
@@ -171,7 +173,19 @@ export function CheckoutClient({
   return (
     <div className="px-6 py-8 max-w-xl mx-auto">
       <h1 className="font-display text-2xl mb-1">Confirmá tu pedido</h1>
-      <p className="text-sm text-espresso-400 dark:text-espresso-100 mb-6">{fulfillmentLabel}</p>
+      <p className="text-sm text-espresso-400 dark:text-espresso-100 mb-2">{fulfillmentLabel}</p>
+      {directionsUrl ? (
+        <a
+          href={directionsUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="sr-press inline-flex text-sm text-clay mb-6"
+        >
+          Cómo llegar
+        </a>
+      ) : (
+        <div className="mb-6" />
+      )}
 
       <div className="grid gap-4 mb-6">
         {items.map((item) => (
