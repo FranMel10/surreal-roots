@@ -1,18 +1,24 @@
 import Link from "next/link";
 import { createServiceClient } from "@/lib/supabase/server";
 import { getOrderContextFromCookies } from "@/lib/session";
-import { CategoryTabs } from "@/components/menu/CategoryTabs";
 import { ProductCard } from "@/components/menu/ProductCard";
 import { getCurrentCustomerId } from "@/lib/customer";
-import { LIBRA_CATEGORY_NAME } from "@/lib/orders/priceCart";
+
+function menuRank(name: string) {
+  const key = name.toLowerCase();
+  if (key.includes("temporada") || key.includes("elixir") || key.includes("otoño") || key.includes("otono")) return 0;
+  if (key.includes("clásico") || key.includes("clasico")) return 1;
+  if (key.includes("pacamara")) return 2;
+  if (key.includes("prensa")) return 3;
+  return 4;
+}
 
 export default async function MenuPage() {
   const supabase = createServiceClient();
   const orderContext = getOrderContextFromCookies();
   const customerId = await getCurrentCustomerId();
 
-  const [{ data: categories }, { data: products }, { data: customer }] = await Promise.all([
-    supabase.from("categories").select("id, name").order("sort_order"),
+  const [{ data: products }, { data: customer }] = await Promise.all([
     supabase
       .from("products")
       .select("id, category_id, name, description, price, image_url")
@@ -36,15 +42,16 @@ export default async function MenuPage() {
   }
 
   const showFirstPoundHint = Boolean(customerId && customer && !customer.first_pound_discount_used);
+  const menu = [...(products ?? [])].sort((a, b) => menuRank(a.name) - menuRank(b.name));
 
   return (
     <div>
-      <header className="px-6 py-5 border-b border-[var(--border)]">
-        <h1 className="font-display text-2xl">Menú</h1>
+      <header className="px-4 sm:px-6 py-6 max-w-4xl mx-auto">
+        <h1 className="font-display text-3xl sm:text-4xl">Menú</h1>
         {fulfillmentLabel ? (
-          <p className="text-sm text-espresso-400 dark:text-espresso-100 mt-1">{fulfillmentLabel}</p>
+          <p className="text-sm text-espresso-400 dark:text-espresso-100 mt-2">{fulfillmentLabel}</p>
         ) : (
-          <p className="text-sm text-espresso-400 dark:text-espresso-100 mt-1">
+          <p className="text-sm text-espresso-400 dark:text-espresso-100 mt-2">
             Pickup o delivery lo elegís al pedir.{" "}
             <Link href="/order?next=/menu" className="text-clay">
               Elegir ahora
@@ -52,34 +59,16 @@ export default async function MenuPage() {
           </p>
         )}
         {showFirstPoundHint ? (
-          <p className="text-sm text-clay mt-2">15% en tu primera libra. Una vez. No es el café de feria ni el cashback.</p>
+          <p className="text-sm text-clay mt-3">
+            15% en tu primera libra. Una vez. No es el café de feria ni el cashback.
+          </p>
         ) : null}
       </header>
 
-      <CategoryTabs categories={categories ?? []} />
-
-      <div className="px-6 py-6 grid gap-10 pb-24">
-        {(categories ?? []).map((category) => {
-          const categoryProducts = (products ?? []).filter((p) => p.category_id === category.id);
-          if (categoryProducts.length === 0) return null;
-          const isLibra = category.name === LIBRA_CATEGORY_NAME;
-
-          return (
-            <section key={category.id} id={`category-${category.id}`}>
-              <h2 className="font-display text-lg mb-3">{category.name}</h2>
-              {isLibra && showFirstPoundHint ? (
-                <p className="text-sm text-espresso-400 dark:text-espresso-100 mb-3">
-                  El 15% se aplica solo a una libra, en el checkout.
-                </p>
-              ) : null}
-              <div className="grid gap-3 max-w-2xl">
-                {categoryProducts.map((product) => (
-                  <ProductCard key={product.id} product={product} />
-                ))}
-              </div>
-            </section>
-          );
-        })}
+      <div className="px-4 sm:px-6 pb-24 max-w-4xl mx-auto grid gap-5 sm:grid-cols-2">
+        {menu.map((product) => (
+          <ProductCard key={product.id} product={product} />
+        ))}
       </div>
     </div>
   );

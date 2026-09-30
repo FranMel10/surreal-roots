@@ -6,6 +6,7 @@ import { LandingPwa } from "@/components/home/LandingPwa";
 import { getCurrentCustomerId } from "@/lib/customer";
 import { createServiceClient } from "@/lib/supabase/server";
 import { LIBRA_CATEGORY_NAME } from "@/lib/orders/priceCart";
+import { catalogShot } from "@/lib/catalog/shots";
 
 const BENEFITS = [
   {
@@ -39,27 +40,6 @@ const STEPS = [
     body: "Pagás, sumás puntos y cashback. Al día siguiente podés girar la ruleta otra vez.",
   },
 ] as const;
-
-const LANDING_SHOT: Record<string, { src: string; displayName: string; limited?: boolean }> = {
-  temporada: {
-    src: "/images/elixir-otono-hero.png",
-    displayName: "Elixir de Otoño",
-    limited: true,
-  },
-  clásico: { src: "/images/libra-clasico-label.png", displayName: "Café Clásico" },
-  clasico: { src: "/images/libra-clasico-label.png", displayName: "Café Clásico" },
-  pacamara: { src: "/images/libra-pacamara-label.png", displayName: "Café Pacamara" },
-};
-
-function shotFor(name: string) {
-  const key = name.toLowerCase();
-  if (key.includes("temporada") || key.includes("elixir") || key.includes("otoño") || key.includes("otono")) {
-    return LANDING_SHOT.temporada;
-  }
-  if (key.includes("pacamara")) return LANDING_SHOT.pacamara;
-  if (key.includes("clásico") || key.includes("clasico")) return LANDING_SHOT.clasico;
-  return null;
-}
 
 export default async function HomePage() {
   const customerId = await getCurrentCustomerId();
@@ -144,13 +124,13 @@ export default async function HomePage() {
           <p className="text-clay text-xs uppercase tracking-[0.22em] text-center mb-2">Edición limitada</p>
           <h2 className="font-display text-2xl sm:text-4xl text-center mb-3">Elixir de Otoño</h2>
           <p className="text-sm text-espresso-400 dark:text-espresso-100 text-center max-w-lg mx-auto mb-8">
-            Nuestra mezcla de temporada. Bourbon dulce, canela, nuez moscada y jengibre. Sabores que
-            abrazan el momento — mientras dure el lote.
+            {catalogShot(star.name)?.description ??
+              "Nuestra mezcla de temporada. Bourbon dulce, canela, nuez moscada y jengibre. Sabores que abrazan el momento — mientras dure el lote."}
           </p>
           <Link href={`/producto/${star.id}`} className="sr-lift block rounded-[28px] overflow-hidden border border-[var(--border)]">
             <div className="relative aspect-[4/3] bg-espresso-900">
               <Image
-                src={shotFor(star.name)?.src ?? star.image_url ?? "/images/elixir-otono-hero.png"}
+                src={catalogShot(star.name)?.src ?? star.image_url ?? "/images/elixir-otono-hero.png"}
                 alt="Elixir de Otoño, libra de temporada Surreal Roots"
                 fill
                 sizes="(max-width: 1024px) 100vw, 1024px"
@@ -192,7 +172,7 @@ export default async function HomePage() {
           </p>
           <div className="grid gap-5 sm:grid-cols-2">
             {rest.map((product) => {
-              const shot = shotFor(product.name);
+              const shot = catalogShot(product.name);
               const img = shot?.src ?? product.image_url;
               return (
                 <Link

@@ -44,7 +44,7 @@ export function ProductDetailActions({ product }: { product: Product }) {
 
       <button
         onClick={handleAdd}
-        className="w-full rounded-md bg-espresso-900 dark:bg-cream text-cream dark:text-espresso-900 px-6 py-3 font-medium hover:opacity-90 transition-opacity"
+        className="sr-press w-full rounded-full bg-espresso-900 dark:bg-cream text-cream dark:text-espresso-900 px-6 py-3 font-medium"
       >
         Agregar al carrito · ${(product.price * quantity).toFixed(2)}
       </button>

@@ -1,7 +1,9 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useCart } from "@/lib/cart/CartContext";
+import { catalogShot } from "@/lib/catalog/shots";
 
 type Product = {
   id: string;
@@ -13,45 +15,50 @@ type Product = {
 
 export function ProductCard({ product }: { product: Product }) {
   const { addItem } = useCart();
+  const shot = catalogShot(product.name);
+  const img = shot?.src ?? product.image_url;
+  const title = shot?.displayName ?? product.name;
+  const description = shot?.description ?? product.description;
 
   return (
-    <div className="rounded-md border border-[var(--border)] bg-[var(--card)] p-4 flex gap-4">
-      <Link href={`/producto/${product.id}`} className="shrink-0">
-        <div className="w-20 h-20 rounded-sm bg-espresso-50 dark:bg-espresso-700 overflow-hidden">
-          {product.image_url && (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={product.image_url} alt={product.name} className="w-full h-full object-cover" />
-          )}
+    <article className="sr-lift rounded-[24px] border border-[var(--border)] bg-[var(--card)] overflow-hidden">
+      <Link href={`/producto/${product.id}`} className="block">
+        <div className="relative aspect-[4/5] bg-espresso-900">
+          {img ? (
+            <Image src={img} alt={title} fill sizes="(max-width: 640px) 100vw, 50vw" className="object-cover" />
+          ) : null}
         </div>
       </Link>
 
-      <div className="flex-1 flex flex-col justify-between">
+      <div className="p-5">
+        {shot?.limited ? (
+          <p className="text-clay text-xs uppercase tracking-[0.18em] mb-1">Edición limitada</p>
+        ) : null}
         <Link href={`/producto/${product.id}`}>
-          <p className="font-medium">{product.name}</p>
-          {product.description && (
-            <p className="text-sm text-espresso-400 dark:text-espresso-100 line-clamp-2">
-              {product.description}
-            </p>
-          )}
+          <h3 className="font-display text-2xl mb-2">{title}</h3>
+          {description ? (
+            <p className="text-[15px] leading-relaxed text-[var(--fg)]/80 mb-4 whitespace-pre-line">{description}</p>
+          ) : null}
         </Link>
-        <div className="flex items-center justify-between mt-2">
-          <span className="font-medium">${product.price.toFixed(2)}</span>
+        <div className="flex items-center justify-between gap-3">
+          <span className="font-display text-xl">${Number(product.price).toFixed(2)}</span>
           <button
+            type="button"
             onClick={() =>
               addItem({
                 productId: product.id,
-                name: product.name,
+                name: title,
                 price: product.price,
-                imageUrl: product.image_url,
+                imageUrl: img,
               })
             }
-            className="w-8 h-8 rounded-full bg-espresso-900 dark:bg-cream text-cream dark:text-espresso-900 font-medium hover:opacity-90 transition-opacity"
-            aria-label={`Agregar ${product.name} al carrito`}
+            className="sr-press rounded-full bg-espresso-900 dark:bg-cream text-cream dark:text-espresso-900 px-5 py-2 text-sm font-medium"
+            aria-label={`Agregar ${title} al carrito`}
           >
-            +
+            Agregar
           </button>
         </div>
       </div>
-    </div>
+    </article>
   );
 }
