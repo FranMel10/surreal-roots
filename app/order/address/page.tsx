@@ -3,6 +3,7 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState, Suspense } from "react";
 import { safeInternalPath } from "@/lib/paths";
+import { OrderBackLink } from "@/components/order/OrderBackLink";
 
 function AddressForm() {
   const router = useRouter();
@@ -24,6 +25,7 @@ function AddressForm() {
 
   return (
     <div className="bg-[var(--bg)] text-[var(--fg)] min-h-screen px-6 py-12">
+      <OrderBackLink href={`/order?next=${encodeURIComponent(next)}`} label="Volver" />
       <h1 className="font-display text-2xl mb-8 text-center">¿A dónde te lo llevamos?</h1>
 
       <div className="max-w-md mx-auto">

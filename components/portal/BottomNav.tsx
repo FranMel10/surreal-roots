@@ -60,7 +60,7 @@ export function BottomNav() {
               key={item.href}
               href={item.href}
               prefetch={item.href.startsWith("/portal") ? false : undefined}
-              className={`flex-1 flex flex-col items-center gap-1 py-2.5 text-[10px] tracking-wide transition-colors ${
+              className={`sr-press flex-1 flex flex-col items-center gap-1 py-2.5 text-[10px] tracking-wide transition-colors ${
                 active ? "text-[var(--gold)]" : "text-cream/45"
               }`}
             >

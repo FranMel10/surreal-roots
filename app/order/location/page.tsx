@@ -1,5 +1,6 @@
 import { listPickupLocations } from "@/lib/orders/pickupLocations";
 import { safeInternalPath } from "@/lib/paths";
+import { OrderBackLink } from "@/components/order/OrderBackLink";
 
 export default async function LocationPage({ searchParams }: { searchParams: { next?: string } }) {
   const next = safeInternalPath(searchParams.next, "/checkout");
@@ -7,6 +8,7 @@ export default async function LocationPage({ searchParams }: { searchParams: { n
 
   return (
     <div className="bg-[var(--bg)] text-[var(--fg)] min-h-screen px-6 py-12">
+      <OrderBackLink href={`/order?next=${encodeURIComponent(next)}`} label="Volver" />
       <h1 className="font-display text-2xl mb-2 text-center">Elegí tu sucursal</h1>
       <p className="text-sm text-espresso-400 dark:text-espresso-100 text-center mb-8">
         Tocá la sucursal para recoger ahí. Cómo llegar abre el mapa de Google.
