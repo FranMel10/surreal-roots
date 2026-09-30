@@ -141,10 +141,17 @@ function spinRowToResult(row: {
 }
 
 async function pickFact(supabase: ServiceClient, customerId: string): Promise<RouletteFact | null> {
-  const { data: facts } = await supabase
+  const library = await supabase
     .from("surreal_facts")
     .select("id, category, title, body")
+    .gte("sort_order", 100)
     .order("sort_order");
+
+  let facts = library.data;
+  if (!facts?.length) {
+    const all = await supabase.from("surreal_facts").select("id, category, title, body").order("sort_order");
+    facts = all.data;
+  }
 
   if (!facts?.length) return null;
 

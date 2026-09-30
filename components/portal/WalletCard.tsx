@@ -18,10 +18,11 @@ export function WalletCard({
       <p className="text-xs text-cream/70 mb-3 flex items-center gap-1.5">
         <span className="text-[var(--gold)]">$</span> Billetera Surreal
       </p>
-      <p className="text-[11px] text-cream/45 mb-1">
-        {heldCashback > 0 ? "Cashback (incluye pedido sin pagar)" : "Cashback disponible"}
+      <p className="text-[11px] text-cream/45 mb-1">1% de cashback</p>
+      <p className="font-display text-[28px] text-cream leading-none mb-2">${visible.toFixed(2)}</p>
+      <p className="text-[11px] text-cream/45 mb-4 leading-snug">
+        En cada compra te devolvemos el 1% a la billetera. Lo usás en la próxima.
       </p>
-      <p className="font-display text-[28px] text-cream leading-none mb-4">${visible.toFixed(2)}</p>
 
       {heldCashback > 0 ? (
         <p className="mt-auto text-xs text-cream/55">
@@ -33,7 +34,7 @@ export function WalletCard({
       ) : balance > 0 ? (
         <Link
           href="/menu"
-          className="mt-auto inline-flex items-center text-sm text-cream/90 hover:text-[var(--gold)]"
+          className="sr-press mt-auto inline-flex items-center text-sm text-cream/90"
         >
           Canjear ahora <span className="ml-1">→</span>
         </Link>

@@ -15,7 +15,7 @@ export function HeroCard() {
         <h2 className="font-display text-[28px] leading-[1.15] text-cream mb-4">
           ¿Qué vas a
           <br />
-          tomar hoy?
+          ordenar hoy?
         </h2>
 
         <div className="flex gap-2 mb-4">
@@ -62,10 +62,10 @@ export function HeroCard() {
         </Link>
       </div>
 
-      <div className="absolute -right-6 -bottom-8 w-[58%] h-[120%] pointer-events-none">
+      <div className="absolute -right-4 -bottom-6 w-[54%] h-[115%] pointer-events-none">
         <Image
-          src="/images/hero-latte-cup.png"
-          alt="Café Surreal Roots"
+          src="/images/hero-cat-bags.jpg"
+          alt="El gato de Surreal Roots ofreciendo Clásico, Pacamara y Elixir de Otoño"
           fill
           sizes="(max-width: 672px) 55vw, 320px"
           className="object-contain object-right-bottom"

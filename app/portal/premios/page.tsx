@@ -12,6 +12,7 @@ export default async function PortalPremiosPage() {
       .from("rewards")
       .select("id, title, description, points_cost")
       .eq("is_active", true)
+      .gte("points_cost", 100)
       .order("sort_order")
       .order("title"),
   ]);

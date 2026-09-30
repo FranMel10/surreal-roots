@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import Link from "next/link";
 import { getCurrentCustomerId } from "@/lib/customer";
 import { createServiceClient } from "@/lib/supabase/server";
 import { getLatestPaidOrder } from "@/lib/orders/getOrderConfirmation";
@@ -8,12 +9,10 @@ import { PointsCard } from "@/components/portal/PointsCard";
 import { RewardCarousel } from "@/components/portal/RewardCarousel";
 import { RecentActivityCard } from "@/components/portal/RecentActivityCard";
 import { AlliedBusinessesCard } from "@/components/portal/AlliedBusinessesCard";
-import { WelcomeCoffeeCard } from "@/components/portal/WelcomeCoffeeCard";
 import { CompleteProfileCard } from "@/components/portal/CompleteProfileCard";
 import { BirthdayCouponCard } from "@/components/portal/BirthdayCouponCard";
 import { RouletteCard } from "@/components/portal/RouletteCard";
 import { LevelCard } from "@/components/portal/LevelCard";
-import { getWelcomeCoffee } from "@/lib/welcome/fairCoffee";
 import { ensureBirthdayCoupon } from "@/lib/birthday/coupon";
 import { getRouletteView } from "@/lib/roulette/spin";
 import { loadLifetimePoints, resolveLevel } from "@/lib/levels";
@@ -30,7 +29,6 @@ export default async function PortalHomePage() {
     { data: previewRewards },
     { data: nextReward },
     { data: pendingHolds },
-    welcome,
     birthday,
     roulette,
     lifetimePoints,
@@ -46,6 +44,7 @@ export default async function PortalHomePage() {
       .from("rewards")
       .select("id, title, description, points_cost")
       .eq("is_active", true)
+      .gte("points_cost", 100)
       .order("sort_order")
       .order("title")
       .limit(6),
@@ -53,6 +52,7 @@ export default async function PortalHomePage() {
       .from("rewards")
       .select("title, points_cost")
       .eq("is_active", true)
+      .gte("points_cost", 100)
       .order("points_cost")
       .limit(1)
       .maybeSingle(),
@@ -61,7 +61,6 @@ export default async function PortalHomePage() {
       .select("cashback_applied")
       .eq("customer_id", customerId)
       .eq("status", "pending_payment"),
-    getWelcomeCoffee(supabase, customerId),
     ensureBirthdayCoupon(supabase, customerId),
     getRouletteView(supabase, customerId),
     loadLifetimePoints(supabase, customerId),
@@ -85,16 +84,12 @@ export default async function PortalHomePage() {
           {greeting}
           {name ? `, ${name}` : ""}
         </p>
-        <p className="text-sm text-cream/50 mt-1 mb-1">¿Qué café te acompaña hoy?</p>
+        <p className="text-sm text-cream/50 mt-1 mb-1">¿Qué vas a ordenar hoy?</p>
       </div>
 
       <HeroCard />
 
-      {welcome && !welcome.redeemedAt ? (
-        <WelcomeCoffeeCard code={welcome.code} redeemedAt={welcome.redeemedAt} />
-      ) : !welcome ? (
-        <CompleteProfileCard />
-      ) : null}
+      {!name ? <CompleteProfileCard /> : null}
 
       {birthday && !birthday.redeemedAt && !birthday.expired ? (
         <BirthdayCouponCard code={birthday.code} redeemedAt={birthday.redeemedAt} />
@@ -121,7 +116,7 @@ export default async function PortalHomePage() {
       <div>
         <div className="flex items-center justify-between mb-3">
           <p className="text-sm text-cream">Canjeá tus puntos</p>
-          <a href="/portal/premios" className="text-xs text-cream/50">
+          <a href="/portal/premios" className="sr-press text-xs text-cream/50">
             Ver todos
           </a>
         </div>
@@ -144,7 +139,7 @@ export default async function PortalHomePage() {
         <div>
           <div className="flex items-center justify-between mb-3">
             <p className="text-sm text-cream">Último pedido</p>
-            <a href="/portal/pedidos" className="text-xs text-cream/50">
+            <a href="/portal/pedidos" className="sr-press text-xs text-cream/50">
               Ver historial
             </a>
           </div>
@@ -166,11 +161,19 @@ export default async function PortalHomePage() {
 
       <AlliedBusinessesCard businessCount={alliedCount ?? 0} />
 
-      <p className="text-sm pb-2">
-        <a href="/portal/biblioteca" className="text-cream/50">
-          Biblioteca Surreal
-        </a>
-      </p>
+      <Link
+        href="/portal/biblioteca"
+        className="sr-lift sr-card p-5 flex items-center gap-4"
+      >
+        <div>
+          <p className="font-medium text-cream mb-1">Biblioteca Surreal</p>
+          <p className="text-sm text-cream/50">
+            Premios de conocimiento: datos de new era, psicología, arte, surrealismo y religiones. Si te
+            salen en la ruleta, acá queda la estampita.
+          </p>
+        </div>
+        <span className="ml-auto text-cream/35 shrink-0">→</span>
+      </Link>
     </div>
   );
 }

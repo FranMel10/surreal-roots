@@ -6,41 +6,47 @@ export const LEVELS = [
   {
     id: "explorador",
     name: "Explorador",
-    min: 0,
-    perk: "Arrancás acá. Café de feria al guardar nombre y cumpleaños — palanca aparte del 15% y del cashback.",
+    min: 1000,
+    perk: "Mil puntos vividos. Ya no sos visita: sos de la casa.",
   },
   {
     id: "catador",
     name: "Catador",
-    min: 50,
-    perk: "Ya probaste de verdad. Las historias de la ruleta se quedan en tu biblioteca.",
+    min: 5000,
+    perk: "Cinco mil puntos. El paladar ya distingue lote, tueste y ritual.",
   },
   {
     id: "barista",
     name: "Barista",
-    min: 150,
-    perk: "Sos de la casa: pedidos, puntos y cashback ya son rutina.",
+    min: 30000,
+    perk: "Treinta mil. Pedidos, puntos y cashback ya son oficio.",
   },
   {
     id: "maestro",
     name: "Maestro",
-    min: 400,
-    perk: "Recorriste el menú. El rango se ve en el portal; no cambia el % de cashback.",
+    min: 50000,
+    perk: "Cincuenta mil. El rango se ve en el portal; el 1% de cashback no cambia.",
   },
   {
     id: "leyenda",
-    name: "Leyenda Surreal",
-    min: 1000,
-    perk: "El tope. Lo que sigue es giro a giro y café, no otro descuento automático.",
+    name: "Leyenda",
+    min: 100000,
+    perk: "Cien mil. Lo que sigue es giro a giro y café.",
   },
 ] as const;
 
-export type LevelId = (typeof LEVELS)[number]["id"];
-export type LevelDef = (typeof LEVELS)[number];
+const START = {
+  id: "inicio",
+  name: "Inicio",
+  min: 0,
+  perk: "Juntá 1.000 puntos Surreal para Explorador.",
+} as const;
+
+export type LevelDef = (typeof LEVELS)[number] | typeof START;
 
 export type LevelProgress = {
   current: LevelDef;
-  next: LevelDef | null;
+  next: (typeof LEVELS)[number] | null;
   lifetimePoints: number;
   pointsToNext: number;
   percent: number;
@@ -48,12 +54,14 @@ export type LevelProgress = {
 
 export function resolveLevel(lifetimePoints: number): LevelProgress {
   const pts = Math.max(0, Math.floor(lifetimePoints));
-  let current: LevelDef = LEVELS[0];
+  let current: LevelDef = START;
   for (const level of LEVELS) {
     if (pts >= level.min) current = level;
   }
-  const index = LEVELS.findIndex((level) => level.id === current.id);
-  const next = LEVELS[index + 1] ?? null;
+  const next =
+    current.id === "inicio"
+      ? LEVELS[0]
+      : (LEVELS[LEVELS.findIndex((level) => level.id === current.id) + 1] ?? null);
   const span = next ? next.min - current.min : 1;
   const into = pts - current.min;
   const percent = next ? Math.min(100, Math.round((into / span) * 100)) : 100;

@@ -35,7 +35,7 @@ export function PointsCard({
           </p>
         </>
       ) : (
-        <Link href="/portal/premios" className="mt-auto text-sm text-cream/80">
+        <Link href="/portal/premios" className="sr-press mt-auto text-sm text-cream/80">
           Ver recompensas →
         </Link>
       )}

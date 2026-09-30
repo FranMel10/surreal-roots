@@ -18,7 +18,7 @@ export function CashbackRuleForm({ rule }: { rule?: CashbackRule }) {
   const router = useRouter();
   const isEditing = !!rule?.id;
   const [name, setName] = useState(rule?.name ?? "Base");
-  const [rate, setRate] = useState(rule?.rate_percent != null ? String(rule.rate_percent) : "5");
+  const [rate, setRate] = useState(rule?.rate_percent != null ? String(rule.rate_percent) : "1");
   const [dayOfWeek, setDayOfWeek] = useState(rule?.day_of_week != null ? String(rule.day_of_week) : "");
   const [startDate, setStartDate] = useState(rule?.start_date ?? "");
   const [endDate, setEndDate] = useState(rule?.end_date ?? "");
