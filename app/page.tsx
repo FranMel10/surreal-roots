@@ -101,28 +101,28 @@ export default async function HomePage() {
 
         <div className="relative z-10 w-full px-4 sm:px-6 pb-12 sm:pb-16 pt-24 max-w-3xl mx-auto text-center text-cream">
           <h1
-            className="font-display text-[2.6rem] sm:text-7xl leading-[0.95] text-cream mb-2"
+            className="sr-hero-in sr-hero-in-1 font-display text-[3.15rem] sm:text-8xl leading-[0.92] text-cream mb-2"
             style={{ textShadow: "0 2px 24px rgba(0,0,0,0.75), 0 0 2px rgba(0,0,0,0.9)" }}
           >
             Surreal Roots
           </h1>
           <p
-            className="text-[#E8C98A] text-sm sm:text-lg uppercase tracking-[0.42em] font-medium mb-8"
+            className="sr-hero-in sr-hero-in-2 text-[#E8C98A] text-2xl sm:text-4xl uppercase tracking-[0.28em] font-bold mb-8"
             style={{ textShadow: "0 2px 14px rgba(0,0,0,0.8)" }}
           >
             Coffee
           </p>
-          <p className="font-display text-2xl sm:text-4xl leading-tight mb-4 sm:mb-5 drop-shadow-[0_2px_12px_rgba(0,0,0,0.7)]">
+          <p className="sr-hero-in sr-hero-in-3 font-display text-3xl sm:text-5xl leading-tight mb-4 sm:mb-5 drop-shadow-[0_2px_12px_rgba(0,0,0,0.7)]">
             Ordená tu café.
             <br />
             Ganá con cada pedido.
           </p>
-          <p className="text-cream/90 text-sm sm:text-base mb-8 sm:mb-10 max-w-xl mx-auto drop-shadow-[0_2px_8px_rgba(0,0,0,0.7)]">
+          <p className="sr-hero-in sr-hero-in-4 text-cream/90 text-base sm:text-lg mb-8 sm:mb-10 max-w-xl mx-auto drop-shadow-[0_2px_8px_rgba(0,0,0,0.7)]">
             Podés pasar a traer tu café en nuestras tiendas asociadas, o te lo dejamos en la puerta de
             tu casa: agregá la dirección. También podés afiliarte para vender nuestro café y ganar un
             ingreso extra.
           </p>
-          <div className="flex flex-col sm:flex-row gap-3 justify-center">
+          <div className="sr-hero-in sr-hero-in-5 flex flex-col sm:flex-row gap-3 justify-center">
             <Link
               href="/menu"
               className="sr-press inline-block rounded-full bg-cream text-espresso-900 px-8 py-3 font-medium shadow-[0_8px_20px_rgba(0,0,0,0.35)]"
@@ -187,8 +187,8 @@ export default async function HomePage() {
       {rest.length > 0 && (
         <section className="px-4 sm:px-6 py-12 sm:py-16 max-w-4xl mx-auto">
           <h2 className="font-display text-2xl sm:text-3xl text-center mb-2">Más libras de la casa</h2>
-          <p className="text-sm text-espresso-400 dark:text-espresso-100 text-center mb-8">
-            Café de altura. Fondo de finca, bolsa de verdad.
+          <p className="text-sm text-espresso-400 dark:text-espresso-100 text-center mb-8 max-w-lg mx-auto">
+            Café de altura. Fincas de Ahuachapán y Apaneca. Bolsa premium para llevar a todos lados.
           </p>
           <div className="grid gap-5 sm:grid-cols-2">
             {rest.map((product) => {

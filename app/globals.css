@@ -74,6 +74,38 @@ body {
   transform: translateY(-1px) scale(0.99);
 }
 
+@keyframes sr-rise {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.sr-hero-in {
+  opacity: 0;
+  animation: sr-rise 0.95s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.sr-hero-in-1 {
+  animation-delay: 0.05s;
+}
+.sr-hero-in-2 {
+  animation-delay: 0.22s;
+}
+.sr-hero-in-3 {
+  animation-delay: 0.4s;
+}
+.sr-hero-in-4 {
+  animation-delay: 0.58s;
+}
+.sr-hero-in-5 {
+  animation-delay: 0.76s;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .sr-press,
   .sr-lift,
@@ -84,5 +116,11 @@ body {
     transform: none;
     transition: none;
     box-shadow: none;
+  }
+
+  .sr-hero-in {
+    opacity: 1;
+    animation: none;
+    transform: none;
   }
 }
