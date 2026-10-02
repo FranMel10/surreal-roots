@@ -7,6 +7,7 @@ import { getCurrentCustomerId } from "@/lib/customer";
 import { createServiceClient } from "@/lib/supabase/server";
 import { LIBRA_CATEGORY_NAME } from "@/lib/orders/priceCart";
 import { catalogShot } from "@/lib/catalog/shots";
+import { ClearGuestCartOnHome } from "@/components/cart/ClearGuestCartOnHome";
 
 const BENEFITS = [
   {
@@ -66,6 +67,7 @@ export default async function HomePage() {
 
   return (
     <div className="bg-[var(--bg)] text-[var(--fg)] min-h-screen">
+      <ClearGuestCartOnHome />
       <SiteHeader />
 
       <section className="relative min-h-[78vh] sm:min-h-[88vh] flex items-end">

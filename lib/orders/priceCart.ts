@@ -76,7 +76,21 @@ export async function priceCart(
   }
 
   const cashbackBalance = Number(customer.cashback_balance ?? 0);
-  const firstPoundEligible = !customer.first_pound_discount_used;
+
+  let unpaidPoundHold = false;
+  if (customer.first_pound_discount_used) {
+    const { data: hold } = await supabase
+      .from("orders")
+      .select("id")
+      .eq("customer_id", params.customerId)
+      .eq("status", "pending_payment")
+      .gt("first_pound_discount", 0)
+      .limit(1)
+      .maybeSingle();
+    unpaidPoundHold = Boolean(hold);
+  }
+
+  const firstPoundEligible = !customer.first_pound_discount_used || unpaidPoundHold;
 
   let firstPoundDiscount = 0;
   if (firstPoundEligible) {

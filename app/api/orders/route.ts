@@ -10,8 +10,8 @@ import { getCurrentCustomerId } from "@/lib/customer";
 import { attachWompiPaymentLink } from "@/lib/orders/attachWompiPaymentLink";
 import { attributeAllyReferral } from "@/lib/allied/referrals";
 import { priceCart } from "@/lib/orders/priceCart";
-import { abandonPendingOrders } from "@/lib/orders/abandonPending";
 import { cancelUnpaidOrder } from "@/lib/orders/cancelUnpaidOrder";
+import { resumeOrderPayment } from "@/lib/orders/resumePayment";
 import { getActivePickupLocation } from "@/lib/orders/pickupLocations";
 
 const bodySchema = z.object({
@@ -51,6 +51,29 @@ export async function POST(req: NextRequest) {
   const supabase = createServiceClient();
   const applyCashback = parsed.data.applyCashback ?? false;
 
+  const { data: existingPending } = await supabase
+    .from("orders")
+    .select("id")
+    .eq("customer_id", customerId)
+    .eq("status", "pending_payment")
+    .maybeSingle();
+
+  if (existingPending) {
+    const resumed = await resumeOrderPayment(supabase, {
+      customerId,
+      orderId: existingPending.id,
+      origin: req.nextUrl.origin,
+    });
+    if (!resumed.ok) {
+      return NextResponse.json({ error: resumed.error }, { status: resumed.status });
+    }
+    return NextResponse.json({
+      orderId: existingPending.id,
+      urlEnlace: resumed.urlEnlace,
+      alreadyPaid: false,
+    });
+  }
+
   const priced = await priceCart(supabase, {
     customerId,
     items: parsed.data.items,
@@ -64,8 +87,6 @@ export async function POST(req: NextRequest) {
   const { orderItems, subtotal, firstPoundDiscount, cashbackApplied, total } = priced.priced;
   const discountApplied = Math.round((firstPoundDiscount + cashbackApplied) * 100) / 100;
 
-  await abandonPendingOrders(supabase, customerId);
-
   if (firstPoundDiscount > 0) {
     const { data: reserved } = await supabase
       .from("customers")
@@ -76,6 +97,27 @@ export async function POST(req: NextRequest) {
       .maybeSingle();
 
     if (!reserved) {
+      const { data: pending } = await supabase
+        .from("orders")
+        .select("id")
+        .eq("customer_id", customerId)
+        .eq("status", "pending_payment")
+        .maybeSingle();
+      if (pending) {
+        const resumed = await resumeOrderPayment(supabase, {
+          customerId,
+          orderId: pending.id,
+          origin: req.nextUrl.origin,
+        });
+        if (!resumed.ok) {
+          return NextResponse.json({ error: resumed.error }, { status: resumed.status });
+        }
+        return NextResponse.json({
+          orderId: pending.id,
+          urlEnlace: resumed.urlEnlace,
+          alreadyPaid: false,
+        });
+      }
       return NextResponse.json(
         { error: "El 15% de la primera libra ya se usó en otro pedido" },
         { status: 409 }
@@ -120,13 +162,40 @@ export async function POST(req: NextRequest) {
     .single();
 
   if (error || !order) {
+    const uniquePending =
+      error?.code === "23505" ||
+      String(error?.message ?? "").includes("orders_one_pending_payment_per_customer");
+
     if (cashbackApplied > 0) {
       await supabase.rpc("restore_cashback_balance", {
         p_customer_id: customerId,
         p_amount: cashbackApplied,
       });
     }
-    if (firstPoundDiscount > 0) {
+
+    if (uniquePending) {
+      const { data: pending } = await supabase
+        .from("orders")
+        .select("id")
+        .eq("customer_id", customerId)
+        .eq("status", "pending_payment")
+        .maybeSingle();
+      if (pending) {
+        const resumed = await resumeOrderPayment(supabase, {
+          customerId,
+          orderId: pending.id,
+          origin: req.nextUrl.origin,
+        });
+        if (resumed.ok) {
+          return NextResponse.json({
+            orderId: pending.id,
+            urlEnlace: resumed.urlEnlace,
+            alreadyPaid: false,
+          });
+        }
+        return NextResponse.json({ error: resumed.error }, { status: resumed.status });
+      }
+    } else if (firstPoundDiscount > 0) {
       await supabase.from("customers").update({ first_pound_discount_used: false }).eq("id", customerId);
     }
     return NextResponse.json({ error: "No se pudo crear el pedido" }, { status: 500 });

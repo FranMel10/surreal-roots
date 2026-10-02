@@ -19,11 +19,17 @@ export default async function CheckoutPage() {
   }
 
   const supabase = createServiceClient();
-  const { data: customer } = await supabase
-    .from("customers")
-    .select("cashback_balance")
-    .eq("id", customerId)
-    .maybeSingle();
+  const [{ data: customer }, { data: pendingOrder }] = await Promise.all([
+    supabase.from("customers").select("cashback_balance").eq("id", customerId).maybeSingle(),
+    supabase
+      .from("orders")
+      .select("id, subtotal, first_pound_discount, cashback_applied, total")
+      .eq("customer_id", customerId)
+      .eq("status", "pending_payment")
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle(),
+  ]);
 
   let fulfillmentLabel = "";
   let directionsUrl: string | null = null;
@@ -43,6 +49,17 @@ export default async function CheckoutPage() {
       fulfillmentLabel={fulfillmentLabel}
       directionsUrl={directionsUrl}
       cashbackBalance={Number(customer?.cashback_balance ?? 0)}
+      unpaidOrder={
+        pendingOrder
+          ? {
+              orderId: pendingOrder.id,
+              subtotal: Number(pendingOrder.subtotal ?? 0),
+              firstPoundDiscount: Number(pendingOrder.first_pound_discount ?? 0),
+              cashbackApplied: Number(pendingOrder.cashback_applied ?? 0),
+              total: Number(pendingOrder.total ?? 0),
+            }
+          : null
+      }
     />
   );
 }

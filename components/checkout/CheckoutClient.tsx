@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useCart } from "@/lib/cart/CartContext";
 
@@ -13,14 +13,24 @@ type Preview = {
   cashbackBalance: number;
 };
 
+type UnpaidOrder = {
+  orderId: string;
+  subtotal: number;
+  firstPoundDiscount: number;
+  cashbackApplied: number;
+  total: number;
+};
+
 export function CheckoutClient({
   fulfillmentLabel,
   directionsUrl = null,
   cashbackBalance,
+  unpaidOrder = null,
 }: {
   fulfillmentLabel: string;
   directionsUrl?: string | null;
   cashbackBalance: number;
+  unpaidOrder?: UnpaidOrder | null;
 }) {
   const { items, subtotal, updateQuantity, removeItem, clear } = useCart();
   const router = useRouter();
@@ -29,11 +39,13 @@ export function CheckoutClient({
   const [applyCashback, setApplyCashback] = useState(false);
   const [preview, setPreview] = useState<Preview | null>(null);
   const [previewTick, setPreviewTick] = useState(0);
-  const [pendingPay, setPendingPay] = useState<{ orderId: string; urlEnlace: string } | null>(null);
+  const [pendingPay, setPendingPay] = useState<UnpaidOrder | null>(unpaidOrder);
+  const [payUrl, setPayUrl] = useState<string | null>(null);
+  const submitting = useRef(false);
 
   useEffect(() => {
-    if (items.length === 0) {
-      setPreview(null);
+    if (pendingPay || items.length === 0) {
+      if (items.length === 0 && !pendingPay) setPreview(null);
       return;
     }
 
@@ -59,9 +71,11 @@ export function CheckoutClient({
     });
 
     return () => controller.abort();
-  }, [items, applyCashback, previewTick]);
+  }, [items, applyCashback, previewTick, pendingPay]);
 
   async function handleConfirm() {
+    if (submitting.current) return;
+    submitting.current = true;
     setError("");
     setLoading(true);
 
@@ -77,6 +91,7 @@ export function CheckoutClient({
     setLoading(false);
 
     if (!res.ok) {
+      submitting.current = false;
       const data = await res.json();
       setError(data.error ?? "No se pudo confirmar el pedido");
       return;
@@ -85,23 +100,47 @@ export function CheckoutClient({
     const { urlEnlace, alreadyPaid, orderId } = await res.json();
 
     if (alreadyPaid && orderId) {
+      submitting.current = false;
       clear();
       router.push(`/confirmacion/${orderId}`);
       return;
     }
 
-    if (!urlEnlace) {
+    if (!urlEnlace || !orderId) {
+      submitting.current = false;
       setError("No se pudo abrir el pago. Tu cashback sigue disponible.");
       return;
     }
 
-    setPendingPay({ orderId, urlEnlace });
+    setPayUrl(urlEnlace);
+    setPendingPay({
+      orderId,
+      subtotal: preview?.subtotal ?? subtotal,
+      firstPoundDiscount: preview?.firstPoundDiscount ?? 0,
+      cashbackApplied: preview?.cashbackApplied ?? 0,
+      total: preview?.total ?? subtotal,
+    });
+    submitting.current = false;
   }
 
   async function goToWompi() {
     if (!pendingPay) return;
+    if (payUrl) {
+      clear();
+      window.location.assign(payUrl);
+      return;
+    }
+    setError("");
+    setLoading(true);
+    const res = await fetch(`/api/orders/${pendingPay.orderId}/pay`, { method: "POST" });
+    const data = await res.json().catch(() => ({}));
+    setLoading(false);
+    if (!res.ok || !data.urlEnlace) {
+      setError(data.error ?? "No se pudo abrir el pago");
+      return;
+    }
     clear();
-    window.location.assign(pendingPay.urlEnlace);
+    window.location.assign(data.urlEnlace);
   }
 
   async function cancelPendingPay() {
@@ -116,17 +155,41 @@ export function CheckoutClient({
       return;
     }
     setPendingPay(null);
+    setPayUrl(null);
     setPreviewTick((n) => n + 1);
+    router.refresh();
   }
 
   if (pendingPay) {
     return (
       <div className="px-6 py-8 max-w-xl mx-auto">
         <h1 className="font-display text-2xl mb-2">¿Seguimos al pago?</h1>
-        <p className="text-sm text-espresso-400 dark:text-espresso-100 mb-6">
-          Todavía no pagaste. Si cancelás, el cashback vuelve a tu billetera. Si seguís, te
-          llevamos a Wompi.
+        <p className="text-sm text-espresso-400 dark:text-espresso-100 mb-4">
+          Este pedido ya está armado con el 15% si aplicaba. Si cancelás, el cashback vuelve a tu
+          billetera. Si seguís, te llevamos a Wompi con ese mismo total.
         </p>
+        <div className="grid gap-2 mb-6 text-sm">
+          <div className="flex justify-between">
+            <span>Subtotal</span>
+            <span>${pendingPay.subtotal.toFixed(2)}</span>
+          </div>
+          {pendingPay.firstPoundDiscount > 0 && (
+            <div className="flex justify-between text-clay">
+              <span>15% primera libra</span>
+              <span>−${pendingPay.firstPoundDiscount.toFixed(2)}</span>
+            </div>
+          )}
+          {pendingPay.cashbackApplied > 0 && (
+            <div className="flex justify-between text-clay">
+              <span>Cashback</span>
+              <span>−${pendingPay.cashbackApplied.toFixed(2)}</span>
+            </div>
+          )}
+          <div className="flex justify-between text-base font-medium pt-2 border-t border-[var(--border)]">
+            <span>Total a pagar</span>
+            <span>${pendingPay.total.toFixed(2)}</span>
+          </div>
+        </div>
         {error && <p className="text-sm text-red-600 mb-4">{error}</p>}
         <div className="grid gap-3">
           <button
@@ -135,7 +198,7 @@ export function CheckoutClient({
             disabled={loading}
             className="w-full rounded-full bg-cream text-espresso-900 px-6 py-3 font-medium disabled:opacity-50"
           >
-            Ir a pagar
+            {loading ? "Abriendo pago..." : "Ir a pagar"}
           </button>
           <button
             type="button"

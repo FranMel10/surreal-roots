@@ -14,10 +14,8 @@ const REFERRAL_COOKIE = "sr_referral";
 // cashback, historial) — tiene que sobrevivir días, no solo un pedido.
 const CUSTOMER_COOKIE_MAX_AGE = 60 * 60 * 24 * 30; // 30 días
 
-// sr_order_context es solo pickup/delivery elegido para EL pedido que se
-// está armando ahora mismo — vive poco a propósito, no debe arrastrarse
-// entre visitas separadas.
-const ORDER_CONTEXT_COOKIE_MAX_AGE = 60 * 60 * 2; // 2 horas
+// sr_order_context es pickup/delivery del pedido en curso. Cookie de sesión:
+// al cerrar el navegador no le queda a la siguiente persona en el mismo teléfono.
 
 // El aliado comparte su link una vez y la persona puede tardar días en
 // ordenar — la atribución tiene que sobrevivir eso, como la sesión.
@@ -54,7 +52,9 @@ export function customerSessionCookieOptions() {
 }
 
 export function orderContextCookieOptions() {
-  return { ...baseCookieOptions(), maxAge: ORDER_CONTEXT_COOKIE_MAX_AGE };
+  // Sin maxAge: cookie de sesión. Al cerrar el navegador no le queda el pickup
+  // a la siguiente persona en el mismo teléfono.
+  return { ...baseCookieOptions() };
 }
 
 export function referralCookieOptions() {
