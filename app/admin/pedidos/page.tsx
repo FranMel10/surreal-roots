@@ -49,8 +49,8 @@ export default async function AdminPedidosPage() {
   }
 
   return (
-    <div className="px-6 py-8 max-w-3xl mx-auto">
-      <div className="flex items-center justify-between mb-6">
+    <div className="px-4 py-5 sm:px-6 sm:py-8 max-w-3xl mx-auto">
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
         <h2 className="font-display text-2xl">Pedidos</h2>
         <p className="text-sm text-espresso-400 dark:text-espresso-100">Últimos 50</p>
       </div>
@@ -68,11 +68,11 @@ export default async function AdminPedidosPage() {
             return (
               <div
                 key={order.id}
-                className="rounded-md border border-[var(--border)] bg-[var(--card)] p-4"
+                className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4"
               >
-                <div className="flex items-start gap-4">
-                  <div className="flex-1 min-w-0">
-                    <p className="font-medium truncate">
+                <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
+                  <div className="min-w-0 flex-1 basis-40">
+                    <p className="font-medium break-words">
                       {customer?.name || customer?.phone_number || "Cliente"}
                     </p>
                     <p className="text-sm text-espresso-400 dark:text-espresso-100">
@@ -86,15 +86,16 @@ export default async function AdminPedidosPage() {
                     </p>
                   </div>
 
-                  <p className="font-medium shrink-0">${Number(order.total).toFixed(2)}</p>
-
-                  <span
-                    className={`text-xs px-2 py-1 rounded-sm shrink-0 ${
-                      STATUS_STYLES[order.status ?? ""] ?? "bg-espresso-50 text-espresso-400"
-                    }`}
-                  >
-                    {STATUS_LABELS[order.status ?? ""] ?? order.status}
-                  </span>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <p className="font-medium">${Number(order.total).toFixed(2)}</p>
+                    <span
+                      className={`text-xs px-2 py-1 rounded-full whitespace-nowrap ${
+                        STATUS_STYLES[order.status ?? ""] ?? "bg-espresso-50 text-espresso-400"
+                      }`}
+                    >
+                      {STATUS_LABELS[order.status ?? ""] ?? order.status}
+                    </span>
+                  </div>
                 </div>
 
                 <ul className="mt-3 border-t border-[var(--border)] pt-3 grid gap-1">
@@ -105,7 +106,7 @@ export default async function AdminPedidosPage() {
                   ) : (
                     items.map((item, index) => (
                       <li key={index} className="flex items-baseline justify-between gap-3 text-sm">
-                        <span>
+                        <span className="min-w-0 break-words">
                           <span className="font-medium">{item.quantity}×</span> {item.productName}
                         </span>
                         <span className="text-espresso-400 dark:text-espresso-100 shrink-0">
@@ -117,7 +118,7 @@ export default async function AdminPedidosPage() {
                 </ul>
 
                 {order.fulfillment_type === "delivery" && order.delivery_address && (
-                  <p className="mt-2 text-sm text-espresso-400 dark:text-espresso-100">
+                  <p className="mt-2 text-sm text-espresso-400 dark:text-espresso-100 break-words">
                     Entrega: {order.delivery_address}
                   </p>
                 )}

@@ -13,8 +13,8 @@ export default async function AdminRecompensasPage() {
     .order("title");
 
   return (
-    <div className="px-6 py-8 max-w-2xl mx-auto">
-      <div className="flex items-center justify-between mb-6">
+    <div className="px-4 py-5 sm:px-6 sm:py-8 max-w-2xl mx-auto">
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
         <h2 className="font-display text-2xl">Recompensas</h2>
         <Link
           href="/admin/recompensas/nuevo"
@@ -33,27 +33,29 @@ export default async function AdminRecompensasPage() {
           {(rewards ?? []).map((reward) => (
             <div
               key={reward.id}
-              className="rounded-md border border-[var(--border)] bg-[var(--card)] p-4 flex items-center gap-4"
+              className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4 flex flex-wrap items-center gap-3"
             >
               <div className="flex-1 min-w-0">
                 <p className="font-medium truncate">{reward.title}</p>
                 <p className="text-sm text-espresso-400 dark:text-espresso-100">{reward.points_cost} pts</p>
               </div>
 
-              <span
-                className={`text-xs px-2 py-1 rounded-sm shrink-0 ${
-                  reward.is_active ? "bg-green-100 text-green-800" : "bg-espresso-50 text-espresso-400"
-                }`}
-              >
-                {reward.is_active ? "Activa" : "Inactiva"}
-              </span>
+              <div className="ml-auto flex items-center gap-2">
+                <span
+                  className={`text-xs px-2 py-1 rounded-full whitespace-nowrap ${
+                    reward.is_active ? "bg-green-100 text-green-800" : "bg-espresso-50 text-espresso-400"
+                  }`}
+                >
+                  {reward.is_active ? "Activa" : "Inactiva"}
+                </span>
 
-              <Link
-                href={`/admin/recompensas/${reward.id}`}
-                className="text-sm rounded-sm border border-[var(--border)] px-3 py-1.5 hover:border-clay transition-colors shrink-0"
-              >
-                Editar
-              </Link>
+                <Link
+                  href={`/admin/recompensas/${reward.id}`}
+                  className="text-sm rounded-full border border-[var(--border)] px-3 py-1.5 hover:border-clay transition-colors"
+                >
+                  Editar
+                </Link>
+              </div>
             </div>
           ))}
         </div>

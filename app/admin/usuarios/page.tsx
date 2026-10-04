@@ -12,8 +12,8 @@ export default async function AdminUsuariosPage() {
     .limit(100);
 
   return (
-    <div className="px-6 py-8 max-w-3xl mx-auto">
-      <div className="flex items-center justify-between mb-6">
+    <div className="px-4 py-5 sm:px-6 sm:py-8 max-w-3xl mx-auto">
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
         <h2 className="font-display text-2xl">Usuarios</h2>
         <p className="text-sm text-espresso-400 dark:text-espresso-100">Últimos 100</p>
       </div>
@@ -25,7 +25,7 @@ export default async function AdminUsuariosPage() {
           {(customers ?? []).map((customer) => (
             <div
               key={customer.id}
-              className="rounded-md border border-[var(--border)] bg-[var(--card)] p-4 flex items-center gap-4"
+              className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4 flex flex-wrap items-center gap-3"
             >
               <div className="flex-1 min-w-0">
                 <p className="font-medium truncate">{customer.name || customer.email || customer.phone_number}</p>
@@ -39,20 +39,22 @@ export default async function AdminUsuariosPage() {
                 </p>
               </div>
 
-              <div className="text-right shrink-0">
-                <p className="text-sm font-medium">${customer.cashback_balance.toFixed(2)}</p>
-                <p className="text-xs text-espresso-400 dark:text-espresso-100">
-                  {customer.points_balance} pts
-                </p>
-              </div>
+              <div className="ml-auto flex items-center gap-3">
+                <div className="text-right">
+                  <p className="text-sm font-medium">${customer.cashback_balance.toFixed(2)}</p>
+                  <p className="text-xs text-espresso-400 dark:text-espresso-100">
+                    {customer.points_balance} pts
+                  </p>
+                </div>
 
-              <span
-                className={`text-xs px-2 py-1 rounded-sm shrink-0 ${
-                  customer.active ? "bg-green-100 text-green-800" : "bg-espresso-50 text-espresso-400"
-                }`}
-              >
-                {customer.active ? "Activo" : "Inactivo"}
-              </span>
+                <span
+                  className={`text-xs px-2 py-1 rounded-full whitespace-nowrap ${
+                    customer.active ? "bg-green-100 text-green-800" : "bg-espresso-50 text-espresso-400"
+                  }`}
+                >
+                  {customer.active ? "Activo" : "Inactivo"}
+                </span>
+              </div>
             </div>
           ))}
         </div>

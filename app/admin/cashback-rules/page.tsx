@@ -12,7 +12,7 @@ export default async function AdminCashbackRulesPage() {
     .order("rate_percent", { ascending: false });
 
   return (
-    <div className="px-6 py-8 max-w-2xl mx-auto">
+    <div className="px-4 py-5 sm:px-6 sm:py-8 max-w-2xl mx-auto">
       <h2 className="font-display text-2xl mb-1">Reglas de cashback</h2>
       <p className="text-sm text-espresso-400 dark:text-espresso-100 mb-8">
         El webhook usa la regla activa de mayor % que aplique al pedido. Esto no toca el café de feria ni el 15% de la libra.

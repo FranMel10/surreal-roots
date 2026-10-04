@@ -13,8 +13,8 @@ export default async function AdminAliadosPage() {
     .order("name");
 
   return (
-    <div className="px-6 py-8 max-w-3xl mx-auto">
-      <div className="flex items-center justify-between mb-6">
+    <div className="px-4 py-5 sm:px-6 sm:py-8 max-w-3xl mx-auto">
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
         <h2 className="font-display text-2xl">Comercios aliados</h2>
         <Link
           href="/admin/aliados/nuevo"
@@ -36,7 +36,7 @@ export default async function AdminAliadosPage() {
             return (
               <div
                 key={business.id}
-                className="rounded-md border border-[var(--border)] bg-[var(--card)] p-4 flex items-center gap-4"
+                className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4 flex flex-wrap items-center gap-3"
               >
                 <div className="w-14 h-14 rounded-sm bg-espresso-50 dark:bg-espresso-700 overflow-hidden shrink-0">
                   {business.logo_url ? (
@@ -57,20 +57,22 @@ export default async function AdminAliadosPage() {
                   </p>
                 </div>
 
-                <span
-                  className={`text-xs px-2 py-1 rounded-sm shrink-0 ${
-                    business.is_active ? "bg-green-100 text-green-800" : "bg-espresso-50 text-espresso-400"
-                  }`}
-                >
-                  {business.is_active ? "Activo" : "Inactivo"}
-                </span>
+                <div className="ml-auto flex items-center gap-2">
+                  <span
+                    className={`text-xs px-2 py-1 rounded-full whitespace-nowrap ${
+                      business.is_active ? "bg-green-100 text-green-800" : "bg-espresso-50 text-espresso-400"
+                    }`}
+                  >
+                    {business.is_active ? "Activo" : "Inactivo"}
+                  </span>
 
-                <Link
-                  href={`/admin/aliados/${business.id}`}
-                  className="text-sm rounded-sm border border-[var(--border)] px-3 py-1.5 hover:border-clay transition-colors shrink-0"
-                >
-                  Editar
-                </Link>
+                  <Link
+                    href={`/admin/aliados/${business.id}`}
+                    className="text-sm rounded-full border border-[var(--border)] px-3 py-1.5 hover:border-clay transition-colors"
+                  >
+                    Editar
+                  </Link>
+                </div>
               </div>
             );
           })}

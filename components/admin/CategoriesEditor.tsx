@@ -41,12 +41,12 @@ export function CategoriesEditor({ categories: initial }: { categories: Category
         .map((category) => (
           <div
             key={category.id}
-            className="rounded-md border border-[var(--border)] bg-[var(--card)] p-4 flex items-center gap-3"
+            className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4 flex flex-wrap items-center gap-3"
           >
             <input
               value={category.name}
               onChange={(e) => updateLocal(category.id, { name: e.target.value })}
-              className="flex-1 rounded-sm border border-[var(--border)] bg-transparent px-3 py-1.5 outline-none focus:border-clay"
+              className="min-w-0 flex-1 basis-40 rounded-sm border border-[var(--border)] bg-transparent px-3 py-1.5 outline-none focus:border-clay"
             />
             <input
               type="number"
