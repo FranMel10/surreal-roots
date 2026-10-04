@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import type { RouletteResult, RouletteView } from "@/lib/roulette/spin";
+import { FACT_CATEGORY_LABEL, splitFactBody } from "@/lib/roulette/categories";
 
 const SEGMENTS = [
   { key: "p25", label: "25", icon: "☕" },
@@ -19,18 +20,6 @@ const SEGMENTS = [
 
 const SLICE = 360 / SEGMENTS.length;
 
-const CATEGORY_LABEL: Record<string, string> = {
-  cafe: "Café",
-  arte: "Arte",
-  psicologia: "Psicología",
-  musica: "Música",
-  historia: "Historia",
-  cine: "Cine",
-  new_era: "New era",
-  surrealismo: "Surrealismo",
-  religiones: "Religiones",
-};
-
 function segmentIndexForResult(result: RouletteResult): number {
   if (result.outcome === "story") return result.pointsAwarded % 2 === 0 ? 2 : 8;
   const pts = result.pointsAwarded;
@@ -46,15 +35,19 @@ function ResultCopy({ result }: { result: RouletteResult }) {
     return <p className="text-sm text-cream/80">Ganaste {result.pointsAwarded} puntos Surreal.</p>;
   }
   if (result.outcome === "story" && result.fact) {
+    const { text, question } = splitFactBody(result.fact.body);
+    const category = FACT_CATEGORY_LABEL[result.fact.category] ?? result.fact.category;
     return (
-      <div className="grid gap-2 text-sm text-cream/80">
-        <p>Se te abrió un dato en la biblioteca.</p>
-        <p className="text-[var(--gold)] uppercase tracking-wide text-xs">
-          {CATEGORY_LABEL[result.fact.category] ?? result.fact.category}
-        </p>
+      <div className="grid gap-3 text-sm text-cream/80">
+        <p className="text-[10px] uppercase tracking-[0.22em] text-[var(--gold)]">Te tocó</p>
+        <p className="font-display text-2xl text-cream leading-none">{category}</p>
+        <p className="text-[10px] uppercase tracking-[0.22em] text-cream/45">Dato surreal</p>
         <p className="font-medium text-cream">{result.fact.title}</p>
+        <p className="whitespace-pre-line">{text}</p>
+        {question ? <p className="text-cream">{question}</p> : null}
+        <p className="text-[var(--gold)]">— Surreal</p>
         <Link href="/portal/biblioteca" className="sr-press inline-flex text-[var(--gold)]">
-          Ver estampita →
+          Quedó en tu biblioteca →
         </Link>
       </div>
     );
@@ -154,7 +147,9 @@ export function RouletteWheel({ initial }: { initial: RouletteView }) {
 
       {result && !spinning ? (
         <div className="sr-card p-5">
-          <p className="text-xs uppercase tracking-[0.18em] text-[var(--gold)] mb-2">Resultado</p>
+          {result.outcome === "story" ? null : (
+            <p className="text-xs uppercase tracking-[0.18em] text-[var(--gold)] mb-2">Resultado</p>
+          )}
           <ResultCopy result={result} />
         </div>
       ) : null}

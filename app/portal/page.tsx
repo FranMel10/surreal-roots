@@ -168,8 +168,7 @@ export default async function PortalHomePage() {
         <div>
           <p className="font-medium text-cream mb-1">Biblioteca Surreal</p>
           <p className="text-sm text-cream/50">
-            Premios de conocimiento: datos de new era, psicología, arte, surrealismo y religiones. Si te
-            salen en la ruleta, acá queda la estampita.
+            Treinta datos escondidos. Si te salen en la ruleta, acá queda la estampita.
           </p>
         </div>
         <span className="ml-auto text-cream/35 shrink-0">→</span>

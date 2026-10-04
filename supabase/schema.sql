@@ -503,7 +503,10 @@ create table birthday_codes (
 
 create table surreal_facts (
   id uuid primary key default gen_random_uuid(),
-  category text not null check (category in ('cafe', 'arte', 'psicologia', 'musica', 'historia', 'cine')),
+  category text not null check (category in (
+    'cafe', 'arte', 'psicologia', 'musica', 'historia', 'cine',
+    'salvador', 'misterio', 'tecnologia', 'mente', 'universo', 'viajes', 'emprendimiento'
+  )),
   title text not null unique,
   body text not null,
   sort_order int default 0

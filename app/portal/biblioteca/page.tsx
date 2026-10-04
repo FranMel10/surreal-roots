@@ -2,18 +2,17 @@ import { redirect } from "next/navigation";
 import Link from "next/link";
 import { getCurrentCustomerId } from "@/lib/customer";
 import { createServiceClient } from "@/lib/supabase/server";
+import { FACT_CATEGORY_LABEL, splitFactBody } from "@/lib/roulette/categories";
 
-const CATEGORY_LABEL: Record<string, string> = {
-  cafe: "Café",
-  arte: "Arte",
-  psicologia: "Psicología",
-  musica: "Música",
-  historia: "Historia",
-  cine: "Cine",
-  new_era: "New era",
-  surrealismo: "Surrealismo",
-  religiones: "Religiones",
-};
+function FactBody({ body }: { body: string }) {
+  const { text, question } = splitFactBody(body);
+  return (
+    <div className="grid gap-2">
+      <p className="text-sm text-cream/70 whitespace-pre-line">{text}</p>
+      {question ? <p className="text-sm text-cream">{question}</p> : null}
+    </div>
+  );
+}
 
 export default async function BibliotecaPage() {
   const customerId = await getCurrentCustomerId();
@@ -37,8 +36,7 @@ export default async function BibliotecaPage() {
       <div>
         <h1 className="font-display text-2xl text-cream mb-2">Biblioteca Surreal</h1>
         <p className="text-sm text-cream/55">
-          Premios de conocimiento. New era, psicología, arte, surrealismo y religiones. Si te salen en la
-          ruleta, acá queda la estampita.
+          Treinta datos. No están a la vista: si te salen en la ruleta, acá queda la estampita.
         </p>
       </div>
 
@@ -69,12 +67,14 @@ export default async function BibliotecaPage() {
                     {found ? "★" : "○"}
                   </div>
                   <div className="min-w-0">
-                    <p className="text-[10px] uppercase tracking-[0.18em] text-[var(--gold)] mb-1">
-                      {CATEGORY_LABEL[fact.category] ?? fact.category}
-                    </p>
-                    <h2 className="font-medium text-cream mb-1">{fact.title}</h2>
                     {found ? (
-                      <p className="text-sm text-cream/70">{fact.body}</p>
+                      <>
+                        <p className="text-[10px] uppercase tracking-[0.18em] text-[var(--gold)] mb-1">
+                          {FACT_CATEGORY_LABEL[fact.category] ?? fact.category}
+                        </p>
+                        <h2 className="font-medium text-cream mb-1">{fact.title}</h2>
+                        <FactBody body={fact.body} />
+                      </>
                     ) : (
                       <p className="text-sm text-cream/40">Estampita bloqueada. Girá la ruleta para revelarla.</p>
                     )}

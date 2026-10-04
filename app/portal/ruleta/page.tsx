@@ -14,11 +14,11 @@ export default async function PortalRuletaPage() {
   return (
     <div className="px-5 max-w-lg mx-auto grid gap-6">
       <div>
-        <p className="text-[10px] uppercase tracking-[0.22em] text-[var(--gold)] mb-2">Puntos Surreal</p>
-        <h1 className="font-display text-3xl text-cream mb-2">Ruleta Surreal</h1>
+        <p className="text-[10px] uppercase tracking-[0.22em] text-[var(--gold)] mb-2">Ruleta Surreal</p>
+        <h1 className="font-display text-3xl text-cream mb-2">Girá. Descubrí. Cuestioná.</h1>
         <p className="text-sm text-cream/55">
-          Un giro cada 24 horas. Sumás puntos para la prensa y lo que venga. A veces cae un dato para la
-          biblioteca.
+          Un giro cada 24 horas. No ves el dato antes: girás, te toca una categoría y recién ahí se abre la
+          historia.
         </p>
       </div>
       <RouletteWheel initial={view} />
