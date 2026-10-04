@@ -1,7 +1,9 @@
+import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { getCurrentCustomerId } from "@/lib/customer";
 import { Header } from "@/components/portal/Header";
 import { BottomNav } from "@/components/portal/BottomNav";
+import { OpeningSplash } from "@/components/pwa/OpeningSplash";
 
 function redirectToSignIn(next: string): never {
   redirect(`/sign-in?redirect_url=${encodeURIComponent(next)}`);
@@ -9,7 +11,15 @@ function redirectToSignIn(next: string): never {
 
 export const dynamic = "force-dynamic";
 
-export default async function PortalLayout({ children }: { children: React.ReactNode }) {
+export default function PortalLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <Suspense fallback={<OpeningSplash />}>
+      <PortalFrame>{children}</PortalFrame>
+    </Suspense>
+  );
+}
+
+async function PortalFrame({ children }: { children: React.ReactNode }) {
   const customerId = await getCurrentCustomerId();
   if (!customerId) redirectToSignIn("/portal");
 

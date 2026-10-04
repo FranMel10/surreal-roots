@@ -138,3 +138,153 @@ body {
     transform: none;
   }
 }
+
+.sr-boot {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.35rem;
+  background: #120e0b;
+  color: #f5f1ec;
+  transition: opacity 0.32s ease;
+}
+
+.sr-boot-out {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.sr-boot-stage {
+  position: relative;
+  width: 140px;
+  height: 168px;
+}
+
+.sr-boot-cat {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 92px;
+  height: 92px;
+  transform: translateX(-50%);
+  border-radius: 28px;
+  object-fit: cover;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+}
+
+.sr-boot-cup {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 86px;
+  height: 72px;
+  transform: translateX(-42%);
+}
+
+.sr-boot-bowl {
+  position: absolute;
+  left: 0;
+  right: 18px;
+  top: 16px;
+  bottom: 0;
+  overflow: hidden;
+  border: 3px solid #f5f1ec;
+  border-radius: 4px 4px 22px 22px;
+  background: #1c1510;
+}
+
+.sr-boot-coffee {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 115%;
+  background: linear-gradient(#f0e2c4 0 8px, #c4a574 8px 18%, #6b3e24 18% 70%, #3d2416 100%);
+  transform: translateY(100%);
+  animation: sr-fill 1.8s ease-in-out infinite;
+}
+
+.sr-boot-handle {
+  position: absolute;
+  right: 2px;
+  top: 26px;
+  width: 16px;
+  height: 26px;
+  border: 3px solid #f5f1ec;
+  border-left: none;
+  border-radius: 0 14px 14px 0;
+}
+
+.sr-boot-steam {
+  position: absolute;
+  left: 22px;
+  top: 0;
+  width: 3px;
+  height: 14px;
+  border-radius: 999px;
+  background: rgba(245, 241, 236, 0.7);
+  opacity: 0;
+  animation: sr-steam 1.8s ease-out infinite;
+}
+
+.sr-boot-steam-2 {
+  left: 34px;
+  animation-delay: 0.35s;
+}
+
+.sr-boot-steam-3 {
+  left: 46px;
+  animation-delay: 0.7s;
+}
+
+.sr-boot-name {
+  font-family: var(--font-display), Georgia, serif;
+  font-size: 1.65rem;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+@keyframes sr-fill {
+  0%,
+  12% {
+    transform: translateY(100%);
+  }
+  58%,
+  100% {
+    transform: translateY(10%);
+  }
+}
+
+@keyframes sr-steam {
+  0% {
+    opacity: 0;
+    transform: translateY(6px) scaleY(0.7);
+  }
+  35% {
+    opacity: 0.75;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-18px) scaleY(1.15);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sr-boot-coffee,
+  .sr-boot-steam {
+    animation: none;
+  }
+
+  .sr-boot-coffee {
+    transform: translateY(12%);
+  }
+
+  .sr-boot-steam {
+    opacity: 0.45;
+    transform: none;
+  }
+}

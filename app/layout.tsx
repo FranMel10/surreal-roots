@@ -19,6 +19,7 @@ export const metadata: Metadata = {
   title: "Surreal Roots Coffee",
   description: "Ordená tu café. Pickup o delivery. Gana puntos con cada pedido.",
   applicationName: "Surreal Roots",
+  manifest: "/manifest.webmanifest",
   icons: {
     icon: [
       { url: "/favicon-32.png", sizes: "32x32", type: "image/png" },
