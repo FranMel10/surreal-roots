@@ -17,11 +17,17 @@ export default function CookiesPage() {
       </ul>
       <h2>Preferencias</h2>
       <p>El tema claro u oscuro puede guardarse en el navegador. No identifica una compra.</p>
+      <h2>El aviso al entrar</h2>
+      <p>
+        Al abrir el sitio aparece un aviso para aceptar o rechazar. Rechazarlo no impide seguir
+        navegando ni pedir. Las cookies necesarias para el pedido y la sesión se siguen usando, porque
+        sin ellas el sitio no puede completar una compra. La elección se guarda en ese navegador y el
+        aviso no vuelve a mostrarse.
+      </p>
       <h2>Cómo limitarlas</h2>
       <p>
         El navegador permite borrar o bloquear cookies. Si se bloquean las necesarias, el inicio de sesión
-        y el checkout pueden dejar de funcionar. No hace falta un aviso aparte de publicidad porque ese
-        tipo de cookie no se instala.
+        y el checkout pueden dejar de funcionar. No se instalan cookies de publicidad.
       </p>
     </LegalArticle>
   );

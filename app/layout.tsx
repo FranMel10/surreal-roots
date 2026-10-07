@@ -4,6 +4,7 @@ import { Inter, Playfair_Display } from "next/font/google";
 import { AppClerkProvider } from "@/components/auth/AppClerkProvider";
 import { RegisterServiceWorker } from "@/components/pwa/RegisterServiceWorker";
 import { TouchPress } from "@/components/ui/TouchPress";
+import { CookieNotice } from "@/components/legal/CookieNotice";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -52,6 +53,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <RegisterServiceWorker />
       <TouchPress />
       {children}
+      <CookieNotice />
     </>
   );
 
