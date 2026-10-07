@@ -8,7 +8,7 @@ import { createServiceClient } from "@/lib/supabase/server";
 import { LIBRA_CATEGORY_NAME } from "@/lib/orders/priceCart";
 import { catalogShot } from "@/lib/catalog/shots";
 import { ClearGuestCartOnHome } from "@/components/cart/ClearGuestCartOnHome";
-import { INSTAGRAM_HANDLE, INSTAGRAM_URL } from "@/lib/site";
+import { SiteFooter } from "@/components/legal/SiteFooter";
 
 const BENEFITS = [
   {
@@ -273,16 +273,22 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <footer className="px-4 sm:px-6 pb-16 text-center">
-        <a
-          href={INSTAGRAM_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="sr-press inline-block text-sm text-espresso-400 hover:text-clay dark:text-espresso-100"
+      <section className="px-4 sm:px-6 py-12 sm:py-16 max-w-3xl mx-auto text-center">
+        <p className="text-clay text-xs uppercase tracking-[0.22em] mb-2">La marca</p>
+        <h2 className="font-display text-2xl sm:text-4xl mb-3">Café y tecnología, desde El Salvador</h2>
+        <p className="text-sm text-espresso-400 dark:text-espresso-100 mb-6">
+          Surreal Roots lo crearon sus propios emprendedores, con formación en ingeniería de sistemas.
+          El café es la raíz. La plataforma es la forma de llevarla más lejos.
+        </p>
+        <Link
+          href="/historia"
+          className="sr-press inline-block rounded-full border border-[var(--border)] px-7 py-2.5 text-sm font-medium"
         >
-          Seguinos en Instagram · {INSTAGRAM_HANDLE}
-        </a>
-      </footer>
+          Nuestra historia
+        </Link>
+      </section>
+
+      <SiteFooter />
     </div>
   );
 }

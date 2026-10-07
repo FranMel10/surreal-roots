@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { safeInternalPath } from "@/lib/paths";
 import { OrderBackLink } from "@/components/order/OrderBackLink";
+import { DeliveryNotice } from "@/components/order/DeliveryNotice";
 
 export default function FulfillmentChoicePage({ searchParams }: { searchParams: { next?: string } }) {
   const next = encodeURIComponent(safeInternalPath(searchParams.next, "/checkout"));
@@ -33,6 +34,7 @@ export default function FulfillmentChoicePage({ searchParams }: { searchParams: 
             Te lo llevamos a tu dirección
           </p>
         </Link>
+        <DeliveryNotice />
       </div>
     </div>
   );

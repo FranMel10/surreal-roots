@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useCart } from "@/lib/cart/CartContext";
 import { normalizeContactPhone } from "@/lib/orders/contactPhone";
+import { ConsentChecks } from "@/components/legal/ConsentChecks";
+import { DeliveryNotice } from "@/components/order/DeliveryNotice";
 
 type Preview = {
   subtotal: number;
@@ -41,6 +43,8 @@ export function CheckoutClient({
   const [error, setError] = useState("");
   const [applyCashback, setApplyCashback] = useState(false);
   const [contactPhone, setContactPhone] = useState("");
+  const [acceptTerms, setAcceptTerms] = useState(false);
+  const [marketingOptIn, setMarketingOptIn] = useState(false);
   const [preview, setPreview] = useState<Preview | null>(null);
   const [previewTick, setPreviewTick] = useState(0);
   const [pendingPay, setPendingPay] = useState<UnpaidOrder | null>(unpaidOrder);
@@ -88,6 +92,11 @@ export function CheckoutClient({
       setError("Necesitamos un número de El Salvador, 8 dígitos, para contactarte.");
       return;
     }
+    if (!acceptTerms) {
+      submitting.current = false;
+      setError("Tenés que aceptar los términos y la política de privacidad.");
+      return;
+    }
 
     setLoading(true);
 
@@ -97,6 +106,8 @@ export function CheckoutClient({
       body: JSON.stringify({
         applyCashback,
         contactPhone: phone,
+        acceptTerms,
+        marketingOptIn,
         items: items.map((i) => ({ productId: i.productId, quantity: i.quantity })),
       }),
     });
@@ -267,6 +278,7 @@ export function CheckoutClient({
             : "Te avisamos cuando podés pasar a recoger."}
         </span>
       </label>
+      {isDelivery ? <div className="mb-6"><DeliveryNotice /></div> : null}
       {directionsUrl ? (
         <a
           href={directionsUrl}
@@ -349,6 +361,15 @@ export function CheckoutClient({
           </span>
         </label>
       )}
+
+      <div className="mb-6">
+        <ConsentChecks
+          terms={acceptTerms}
+          marketing={marketingOptIn}
+          onTerms={setAcceptTerms}
+          onMarketing={setMarketingOptIn}
+        />
+      </div>
 
       {error && <p className="text-sm text-red-600 mb-4">{error}</p>}
 

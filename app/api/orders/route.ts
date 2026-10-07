@@ -26,6 +26,8 @@ const bodySchema = z.object({
     .min(1),
   applyCashback: z.boolean().optional(),
   contactPhone: z.string().nullable().optional(),
+  acceptTerms: z.boolean().optional(),
+  marketingOptIn: z.boolean().optional(),
 });
 
 export async function POST(req: NextRequest) {
@@ -60,6 +62,7 @@ export async function POST(req: NextRequest) {
 
   const supabase = createServiceClient();
   const applyCashback = parsed.data.applyCashback ?? false;
+  const marketingOptIn = parsed.data.marketingOptIn === true;
 
   const { data: existingPending } = await supabase
     .from("orders")
@@ -85,6 +88,13 @@ export async function POST(req: NextRequest) {
       urlEnlace: resumed.urlEnlace,
       alreadyPaid: false,
     });
+  }
+
+  if (parsed.data.acceptTerms !== true) {
+    return NextResponse.json(
+      { error: "Tenés que aceptar los términos y la política de privacidad." },
+      { status: 400 }
+    );
   }
 
   const priced = await priceCart(supabase, {
@@ -157,6 +167,15 @@ export async function POST(req: NextRequest) {
     cashbackBalanceAfter = Number(newBalance);
   }
 
+  const acceptedAt = new Date().toISOString();
+  await supabase
+    .from("customers")
+    .update({
+      terms_accepted_at: acceptedAt,
+      ...(marketingOptIn ? { marketing_opt_in: true, marketing_opt_in_at: acceptedAt } : {}),
+    })
+    .eq("id", customerId);
+
   const { data: order, error } = await supabase
     .from("orders")
     .insert({
@@ -165,6 +184,8 @@ export async function POST(req: NextRequest) {
       fulfillment_type: orderContext.type,
       delivery_address: orderContext.type === "delivery" ? orderContext.address : null,
       contact_phone: contactPhone,
+      terms_accepted_at: acceptedAt,
+      marketing_opt_in: marketingOptIn,
       subtotal,
       discount_applied: discountApplied,
       cashback_applied: cashbackApplied,

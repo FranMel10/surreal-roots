@@ -2,6 +2,7 @@ import Link from "next/link";
 import { SiteHeader } from "@/components/home/SiteHeader";
 import { AffiliateInquiryForm } from "@/components/home/AffiliateInquiryForm";
 import { INSTAGRAM_HANDLE, INSTAGRAM_URL } from "@/lib/site";
+import { SiteFooter } from "@/components/legal/SiteFooter";
 
 const BENEFITS = [
   {
@@ -98,6 +99,7 @@ export default function AffiliatePage() {
           </p>
         </div>
       </div>
+      <SiteFooter />
     </div>
   );
 }

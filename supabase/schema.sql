@@ -35,6 +35,9 @@ create table customers (
   total_earned numeric(10,2) default 0,  -- histórico acumulado, nunca baja
   points_balance int default 0,
   first_pound_discount_used boolean default false,
+  terms_accepted_at timestamptz,
+  marketing_opt_in boolean not null default false,
+  marketing_opt_in_at timestamptz,
   active boolean default true
 );
 
@@ -81,6 +84,8 @@ create table orders (
   fulfillment_type fulfillment_type not null,
   delivery_address text,
   contact_phone text check (contact_phone is null or contact_phone ~ '^[267][0-9]{7}$'),
+  terms_accepted_at timestamptz,
+  marketing_opt_in boolean not null default false,
   delivery_latitude numeric(9,6),
   delivery_longitude numeric(9,6),
   subtotal numeric(10,2) not null,

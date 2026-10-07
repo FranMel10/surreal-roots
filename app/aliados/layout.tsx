@@ -1,4 +1,5 @@
 import { SiteHeader } from "@/components/home/SiteHeader";
+import { SiteFooter } from "@/components/legal/SiteFooter";
 
 // /aliados es pública a propósito: los aliados comparten el link y sus
 // clientes ven el directorio sin registrarse. Por eso no reusa el layout de
@@ -8,6 +9,7 @@ export default function AliadosLayout({ children }: { children: React.ReactNode 
     <div className="min-h-screen bg-[var(--bg)] text-[var(--fg)]">
       <SiteHeader />
       <main>{children}</main>
+      <SiteFooter />
     </div>
   );
 }

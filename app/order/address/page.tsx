@@ -4,6 +4,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useState, Suspense } from "react";
 import { safeInternalPath } from "@/lib/paths";
 import { OrderBackLink } from "@/components/order/OrderBackLink";
+import { DeliveryNotice } from "@/components/order/DeliveryNotice";
 
 function AddressForm() {
   const router = useRouter();
@@ -29,6 +30,9 @@ function AddressForm() {
       <h1 className="font-display text-2xl mb-8 text-center">¿A dónde te lo llevamos?</h1>
 
       <div className="max-w-md mx-auto">
+        <div className="mb-4">
+          <DeliveryNotice />
+        </div>
         <label className="block text-sm mb-2">Dirección de entrega</label>
         <input
           value={address}
