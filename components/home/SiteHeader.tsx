@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
+import { INSTAGRAM_HANDLE, INSTAGRAM_URL } from "@/lib/site";
 
 const LINKS = [
   { href: "/menu", label: "Menú" },
@@ -34,23 +35,33 @@ export function SiteHeader({ compact = false }: { compact?: boolean }) {
           ))}
         </nav>
 
-        <div className="hidden md:block">
-          <ThemeToggle />
-        </div>
-
-        {compact ? null : (
-          <button
-            type="button"
-            className="sr-press md:hidden w-10 h-10 rounded-md border border-[var(--border)] flex flex-col items-center justify-center gap-1.5"
-            aria-label={open ? "Cerrar menú" : "Abrir menú"}
-            aria-expanded={open}
-            onClick={() => setOpen((v) => !v)}
+        <div className="flex items-center gap-3 ml-auto">
+          <a
+            href={INSTAGRAM_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="sr-press text-sm hover:text-clay"
+            aria-label={`Instagram ${INSTAGRAM_HANDLE}`}
           >
-            <span className={`block h-0.5 w-5 bg-current transition-transform ${open ? "translate-y-2 rotate-45" : ""}`} />
-            <span className={`block h-0.5 w-5 bg-current transition-opacity ${open ? "opacity-0" : ""}`} />
-            <span className={`block h-0.5 w-5 bg-current transition-transform ${open ? "-translate-y-2 -rotate-45" : ""}`} />
-          </button>
-        )}
+            Instagram
+          </a>
+          <div className="hidden md:block">
+            <ThemeToggle />
+          </div>
+          {compact ? null : (
+            <button
+              type="button"
+              className="sr-press md:hidden w-10 h-10 rounded-md border border-[var(--border)] flex flex-col items-center justify-center gap-1.5"
+              aria-label={open ? "Cerrar menú" : "Abrir menú"}
+              aria-expanded={open}
+              onClick={() => setOpen((v) => !v)}
+            >
+              <span className={`block h-0.5 w-5 bg-current transition-transform ${open ? "translate-y-2 rotate-45" : ""}`} />
+              <span className={`block h-0.5 w-5 bg-current transition-opacity ${open ? "opacity-0" : ""}`} />
+              <span className={`block h-0.5 w-5 bg-current transition-transform ${open ? "-translate-y-2 -rotate-45" : ""}`} />
+            </button>
+          )}
+        </div>
       </div>
 
       {!compact && open ? (
@@ -65,6 +76,15 @@ export function SiteHeader({ compact = false }: { compact?: boolean }) {
               {link.label}
             </Link>
           ))}
+          <a
+            href={INSTAGRAM_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="py-3 text-sm border-b border-[var(--border)]"
+            onClick={() => setOpen(false)}
+          >
+            Instagram {INSTAGRAM_HANDLE}
+          </a>
           <div className="pt-3">
             <ThemeToggle />
           </div>

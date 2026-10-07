@@ -1,5 +1,6 @@
 import { createServiceClient } from "@/lib/supabase/server";
 import { mapOrderItem } from "@/lib/orders/getOrderConfirmation";
+import { formatContactPhone } from "@/lib/orders/contactPhone";
 
 const SOLD = new Set(["paid", "preparing", "ready", "completed"]);
 const SKIPPED = new Set(["cancelled", "abandoned"]);
@@ -23,6 +24,8 @@ export type StoreDashboard = {
     total: number;
     status: string;
     fulfillment: string;
+    place: string | null;
+    contactPhone: string | null;
     createdAt: string;
   }[];
 };
@@ -46,6 +49,13 @@ function svHour(iso: string) {
       hourCycle: "h23",
     }).format(new Date(iso))
   );
+}
+
+function relatedName(value: unknown) {
+  const row = Array.isArray(value) ? value[0] : value;
+  if (!row || typeof row !== "object") return null;
+  const name = (row as { name?: string | null }).name;
+  return name?.trim() || null;
 }
 
 function customerName(customers: unknown) {
@@ -91,7 +101,7 @@ export async function getStoreDashboard(): Promise<StoreDashboard> {
         .lt("created_at", todayStart),
       supabase
         .from("orders")
-        .select("id, total, status, fulfillment_type, created_at, customers(name, phone_number)")
+        .select("id, total, status, fulfillment_type, contact_phone, created_at, customers(name, phone_number), locations(name)")
         .order("created_at", { ascending: false })
         .limit(6),
       supabase
@@ -202,6 +212,8 @@ export async function getStoreDashboard(): Promise<StoreDashboard> {
         total: Number(order.total),
         status: order.status ?? "",
         fulfillment: order.fulfillment_type === "delivery" ? "Delivery" : "Pickup",
+        place: order.fulfillment_type === "pickup" ? relatedName(order.locations) : null,
+        contactPhone: order.contact_phone ? formatContactPhone(order.contact_phone) : null,
         createdAt: order.created_at,
       };
     }),

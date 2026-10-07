@@ -3,7 +3,7 @@ import { createServiceClient } from "@/lib/supabase/server";
 import { getOrderContextFromCookies } from "@/lib/session";
 import { getCurrentCustomerId } from "@/lib/customer";
 import { CheckoutClient } from "@/components/checkout/CheckoutClient";
-import { getActivePickupLocation } from "@/lib/orders/pickupLocations";
+import { getActivePickupLocation, isWithFrancisco } from "@/lib/orders/pickupLocations";
 
 export const dynamic = "force-dynamic";
 
@@ -38,7 +38,9 @@ export default async function CheckoutPage() {
     if (!location) {
       redirect("/order/location?next=/checkout");
     }
-    fulfillmentLabel = `Retirás en ${location.name} — ${location.address}`;
+    fulfillmentLabel = isWithFrancisco(location.name)
+      ? "Recogés con Francisco Armando. Te escribimos para cuadrar el punto."
+      : `Retirás en ${location.name} — ${location.address}`;
     directionsUrl = location.directionsUrl;
   } else {
     fulfillmentLabel = `Entrega en: ${orderContext.address}`;
@@ -47,6 +49,7 @@ export default async function CheckoutPage() {
   return (
     <CheckoutClient
       fulfillmentLabel={fulfillmentLabel}
+      isDelivery={orderContext.type === "delivery"}
       directionsUrl={directionsUrl}
       cashbackBalance={Number(customer?.cashback_balance ?? 0)}
       unpaidOrder={

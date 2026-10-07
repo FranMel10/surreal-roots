@@ -1,5 +1,6 @@
 import { createServiceClient } from "@/lib/supabase/server";
 import { mapOrderItem } from "@/lib/orders/getOrderConfirmation";
+import { contactPhoneHref, formatContactPhone } from "@/lib/orders/contactPhone";
 
 export const revalidate = 0;
 
@@ -28,7 +29,7 @@ export default async function AdminPedidosPage() {
 
   const { data: orders, error } = await supabase
     .from("orders")
-    .select("id, total, fulfillment_type, delivery_address, status, created_at, customers(name, phone_number)")
+    .select("id, total, fulfillment_type, delivery_address, contact_phone, status, created_at, customers(name, phone_number), locations(name)")
     .order("created_at", { ascending: false })
     .limit(50);
 
@@ -64,6 +65,7 @@ export default async function AdminPedidosPage() {
           {(orders ?? []).map((order) => {
             const items = itemsByOrder.get(order.id) ?? [];
             const customer = Array.isArray(order.customers) ? order.customers[0] : order.customers;
+            const location = Array.isArray(order.locations) ? order.locations[0] : order.locations;
 
             return (
               <div
@@ -117,11 +119,23 @@ export default async function AdminPedidosPage() {
                   )}
                 </ul>
 
-                {order.fulfillment_type === "delivery" && order.delivery_address && (
-                  <p className="mt-2 text-sm text-espresso-400 dark:text-espresso-100 break-words">
-                    Entrega: {order.delivery_address}
-                  </p>
-                )}
+                <div className="mt-2 grid gap-1 text-sm">
+                  {order.fulfillment_type === "delivery" && order.delivery_address ? (
+                    <p className="text-espresso-400 dark:text-espresso-100 break-words">
+                      Entrega: {order.delivery_address}
+                    </p>
+                  ) : null}
+                  {order.fulfillment_type === "pickup" && location?.name ? (
+                    <p className="text-espresso-400 dark:text-espresso-100 break-words">
+                      Retiro: {location.name}
+                    </p>
+                  ) : null}
+                  {order.contact_phone ? (
+                    <a href={contactPhoneHref(order.contact_phone)} className="font-medium text-clay">
+                      {formatContactPhone(order.contact_phone)}
+                    </a>
+                  ) : null}
+                </div>
               </div>
             );
           })}

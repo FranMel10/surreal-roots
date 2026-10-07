@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { getStoreDashboard } from "@/lib/admin/dashboard";
+import { contactPhoneHref } from "@/lib/orders/contactPhone";
+import { createServiceClient } from "@/lib/supabase/server";
 
 export const revalidate = 0;
 
@@ -77,7 +79,15 @@ function formatWhen(iso: string) {
 }
 
 export default async function AdminHomePage() {
-  const dashboard = await getStoreDashboard();
+  const supabase = createServiceClient();
+  const [{ data: inquiries }, dashboard] = await Promise.all([
+    supabase
+      .from("affiliate_inquiries")
+      .select("id, name, email, phone, kind, message, created_at")
+      .order("created_at", { ascending: false })
+      .limit(8),
+    getStoreDashboard(),
+  ]);
   const peak = Math.max(...dashboard.hours.map((hour) => hour.total), 1);
 
   return (
@@ -161,6 +171,11 @@ export default async function AdminHomePage() {
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0">
                           <p className="font-medium truncate">{order.customer}</p>
+                          {order.contactPhone ? (
+                            <a href={contactPhoneHref(order.contactPhone)} className="text-sm text-clay">
+                              {order.contactPhone}
+                            </a>
+                          ) : null}
                           <p className="text-sm text-espresso-400 dark:text-espresso-100 break-words">
                             {order.itemsLabel}
                           </p>
@@ -175,7 +190,7 @@ export default async function AdminHomePage() {
                         >
                           {STATUS_LABELS[order.status] ?? order.status}
                         </span>
-                        <span>{order.fulfillment}</span>
+                        <span>{order.place ?? order.fulfillment}</span>
                         <span>{formatWhen(order.createdAt)}</span>
                       </div>
                     </article>
@@ -197,10 +212,17 @@ export default async function AdminHomePage() {
                     <tbody>
                       {dashboard.recent.map((order) => (
                         <tr key={order.id} className="border-t border-[var(--border)]">
-                          <td className="py-3 pr-3 font-medium">{order.customer}</td>
+                          <td className="py-3 pr-3 font-medium">
+                            <div>{order.customer}</div>
+                            {order.contactPhone ? (
+                              <a href={contactPhoneHref(order.contactPhone)} className="text-clay font-normal">
+                                {order.contactPhone}
+                              </a>
+                            ) : null}
+                          </td>
                           <td className="py-3 pr-3 text-espresso-400 dark:text-espresso-100">{order.itemsLabel}</td>
                           <td className="py-3 pr-3 whitespace-nowrap">{money(order.total)}</td>
-                          <td className="py-3 pr-3">{order.fulfillment}</td>
+                          <td className="py-3 pr-3">{order.place ?? order.fulfillment}</td>
                           <td className="py-3 pr-3">
                             <span
                               className={`rounded-full px-2 py-1 text-xs whitespace-nowrap ${
@@ -275,6 +297,40 @@ export default async function AdminHomePage() {
           </div>
         </div>
       </div>
+
+      {(inquiries ?? []).length > 0 ? (
+        <section className="mt-4 rounded-2xl border border-[var(--border)] bg-white p-4 sm:p-5 shadow-[0_8px_24px_rgba(33,21,17,0.04)] dark:bg-[var(--card)]">
+          <h3 className="font-display text-xl mb-3">Quieren sumarse</h3>
+          <div className="grid gap-3">
+            {(inquiries ?? []).map((row) => (
+              <article key={row.id} className="rounded-xl bg-[#F6F1EA] p-3 dark:bg-black/20">
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <p className="font-medium">{row.name}</p>
+                  <p className="text-xs text-espresso-400 dark:text-espresso-100">
+                    {row.kind === "local" ? "Local" : "Vendedor"} ·{" "}
+                    {new Date(row.created_at).toLocaleString("es-SV", {
+                      day: "numeric",
+                      month: "short",
+                      hour: "numeric",
+                      minute: "2-digit",
+                    })}
+                  </p>
+                </div>
+                <p className="text-sm mt-1">
+                  <a href={`mailto:${row.email}`} className="text-clay">{row.email}</a>
+                  {row.phone ? (
+                    <>
+                      {" · "}
+                      <a href={`tel:${row.phone}`} className="text-clay">{row.phone}</a>
+                    </>
+                  ) : null}
+                </p>
+                <p className="text-sm text-espresso-400 dark:text-espresso-100 mt-1 break-words">{row.message}</p>
+              </article>
+            ))}
+          </div>
+        </section>
+      ) : null}
     </div>
   );
 }

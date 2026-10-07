@@ -20,7 +20,7 @@ export default function FulfillmentChoicePage({ searchParams }: { searchParams: 
         >
           <p className="font-medium text-lg mb-1">Pickup / Recogida</p>
           <p className="text-sm text-espresso-400 dark:text-espresso-100">
-            Recogé tu pedido en una de nuestras sucursales
+            Recogé en una tienda asociada, o con Francisco
           </p>
         </Link>
 

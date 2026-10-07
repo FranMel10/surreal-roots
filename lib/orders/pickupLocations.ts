@@ -13,6 +13,10 @@ export type PickupLocation = {
   directionsUrl: string | null;
 };
 
+export function isWithFrancisco(name: string) {
+  return /francisco/i.test(name);
+}
+
 export function directionsUrlForName(name: string): string | null {
   const key = name.toLowerCase();
   if (key.includes("fernando")) return "https://share.google/pLrsn90FdaAssMyy8";

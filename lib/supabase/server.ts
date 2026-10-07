@@ -9,5 +9,10 @@ export function createServiceClient() {
   if (!url || !key) {
     throw new Error("Faltan NEXT_PUBLIC_SUPABASE_URL o SUPABASE_SERVICE_ROLE_KEY");
   }
-  return createSupabaseClient(url, key, { auth: { persistSession: false } });
+  return createSupabaseClient(url, key, {
+    auth: { persistSession: false },
+    global: {
+      fetch: (input, init) => fetch(input, { ...init, cache: "no-store" }),
+    },
+  });
 }

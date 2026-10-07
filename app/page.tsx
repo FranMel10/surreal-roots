@@ -8,6 +8,7 @@ import { createServiceClient } from "@/lib/supabase/server";
 import { LIBRA_CATEGORY_NAME } from "@/lib/orders/priceCart";
 import { catalogShot } from "@/lib/catalog/shots";
 import { ClearGuestCartOnHome } from "@/components/cart/ClearGuestCartOnHome";
+import { INSTAGRAM_HANDLE, INSTAGRAM_URL } from "@/lib/site";
 
 const BENEFITS = [
   {
@@ -28,7 +29,7 @@ const STEPS = [
   {
     n: "01",
     title: "Elegí cómo lo querés",
-    body: "Pickup en una tienda asociada, o delivery: nos dejás la dirección y te lo llevamos a la puerta.",
+    body: "Pickup en una tienda asociada o con Francisco, o delivery: nos dejás la dirección y te lo llevamos a la puerta.",
   },
   {
     n: "02",
@@ -235,12 +236,20 @@ export default async function HomePage() {
             Compartí la app, te capacitamos y cobrás por cada orden que entre por tu recomendación.
             Ganancia desde que alguien pide con tu referido.
           </p>
-          <Link
-            href="/afiliate"
-            className="sr-press inline-block rounded-full border border-[var(--border)] px-7 py-2.5 text-sm font-medium"
-          >
-            Quiero afiliarme
-          </Link>
+          <div className="flex flex-col sm:flex-row gap-3">
+            <Link
+              href="/afiliate"
+              className="sr-press inline-block rounded-full border border-[var(--border)] px-7 py-2.5 text-sm font-medium"
+            >
+              Quiero afiliarme
+            </Link>
+            <Link
+              href="/afiliate#sumate"
+              className="sr-press inline-block rounded-full border border-[var(--border)] px-7 py-2.5 text-sm font-medium"
+            >
+              Tengo un local o quiero vender
+            </Link>
+          </div>
         </div>
       </section>
 
@@ -263,6 +272,17 @@ export default async function HomePage() {
           </Link>
         </div>
       </section>
+
+      <footer className="px-4 sm:px-6 pb-16 text-center">
+        <a
+          href={INSTAGRAM_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="sr-press inline-block text-sm text-espresso-400 hover:text-clay dark:text-espresso-100"
+        >
+          Seguinos en Instagram · {INSTAGRAM_HANDLE}
+        </a>
+      </footer>
     </div>
   );
 }

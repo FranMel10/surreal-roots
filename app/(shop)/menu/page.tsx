@@ -3,7 +3,7 @@ import { createServiceClient } from "@/lib/supabase/server";
 import { getOrderContextFromCookies } from "@/lib/session";
 import { ProductCard } from "@/components/menu/ProductCard";
 import { getCurrentCustomerId } from "@/lib/customer";
-import { getActivePickupLocation } from "@/lib/orders/pickupLocations";
+import { getActivePickupLocation, isWithFrancisco } from "@/lib/orders/pickupLocations";
 
 function menuRank(name: string) {
   const key = name.toLowerCase();
@@ -34,7 +34,11 @@ export default async function MenuPage() {
   let directionsUrl: string | null = null;
   if (orderContext?.type === "pickup") {
     const location = await getActivePickupLocation(orderContext.locationId);
-    fulfillmentLabel = location ? `Retirás en ${location.name}` : "";
+    fulfillmentLabel = !location
+      ? ""
+      : isWithFrancisco(location.name)
+        ? "Recogés con Francisco"
+        : `Retirás en ${location.name}`;
     directionsUrl = location?.directionsUrl ?? null;
   } else if (orderContext?.type === "delivery") {
     fulfillmentLabel = `Entrega en: ${orderContext.address}`;

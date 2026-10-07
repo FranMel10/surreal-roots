@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { SiteHeader } from "@/components/home/SiteHeader";
+import { AffiliateInquiryForm } from "@/components/home/AffiliateInquiryForm";
+import { INSTAGRAM_HANDLE, INSTAGRAM_URL } from "@/lib/site";
 
 const BENEFITS = [
   {
@@ -51,6 +53,12 @@ export default function AffiliatePage() {
           </div>
 
           <Link
+            href="#sumate"
+            className="sr-press block text-center w-full rounded-full border border-[#C5A572] text-[#C5A572] px-8 py-3 font-medium mb-3"
+          >
+            Tengo un local o quiero vender
+          </Link>
+          <Link
             href="/sign-up?redirect_url=/portal/perfil"
             className="sr-press block text-center w-full rounded-full bg-espresso-900 dark:bg-cream text-cream dark:text-espresso-900 px-8 py-3 font-medium mb-3"
           >
@@ -66,6 +74,27 @@ export default function AffiliatePage() {
             <Link href="/menu" className="sr-press inline-block hover:text-clay">
               Seguir viendo el menú sin afiliarme
             </Link>
+          </p>
+
+          <section id="sumate" className="mt-14 scroll-mt-8 rounded-[24px] border border-[var(--border)] bg-[var(--card)] p-5 sm:p-6">
+            <p className="text-clay text-xs uppercase tracking-[0.22em] mb-2">Local o vendedor</p>
+            <h2 className="font-display text-2xl mb-2">Pedí información</h2>
+            <p className="text-sm text-espresso-400 dark:text-espresso-100 mb-6">
+              Si querés sumar tu local o vender Surreal Roots como asociado, dejanos tus datos. Francisco
+              recibe el mensaje y te escribe.
+            </p>
+            <AffiliateInquiryForm />
+          </section>
+
+          <p className="text-center text-sm mt-8">
+            <a
+              href={INSTAGRAM_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="sr-press inline-block text-espresso-400 hover:text-clay dark:text-espresso-100"
+            >
+              Instagram {INSTAGRAM_HANDLE}
+            </a>
           </p>
         </div>
       </div>

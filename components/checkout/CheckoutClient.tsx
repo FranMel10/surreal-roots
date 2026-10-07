@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useCart } from "@/lib/cart/CartContext";
+import { normalizeContactPhone } from "@/lib/orders/contactPhone";
 
 type Preview = {
   subtotal: number;
@@ -23,11 +24,13 @@ type UnpaidOrder = {
 
 export function CheckoutClient({
   fulfillmentLabel,
+  isDelivery,
   directionsUrl = null,
   cashbackBalance,
   unpaidOrder = null,
 }: {
   fulfillmentLabel: string;
+  isDelivery: boolean;
   directionsUrl?: string | null;
   cashbackBalance: number;
   unpaidOrder?: UnpaidOrder | null;
@@ -37,6 +40,7 @@ export function CheckoutClient({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [applyCashback, setApplyCashback] = useState(false);
+  const [contactPhone, setContactPhone] = useState("");
   const [preview, setPreview] = useState<Preview | null>(null);
   const [previewTick, setPreviewTick] = useState(0);
   const [pendingPay, setPendingPay] = useState<UnpaidOrder | null>(unpaidOrder);
@@ -77,6 +81,14 @@ export function CheckoutClient({
     if (submitting.current) return;
     submitting.current = true;
     setError("");
+
+    const phone = normalizeContactPhone(contactPhone);
+    if (!phone) {
+      submitting.current = false;
+      setError("Necesitamos un número de El Salvador, 8 dígitos, para contactarte.");
+      return;
+    }
+
     setLoading(true);
 
     const res = await fetch("/api/orders", {
@@ -84,6 +96,7 @@ export function CheckoutClient({
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         applyCashback,
+        contactPhone: phone,
         items: items.map((i) => ({ productId: i.productId, quantity: i.quantity })),
       }),
     });
@@ -237,6 +250,23 @@ export function CheckoutClient({
     <div className="px-6 py-8 max-w-xl mx-auto">
       <h1 className="font-display text-2xl mb-1">Confirmá tu pedido</h1>
       <p className="text-sm text-espresso-400 dark:text-espresso-100 mb-2">{fulfillmentLabel}</p>
+      <label className="block mb-6">
+        <span className="block text-sm mb-2">Número de contacto</span>
+        <input
+          type="tel"
+          inputMode="tel"
+          autoComplete="tel"
+          value={contactPhone}
+          onChange={(e) => setContactPhone(e.target.value)}
+          placeholder="7777 1234"
+          className="w-full rounded-sm border border-[var(--border)] bg-[var(--card)] px-4 py-3 outline-none focus:border-clay"
+        />
+        <span className="block text-xs text-espresso-400 dark:text-espresso-100 mt-2">
+          {isDelivery
+            ? "Te llamamos o te escribimos para la entrega."
+            : "Te avisamos cuando podés pasar a recoger."}
+        </span>
+      </label>
       {directionsUrl ? (
         <a
           href={directionsUrl}

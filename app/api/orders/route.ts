@@ -13,6 +13,7 @@ import { priceCart } from "@/lib/orders/priceCart";
 import { cancelUnpaidOrder } from "@/lib/orders/cancelUnpaidOrder";
 import { resumeOrderPayment } from "@/lib/orders/resumePayment";
 import { getActivePickupLocation } from "@/lib/orders/pickupLocations";
+import { normalizeContactPhone } from "@/lib/orders/contactPhone";
 
 const bodySchema = z.object({
   items: z
@@ -24,6 +25,7 @@ const bodySchema = z.object({
     )
     .min(1),
   applyCashback: z.boolean().optional(),
+  contactPhone: z.string().nullable().optional(),
 });
 
 export async function POST(req: NextRequest) {
@@ -48,6 +50,14 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Carrito inválido" }, { status: 400 });
   }
 
+  const contactPhone = normalizeContactPhone(parsed.data.contactPhone ?? "");
+  if (!contactPhone) {
+    return NextResponse.json(
+      { error: "Necesitamos un número de El Salvador, 8 dígitos, para contactarte." },
+      { status: 400 }
+    );
+  }
+
   const supabase = createServiceClient();
   const applyCashback = parsed.data.applyCashback ?? false;
 
@@ -59,6 +69,9 @@ export async function POST(req: NextRequest) {
     .maybeSingle();
 
   if (existingPending) {
+    if (contactPhone) {
+      await supabase.from("orders").update({ contact_phone: contactPhone }).eq("id", existingPending.id);
+    }
     const resumed = await resumeOrderPayment(supabase, {
       customerId,
       orderId: existingPending.id,
@@ -151,6 +164,7 @@ export async function POST(req: NextRequest) {
       location_id: pickupLocationId,
       fulfillment_type: orderContext.type,
       delivery_address: orderContext.type === "delivery" ? orderContext.address : null,
+      contact_phone: contactPhone,
       subtotal,
       discount_applied: discountApplied,
       cashback_applied: cashbackApplied,

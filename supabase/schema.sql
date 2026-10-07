@@ -80,6 +80,7 @@ create table orders (
   location_id uuid references locations(id),      -- null si es delivery
   fulfillment_type fulfillment_type not null,
   delivery_address text,
+  contact_phone text check (contact_phone is null or contact_phone ~ '^[267][0-9]{7}$'),
   delivery_latitude numeric(9,6),
   delivery_longitude numeric(9,6),
   subtotal numeric(10,2) not null,
@@ -246,6 +247,18 @@ alter table allied_benefits enable row level security;
 alter table benefit_redemptions enable row level security;
 alter table referrals enable row level security;
 
+create table if not exists affiliate_inquiries (
+  id uuid primary key default gen_random_uuid(),
+  name text not null,
+  email text not null,
+  phone text,
+  kind text not null check (kind in ('local', 'vendedor')),
+  message text not null,
+  created_at timestamptz default now()
+);
+
+alter table affiliate_inquiries enable row level security;
+
 -- Lectura pública de catálogo/locations (para la tienda)
 create policy "public read locations" on locations for select using (is_active = true);
 create policy "public read categories" on categories for select using (true);
@@ -306,6 +319,9 @@ insert into locations (name, address) values
 
 insert into locations (name, address, supports_delivery) values
   ('Feria Credisa Emprende', 'Colonia Ciudad Credisa, Soyapango', false);
+
+insert into locations (name, address, supports_pickup, supports_delivery) values
+  ('Con Francisco', 'Te lo entrega en mano. Coordinamos el punto.', true, false);
 
 -- ---------- SEED: regla base de cashback ----------
 insert into cashback_rules (name, rate_percent, active)
