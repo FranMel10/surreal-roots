@@ -57,7 +57,7 @@ export async function POST(req: NextRequest) {
   const supabase = createServiceClient();
 
   for (const message of messages) {
-    if (message.type !== "text") continue;
+    if (message.type !== "text" || !message.from) continue;
 
     const fromNumber = normalizePhoneNumber(message.from);
     const text = message.text?.body?.trim().toUpperCase();
