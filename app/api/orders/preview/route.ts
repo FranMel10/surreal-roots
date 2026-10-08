@@ -9,10 +9,11 @@ const bodySchema = z.object({
     .array(
       z.object({
         productId: z.string().uuid(),
-        quantity: z.number().int().positive(),
+        quantity: z.number().int().positive().max(24),
       })
     )
-    .min(1),
+    .min(1)
+    .max(30),
   applyCashback: z.boolean().optional(),
 });
 

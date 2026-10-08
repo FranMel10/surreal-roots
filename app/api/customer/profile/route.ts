@@ -11,7 +11,7 @@ export async function PATCH(req: NextRequest) {
   }
 
   const body = await req.json().catch(() => null);
-  const name = typeof body?.name === "string" ? body.name.trim() : "";
+  const name = typeof body?.name === "string" ? body.name.trim().slice(0, 80) : "";
   const birthdayRaw = typeof body?.birthday === "string" ? body.birthday.trim() : "";
   const phoneRaw = typeof body?.phone === "string" ? body.phone.trim() : "";
 

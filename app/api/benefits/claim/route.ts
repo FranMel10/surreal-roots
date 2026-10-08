@@ -4,6 +4,7 @@ import { createServiceClient } from "@/lib/supabase/server";
 import { getCurrentCustomerId } from "@/lib/customer";
 import { isBenefitCurrentlyValid } from "@/lib/allied/benefits";
 import { generateRedemptionCode, redemptionExpiresAt } from "@/lib/allied/codes";
+import { isRateLimited } from "@/lib/security/rateLimit";
 
 const bodySchema = z.object({
   benefitId: z.string().uuid(),
@@ -30,6 +31,9 @@ export async function POST(req: NextRequest) {
   }
 
   const supabase = createServiceClient();
+  if (await isRateLimited(supabase, `benefit:${customerId}`, 10, 10 * 60 * 1000)) {
+    return NextResponse.json({ error: "Demasiados reclamos seguidos. Esperá un momento." }, { status: 429 });
+  }
 
   // Se revalida server-side todo lo que la ficha ya filtró: nunca confiamos
   // en que el POST venga de esa página.

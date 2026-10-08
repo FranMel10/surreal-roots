@@ -1,6 +1,15 @@
+import { createHmac, timingSafeEqual } from "crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { createServiceClient } from "@/lib/supabase/server";
 import { normalizePhoneNumber } from "@/lib/whatsapp/verification";
+
+function isValidMetaSignature(rawBody: string, header: string | null, secret: string) {
+  if (!header?.startsWith("sha256=")) return false;
+  const expected = createHmac("sha256", secret).update(rawBody, "utf8").digest("hex");
+  const received = header.slice("sha256=".length);
+  if (expected.length !== received.length || !/^[a-f0-9]+$/i.test(received)) return false;
+  return timingSafeEqual(Buffer.from(expected, "hex"), Buffer.from(received, "hex"));
+}
 
 // Meta llama a este GET una sola vez, al configurar el webhook en el
 // dashboard, para confirmar que el endpoint es tuyo.
@@ -19,7 +28,26 @@ export async function GET(req: NextRequest) {
 // Acá llegan los mensajes entrantes reales — esto es lo que Meta
 // dispara cuando el cliente toca "Enviar" en WhatsApp. Gratis siempre.
 export async function POST(req: NextRequest) {
-  const body = await req.json();
+  const rawBody = await req.text();
+  const secret = process.env.WHATSAPP_APP_SECRET;
+  if (!secret || !isValidMetaSignature(rawBody, req.headers.get("x-hub-signature-256"), secret)) {
+    return NextResponse.json({ error: "No autorizado" }, { status: 401 });
+  }
+
+  let body: {
+    entry?: Array<{
+      changes?: Array<{
+        value?: {
+          messages?: Array<{ type?: string; from?: string; text?: { body?: string } }>;
+        };
+      }>;
+    }>;
+  };
+  try {
+    body = JSON.parse(rawBody);
+  } catch {
+    return NextResponse.json({ error: "Payload inválido" }, { status: 400 });
+  }
 
   const messages = body?.entry?.[0]?.changes?.[0]?.value?.messages;
   if (!messages || messages.length === 0) {

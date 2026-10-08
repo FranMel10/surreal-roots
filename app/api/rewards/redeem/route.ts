@@ -3,6 +3,7 @@ import { z } from "zod";
 import { createServiceClient } from "@/lib/supabase/server";
 import { getCurrentCustomerId } from "@/lib/customer";
 import { generateRedemptionCode } from "@/lib/allied/codes";
+import { isRateLimited } from "@/lib/security/rateLimit";
 
 const bodySchema = z.object({
   rewardId: z.string().uuid(),
@@ -26,6 +27,9 @@ export async function POST(req: NextRequest) {
   }
 
   const supabase = createServiceClient();
+  if (await isRateLimited(supabase, `redeem:${customerId}`, 10, 10 * 60 * 1000)) {
+    return NextResponse.json({ error: "Demasiados canjes seguidos. Esperá un momento." }, { status: 429 });
+  }
 
   for (let attempt = 0; attempt < MAX_CODE_ATTEMPTS; attempt++) {
     const code = generateRedemptionCode();

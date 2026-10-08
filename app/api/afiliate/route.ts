@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { createServiceClient } from "@/lib/supabase/server";
 import { AFFILIATE_INBOX } from "@/lib/site";
+import { clientIp, isRateLimited } from "@/lib/security/rateLimit";
 
 const bodySchema = z.object({
   kind: z.enum(["local", "vendedor"]),
@@ -18,6 +19,11 @@ const KIND_LABEL = {
 } as const;
 
 export async function POST(req: Request) {
+  const supabase = createServiceClient();
+  if (await isRateLimited(supabase, `afiliate:${clientIp(req)}`, 5, 60 * 60 * 1000)) {
+    return NextResponse.json({ error: "Ya recibimos varios mensajes. Esperá un rato y volvé a escribir." }, { status: 429 });
+  }
+
   const parsed = bodySchema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) {
     return NextResponse.json({ error: "Revisá nombre, correo, teléfono y el mensaje." }, { status: 400 });
@@ -28,7 +34,6 @@ export async function POST(req: Request) {
   }
 
   const { kind, name, email, phone, message } = parsed.data;
-  const supabase = createServiceClient();
   const { error: saveError } = await supabase.from("affiliate_inquiries").insert({
     name,
     email,

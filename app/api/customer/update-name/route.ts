@@ -9,15 +9,16 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "No autenticado" }, { status: 401 });
   }
 
-  const { name } = await req.json();
-  if (!name || typeof name !== "string" || !name.trim()) {
+  const { name } = await req.json().catch(() => ({}));
+  const trimmed = typeof name === "string" ? name.trim().slice(0, 80) : "";
+  if (!trimmed) {
     return NextResponse.json({ error: "Ingresá tu nombre" }, { status: 400 });
   }
 
   const supabase = createServiceClient();
   const { error } = await supabase
     .from("customers")
-    .update({ name: name.trim() })
+    .update({ name: trimmed })
     .eq("id", customerId);
 
   if (error) {

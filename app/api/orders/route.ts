@@ -14,16 +14,18 @@ import { cancelUnpaidOrder } from "@/lib/orders/cancelUnpaidOrder";
 import { resumeOrderPayment } from "@/lib/orders/resumePayment";
 import { getActivePickupLocation } from "@/lib/orders/pickupLocations";
 import { normalizeContactPhone } from "@/lib/orders/contactPhone";
+import { isRateLimited } from "@/lib/security/rateLimit";
 
 const bodySchema = z.object({
   items: z
     .array(
       z.object({
         productId: z.string().uuid(),
-        quantity: z.number().int().positive(),
+        quantity: z.number().int().positive().max(24),
       })
     )
-    .min(1),
+    .min(1)
+    .max(30),
   applyCashback: z.boolean().optional(),
   contactPhone: z.string().nullable().optional(),
   acceptTerms: z.boolean().optional(),
@@ -61,6 +63,9 @@ export async function POST(req: NextRequest) {
   }
 
   const supabase = createServiceClient();
+  if (await isRateLimited(supabase, `orders:${customerId}`, 12, 10 * 60 * 1000)) {
+    return NextResponse.json({ error: "Demasiados pedidos seguidos. Esperá un momento." }, { status: 429 });
+  }
   const applyCashback = parsed.data.applyCashback ?? false;
   const marketingOptIn = parsed.data.marketingOptIn === true;
 
