@@ -15,7 +15,7 @@ export function RewardCarousel({ rewards }: { rewards: Reward[] }) {
       {rewards.map((reward) => (
         <Link
           key={reward.id}
-          href="/portal/premios"
+          href={`/portal/premios/${reward.id}`}
           className="shrink-0"
         >
           <RewardCard

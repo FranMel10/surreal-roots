@@ -10,7 +10,26 @@ type Reward = {
   points_cost: number;
   sort_order: number | null;
   is_active: boolean;
+  image_url: string | null;
+  promo_image_url: string | null;
+  promo_url: string | null;
+  promo_label: string | null;
 };
+
+function Preview({ url, empty }: { url: string | null; empty: string }) {
+  return (
+    <div className="w-32 h-32 rounded-md bg-espresso-50 dark:bg-espresso-700 overflow-hidden">
+      {url ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={url} alt="" className="w-full h-full object-cover" />
+      ) : (
+        <div className="w-full h-full flex items-center justify-center text-xs text-espresso-400 dark:text-espresso-100 px-2 text-center">
+          {empty}
+        </div>
+      )}
+    </div>
+  );
+}
 
 export function RewardForm({ reward }: { reward?: Reward }) {
   const router = useRouter();
@@ -25,8 +44,28 @@ export function RewardForm({ reward }: { reward?: Reward }) {
     reward?.sort_order != null ? String(reward.sort_order) : "0"
   );
   const [isActive, setIsActive] = useState(reward?.is_active ?? true);
+  const [promoUrl, setPromoUrl] = useState(reward?.promo_url ?? "");
+  const [promoLabel, setPromoLabel] = useState(reward?.promo_label ?? "");
+  const [imageFile, setImageFile] = useState<File | null>(null);
+  const [promoImageFile, setPromoImageFile] = useState<File | null>(null);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(reward?.image_url ?? null);
+  const [promoPreviewUrl, setPromoPreviewUrl] = useState<string | null>(
+    reward?.promo_image_url ?? null
+  );
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+
+  function handleThumbChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0] ?? null;
+    setImageFile(file);
+    if (file) setPreviewUrl(URL.createObjectURL(file));
+  }
+
+  function handlePromoChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0] ?? null;
+    setPromoImageFile(file);
+    if (file) setPromoPreviewUrl(URL.createObjectURL(file));
+  }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -39,22 +78,21 @@ export function RewardForm({ reward }: { reward?: Reward }) {
 
     setLoading(true);
 
-    const payload = {
-      title: title.trim(),
-      description: description.trim(),
-      pointsCost: Number(pointsCost),
-      sortOrder: Number(sortOrder) || 0,
-      isActive,
-    };
+    const formData = new FormData();
+    formData.set("title", title.trim());
+    formData.set("description", description.trim());
+    formData.set("pointsCost", pointsCost);
+    formData.set("sortOrder", sortOrder);
+    formData.set("isActive", String(isActive));
+    formData.set("promoUrl", promoUrl.trim());
+    formData.set("promoLabel", promoLabel.trim());
+    if (imageFile) formData.set("image", imageFile);
+    if (promoImageFile) formData.set("promoImage", promoImageFile);
 
-    const res = await fetch(
-      isEditing ? `/api/rewards/${reward!.id}` : "/api/rewards",
-      {
-        method: isEditing ? "PATCH" : "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      }
-    );
+    const res = await fetch(isEditing ? `/api/admin/rewards/${reward!.id}` : "/api/admin/rewards", {
+      method: isEditing ? "PATCH" : "POST",
+      body: formData,
+    });
 
     setLoading(false);
 
@@ -70,6 +108,42 @@ export function RewardForm({ reward }: { reward?: Reward }) {
 
   return (
     <form onSubmit={handleSubmit} className="grid gap-4">
+      <div className="grid grid-cols-2 gap-3">
+        <div>
+          <Preview url={previewUrl} empty="Miniatura" />
+          <label className="block text-sm mt-2 mb-1">Foto cuadrada (lista)</label>
+          <input type="file" accept="image/*" onChange={handleThumbChange} className="text-sm" />
+        </div>
+        <div>
+          <Preview url={promoPreviewUrl} empty="Publicidad" />
+          <label className="block text-sm mt-2 mb-1">Foto al abrir el premio</label>
+          <input type="file" accept="image/*" onChange={handlePromoChange} className="text-sm" />
+        </div>
+      </div>
+      <p className="text-xs text-espresso-400 dark:text-espresso-100">
+        La cuadrada se ve en el portal. La otra es el anuncio al tocar el premio. Si no subís, queda la taza.
+      </p>
+
+      <div>
+        <label className="block text-sm mb-1">Enlace del anuncio</label>
+        <input
+          value={promoUrl}
+          onChange={(e) => setPromoUrl(e.target.value)}
+          placeholder="/menu o https://www.instagram.com/..."
+          className="w-full rounded-sm border border-[var(--border)] bg-[var(--card)] px-4 py-2 outline-none focus:border-clay"
+        />
+      </div>
+
+      <div>
+        <label className="block text-sm mb-1">Texto del botón (opcional)</label>
+        <input
+          value={promoLabel}
+          onChange={(e) => setPromoLabel(e.target.value)}
+          placeholder="Ver en el menú"
+          className="w-full rounded-sm border border-[var(--border)] bg-[var(--card)] px-4 py-2 outline-none focus:border-clay"
+        />
+      </div>
+
       <div>
         <label className="block text-sm mb-1">Título</label>
         <input

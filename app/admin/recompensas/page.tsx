@@ -8,7 +8,7 @@ export default async function AdminRecompensasPage() {
 
   const { data: rewards } = await supabase
     .from("rewards")
-    .select("id, title, points_cost, is_active, sort_order")
+    .select("id, title, points_cost, is_active, sort_order, image_url, promo_url")
     .order("sort_order")
     .order("title");
 
@@ -35,6 +35,14 @@ export default async function AdminRecompensasPage() {
               key={reward.id}
               className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4 flex flex-wrap items-center gap-3"
             >
+              <div className="w-14 h-14 rounded-xl bg-espresso-50 dark:bg-espresso-700 overflow-hidden shrink-0">
+                {reward.image_url ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={reward.image_url} alt="" className="w-full h-full object-cover" />
+                ) : (
+                  <div className="w-full h-full flex items-center justify-center text-lg">☕</div>
+                )}
+              </div>
               <div className="flex-1 min-w-0">
                 <p className="font-medium truncate">{reward.title}</p>
                 <p className="text-sm text-espresso-400 dark:text-espresso-100">{reward.points_cost} pts</p>

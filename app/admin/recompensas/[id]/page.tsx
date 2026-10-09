@@ -7,7 +7,7 @@ export default async function EditarRecompensaPage({ params }: { params: { id: s
 
   const { data: reward } = await supabase
     .from("rewards")
-    .select("id, title, description, points_cost, sort_order, is_active")
+    .select("id, title, description, points_cost, sort_order, is_active, image_url, promo_image_url, promo_url, promo_label")
     .eq("id", params.id)
     .maybeSingle();
 

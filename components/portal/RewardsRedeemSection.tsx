@@ -1,12 +1,14 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 
 type Reward = {
   id: string;
   title: string;
   description?: string;
   pointsCost: number;
+  imageUrl?: string | null;
 };
 
 type RedeemedCode = { code: string; rewardTitle: string; pointsSpent: number };
@@ -85,14 +87,24 @@ export function RewardsRedeemSection({
             key={reward.id}
             className="rounded-md border border-[var(--border)] bg-[var(--card)] p-4 flex items-center gap-4"
           >
-            <div className="flex-1 min-w-0">
-              <p className="font-medium">{reward.title}</p>
-              {reward.description && (
-                <p className="text-sm text-espresso-400 dark:text-espresso-100 line-clamp-1">
-                  {reward.description}
-                </p>
-              )}
-            </div>
+            <Link href={`/portal/premios/${reward.id}`} className="flex items-center gap-4 flex-1 min-w-0">
+              <div className="w-14 h-14 rounded-xl bg-[#2a211b] overflow-hidden shrink-0">
+                {reward.imageUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={reward.imageUrl} alt="" className="w-full h-full object-cover" />
+                ) : (
+                  <div className="w-full h-full flex items-center justify-center text-lg">☕</div>
+                )}
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="font-medium">{reward.title}</p>
+                {reward.description && (
+                  <p className="text-sm text-espresso-400 dark:text-espresso-100 line-clamp-1">
+                    {reward.description}
+                  </p>
+                )}
+              </div>
+            </Link>
 
             <p className="text-sm font-medium shrink-0">{reward.pointsCost} pts</p>
 

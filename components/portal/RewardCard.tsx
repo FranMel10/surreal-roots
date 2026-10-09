@@ -9,7 +9,7 @@ export function RewardCard({
 }) {
   return (
     <div className="shrink-0 w-[118px]">
-      <div className="w-full h-[92px] rounded-[16px] bg-[#2a211b] overflow-hidden mb-2 border border-white/5">
+      <div className="w-full aspect-square rounded-[16px] bg-[#2a211b] overflow-hidden mb-2 border border-white/5">
         {imageUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={imageUrl} alt={title} className="w-full h-full object-cover" />

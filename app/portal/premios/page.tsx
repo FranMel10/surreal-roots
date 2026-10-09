@@ -10,7 +10,7 @@ export default async function PortalPremiosPage() {
     supabase.from("customers").select("points_balance").eq("id", customerId).single(),
     supabase
       .from("rewards")
-      .select("id, title, description, points_cost")
+      .select("id, title, description, points_cost, image_url")
       .eq("is_active", true)
       .gte("points_cost", 100)
       .order("sort_order")
@@ -33,6 +33,7 @@ export default async function PortalPremiosPage() {
           title: r.title,
           description: r.description ?? undefined,
           pointsCost: r.points_cost,
+          imageUrl: r.image_url,
         }))}
       />
     </div>

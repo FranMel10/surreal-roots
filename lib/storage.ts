@@ -48,3 +48,10 @@ export async function uploadAlliedLogo(
 ): Promise<string> {
   return uploadImage(supabase, file, ALLIED_LOGOS_BUCKET);
 }
+
+export async function uploadRewardImage(
+  supabase: ReturnType<typeof createServiceClient>,
+  file: File
+): Promise<string> {
+  return uploadImage(supabase, file, PRODUCT_IMAGES_BUCKET);
+}
