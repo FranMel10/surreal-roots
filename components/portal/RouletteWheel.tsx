@@ -6,28 +6,29 @@ import type { RouletteResult, RouletteView } from "@/lib/roulette/spin";
 import { FACT_CATEGORY_LABEL, splitFactBody } from "@/lib/roulette/categories";
 
 const SEGMENTS = [
-  { key: "p25", label: "25", icon: "☕" },
-  { key: "p50", label: "50", icon: "🫘" },
-  { key: "story", label: "Dato", icon: "📖" },
-  { key: "p75", label: "75", icon: "🛍️" },
-  { key: "hoodie", label: "Hoodie", icon: "👕" },
-  { key: "p100", label: "100", icon: "★" },
-  { key: "prensa", label: "Prensa", icon: "🫖" },
-  { key: "p200", label: "200", icon: "🎁" },
-  { key: "story2", label: "Dato", icon: "✨" },
-  { key: "p50b", label: "50", icon: "☕" },
+  { key: "p25", label: "25" },
+  { key: "p50", label: "50" },
+  { key: "story", label: "Dato" },
+  { key: "p75", label: "75" },
+  { key: "p1000", label: "1000" },
+  { key: "p100", label: "100" },
+  { key: "story2", label: "Dato" },
+  { key: "p200", label: "200" },
+  { key: "p50b", label: "50" },
+  { key: "p25b", label: "25" },
 ] as const;
 
 const SLICE = 360 / SEGMENTS.length;
 
 function segmentIndexForResult(result: RouletteResult): number {
-  if (result.outcome === "story") return result.pointsAwarded % 2 === 0 ? 2 : 8;
+  if (result.outcome === "story") return result.pointsAwarded % 2 === 0 ? 2 : 6;
   const pts = result.pointsAwarded;
+  if (pts >= 1000) return 4;
   if (pts >= 180) return 7;
   if (pts >= 90) return 5;
   if (pts >= 70) return 3;
-  if (pts >= 40) return Math.random() < 0.5 ? 4 : 1;
-  return 0;
+  if (pts >= 40) return Math.random() < 0.5 ? 1 : 8;
+  return Math.random() < 0.5 ? 0 : 9;
 }
 
 function ResultCopy({ result }: { result: RouletteResult }) {

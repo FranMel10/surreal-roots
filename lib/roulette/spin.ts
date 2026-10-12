@@ -5,6 +5,8 @@ type ServiceClient = ReturnType<typeof createServiceClient>;
 
 export const JACKPOT_EVERY = 5000;
 export const JACKPOT_CASHBACK = 2;
+export const POINTS_BURST_EVERY = 40;
+export const POINTS_BURST = 1000;
 const COOLDOWN_MS = 24 * 60 * 60 * 1000;
 
 export type RouletteFact = {
@@ -51,6 +53,10 @@ function jackpotKind(globalIndex: number): "cashback" | "coffee" | "discount" {
 
 function isJackpot(globalIndex: number) {
   return globalIndex > 0 && globalIndex % JACKPOT_EVERY === 0;
+}
+
+function isPointsBurst(globalIndex: number) {
+  return globalIndex > 0 && globalIndex % POINTS_BURST_EVERY === 0 && !isJackpot(globalIndex);
 }
 
 function parseClaim(data: unknown): ClaimOk | ClaimWait | null {
@@ -200,6 +206,10 @@ async function resolveSpin(
   spinId: string,
   globalIndex: number
 ): Promise<RouletteResult | null> {
+  if (isPointsBurst(globalIndex)) {
+    return awardRoulettePoints(supabase, customerId, spinId, POINTS_BURST);
+  }
+
   if (isJackpot(globalIndex)) {
     const kind = jackpotKind(globalIndex);
     if (kind === "cashback") {
@@ -256,7 +266,8 @@ async function resolveSpin(
     };
   }
 
-  // ~30% historia, el resto puntos chicos. Los gordos (cashback/café/descuento)
+  // ~30% historia, el resto puntos chicos. Cada POINTS_BURST_EVERY giros
+  // globales alguien se lleva POINTS_BURST. Los gordos (cashback/café/descuento)
   // solo salen cada JACKPOT_EVERY giros globales.
   if (Math.random() < 0.3) {
     const fact = await pickFact(supabase, customerId);
@@ -281,7 +292,15 @@ async function resolveSpin(
     }
   }
 
-  const points = pickPoints();
+  return awardRoulettePoints(supabase, customerId, spinId, pickPoints());
+}
+
+async function awardRoulettePoints(
+  supabase: ServiceClient,
+  customerId: string,
+  spinId: string,
+  points: number
+): Promise<RouletteResult> {
   const { data: newBalance, error } = await supabase.rpc("increment_points_balance", {
     p_customer_id: customerId,
     p_amount: points,

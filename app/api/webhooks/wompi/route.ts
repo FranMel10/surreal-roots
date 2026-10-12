@@ -116,15 +116,17 @@ async function awardCashback(
   }
 }
 
-// Acredita puntos para una orden recién marcada 'paid': 1 punto por cada $1
-// del total, redondeado hacia abajo. Mismo criterio de nunca hacer fallar el
-// webhook: si algo sale mal acá, se loguea con el order_id para revisar a
-// mano — el pago y el cashback ya quedaron registrados igual.
+// Acredita puntos para una orden recién marcada 'paid': 500 puntos por cada $1
+// del total. Mismo criterio de nunca hacer fallar el webhook: si algo sale mal
+// acá, se loguea con el order_id para revisar a mano — el pago y el cashback
+// ya quedaron registrados igual.
+const POINTS_PER_DOLLAR = 500;
+
 async function awardPoints(
   supabase: ServiceClient,
   order: { id: string; customer_id: string; total: number }
 ) {
-  const amount = Math.floor(order.total);
+  const amount = Math.floor(order.total * POINTS_PER_DOLLAR);
   if (amount <= 0) return;
 
   const { data: newBalance, error: balanceError } = await supabase.rpc("increment_points_balance", {
