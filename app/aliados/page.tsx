@@ -26,7 +26,7 @@ export default async function AliadosPage() {
       </p>
 
       {businesses.length === 0 ? (
-        <div className="rounded-md border border-[var(--border)] bg-[var(--card)] p-8 text-center">
+        <div className="rounded-[22px] border border-[var(--border)] bg-[var(--card)] p-8 text-center">
           <p className="font-medium mb-1">Todavía no hay aliados publicados</p>
           <p className="text-sm text-espresso-400 dark:text-espresso-100">
             Estamos cerrando las primeras alianzas. Volvé pronto.

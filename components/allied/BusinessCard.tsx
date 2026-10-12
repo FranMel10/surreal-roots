@@ -17,7 +17,7 @@ export function BusinessCard({ business }: BusinessCardProps) {
   return (
     <Link
       href={`/aliados/${business.slug}`}
-      className="rounded-md border border-[var(--border)] bg-[var(--card)] p-5 hover:border-clay transition-colors flex flex-col gap-3"
+      className="rounded-[22px] border border-[var(--border)] bg-[var(--card)] p-5 hover:border-[var(--gold)] transition-colors flex flex-col gap-3"
     >
       <div className="flex items-start gap-3">
         <div className="w-12 h-12 rounded-sm bg-espresso-50 dark:bg-espresso-700 overflow-hidden shrink-0">

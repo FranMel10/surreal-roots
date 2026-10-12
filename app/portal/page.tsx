@@ -70,8 +70,6 @@ export default async function PortalHomePage() {
     0
   );
   const level = resolveLevel(lifetimePoints);
-  const hour = new Date().getHours();
-  const greeting = hour < 12 ? "Buenos días" : hour < 19 ? "Buenas tardes" : "Buenas noches";
   const name = customer?.name?.trim().split(/\s+/)[0] ?? null;
 
   return (
@@ -81,7 +79,7 @@ export default async function PortalHomePage() {
           <span className="mr-1.5" aria-hidden>
             ☕
           </span>
-          {greeting}
+          Hola
           {name ? `, ${name}` : ""}
         </p>
         <p className="text-sm text-cream/50 mt-1 mb-1">¿Qué vas a ordenar hoy?</p>

@@ -71,7 +71,7 @@ export default async function AliadoDetailPage({ params }: { params: { slug: str
       )}
 
       {(business.address || business.contact_phone || whatsappHref || business.instagram_url) && (
-        <section className="rounded-md border border-[var(--border)] bg-[var(--card)] p-5 mb-8 grid gap-2 text-sm">
+        <section className="rounded-[22px] border border-[var(--border)] bg-[var(--card)] p-5 mb-8 grid gap-2 text-sm">
           {business.address && (
             <p className="text-espresso-400 dark:text-espresso-100">📍 {business.address}</p>
           )}

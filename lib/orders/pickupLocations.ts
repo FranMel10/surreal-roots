@@ -17,17 +17,19 @@ export function isWithFrancisco(name: string) {
   return /francisco/i.test(name);
 }
 
-export function directionsUrlForName(name: string): string | null {
-  const key = name.toLowerCase();
-  if (key.includes("fernando")) return "https://share.google/pLrsn90FdaAssMyy8";
-  if (key.includes("súper tienda credisa") || key.includes("super tienda credisa")) {
-    return "https://share.google/4pIKpsByRSzfbQk0K";
-  }
-  return null;
+/** Enlace https de Google Maps. share.google abre un esquema de app y Safari dice que no puede abrir la página. */
+export function directionsUrlFor(name: string, address: string): string | null {
+  if (isWithFrancisco(name)) return null;
+  const query = [name, address]
+    .map((part) => part.trim())
+    .filter(Boolean)
+    .join(", ");
+  if (!query) return null;
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
 }
 
 function withDirections(loc: { id: string; name: string; address: string }): PickupLocation {
-  return { ...loc, directionsUrl: directionsUrlForName(loc.name) };
+  return { ...loc, directionsUrl: directionsUrlFor(loc.name, loc.address) };
 }
 
 export async function listPickupLocations() {

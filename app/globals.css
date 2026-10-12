@@ -37,6 +37,18 @@ body {
   color: var(--fg);
 }
 
+/* Comercios aliados: el mismo café del portal, un tono más claro para leer sin cansar. */
+.sr-aliados,
+.dark.sr-aliados {
+  --bg: #3a2c24;
+  --fg: #f7f1e8;
+  --card: #4a382e;
+  --border: rgba(232, 201, 138, 0.28);
+  --gold: #e8c98a;
+  background-color: var(--bg);
+  color: var(--fg);
+}
+
 .sr-card {
   border-radius: 22px;
   border: 1px solid var(--border);

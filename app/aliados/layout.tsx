@@ -6,8 +6,8 @@ import { SiteFooter } from "@/components/legal/SiteFooter";
 // (shop) ni el de /portal, que redirigen a /order si no hay sesión.
 export default function AliadosLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="min-h-screen bg-[var(--bg)] text-[var(--fg)]">
-      <SiteHeader />
+    <div className="dark sr-aliados min-h-screen bg-[var(--bg)] text-[var(--fg)]">
+      <SiteHeader showTheme={false} />
       <main>{children}</main>
       <SiteFooter />
     </div>

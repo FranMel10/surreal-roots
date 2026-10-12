@@ -12,7 +12,7 @@ const LINKS = [
   { href: "/afiliate", label: "Afiliate" },
 ] as const;
 
-export function SiteHeader({ compact = false }: { compact?: boolean }) {
+export function SiteHeader({ compact = false, showTheme = true }: { compact?: boolean; showTheme?: boolean }) {
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
@@ -45,9 +45,11 @@ export function SiteHeader({ compact = false }: { compact?: boolean }) {
           >
             Instagram
           </a>
-          <div className="hidden md:block">
-            <ThemeToggle />
-          </div>
+          {showTheme ? (
+            <div className="hidden md:block">
+              <ThemeToggle />
+            </div>
+          ) : null}
           {compact ? null : (
             <button
               type="button"
@@ -85,9 +87,11 @@ export function SiteHeader({ compact = false }: { compact?: boolean }) {
           >
             Instagram {INSTAGRAM_HANDLE}
           </a>
-          <div className="pt-3">
-            <ThemeToggle />
-          </div>
+          {showTheme ? (
+            <div className="pt-3">
+              <ThemeToggle />
+            </div>
+          ) : null}
         </div>
       ) : null}
     </header>

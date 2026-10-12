@@ -60,7 +60,7 @@ export function BenefitList({ benefits, initialCodes, isIdentified, businessName
 
   if (benefits.length === 0) {
     return (
-      <div className="rounded-md border border-[var(--border)] bg-[var(--card)] p-6 text-center">
+      <div className="rounded-[22px] border border-[var(--border)] bg-[var(--card)] p-6 text-center">
         <p className="text-sm text-espresso-400 dark:text-espresso-100">
           {businessName} todavía no tiene beneficios vigentes. Estamos trabajando en eso.
         </p>
@@ -76,7 +76,7 @@ export function BenefitList({ benefits, initialCodes, isIdentified, businessName
         const error = errors[benefit.id];
 
         return (
-          <div key={benefit.id} className="rounded-md border border-[var(--border)] bg-[var(--card)] p-5">
+          <div key={benefit.id} className="rounded-[22px] border border-[var(--border)] bg-[var(--card)] p-5">
             <p className="font-medium text-lg text-clay">{benefit.title}</p>
 
             {benefit.description && (

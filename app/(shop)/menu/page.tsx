@@ -4,6 +4,7 @@ import { getOrderContextFromCookies } from "@/lib/session";
 import { ProductCard } from "@/components/menu/ProductCard";
 import { getCurrentCustomerId } from "@/lib/customer";
 import { getActivePickupLocation, isWithFrancisco } from "@/lib/orders/pickupLocations";
+import { DirectionsLink } from "@/components/order/DirectionsLink";
 
 function menuRank(name: string) {
   const key = name.toLowerCase();
@@ -57,14 +58,7 @@ export default async function MenuPage() {
             {directionsUrl ? (
               <>
                 {" · "}
-                <a
-                  href={directionsUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-clay"
-                >
-                  Cómo llegar
-                </a>
+                <DirectionsLink href={directionsUrl} className="text-clay" />
               </>
             ) : null}
           </p>

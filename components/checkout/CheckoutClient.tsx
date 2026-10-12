@@ -6,6 +6,7 @@ import { useCart } from "@/lib/cart/CartContext";
 import { normalizeContactPhone } from "@/lib/orders/contactPhone";
 import { ConsentChecks } from "@/components/legal/ConsentChecks";
 import { DeliveryNotice } from "@/components/order/DeliveryNotice";
+import { DirectionsLink } from "@/components/order/DirectionsLink";
 
 type Preview = {
   subtotal: number;
@@ -280,14 +281,7 @@ export function CheckoutClient({
       </label>
       {isDelivery ? <div className="mb-6"><DeliveryNotice /></div> : null}
       {directionsUrl ? (
-        <a
-          href={directionsUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="sr-press inline-flex text-sm text-clay mb-6"
-        >
-          Cómo llegar
-        </a>
+        <DirectionsLink href={directionsUrl} className="sr-press inline-flex text-sm text-clay mb-6" />
       ) : (
         <div className="mb-6" />
       )}
