@@ -31,6 +31,7 @@ const ACTIONS = [
   { href: "/admin/aliados/validar", label: "Validar códigos" },
   { href: "/admin/recompensas/nuevo", label: "Crear recompensa" },
   { href: "/admin/cashback-rules", label: "Cashback" },
+  { href: "/admin/vouchers", label: "Vouchers de descuento" },
   { href: "/admin/usuarios", label: "Usuarios" },
 ];
 

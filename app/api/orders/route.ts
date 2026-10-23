@@ -10,6 +10,7 @@ import { getCurrentCustomerId } from "@/lib/customer";
 import { attachWompiPaymentLink } from "@/lib/orders/attachWompiPaymentLink";
 import { attributeAllyReferral } from "@/lib/allied/referrals";
 import { priceCart } from "@/lib/orders/priceCart";
+import { claimDiscountVoucher, releaseDiscountVoucher } from "@/lib/orders/vouchers";
 import { cancelUnpaidOrder } from "@/lib/orders/cancelUnpaidOrder";
 import { resumeOrderPayment } from "@/lib/orders/resumePayment";
 import { getActivePickupLocation } from "@/lib/orders/pickupLocations";
@@ -27,6 +28,7 @@ const bodySchema = z.object({
     .min(1)
     .max(30),
   applyCashback: z.boolean().optional(),
+  voucherCode: z.string().trim().max(24).nullable().optional(),
   contactPhone: z.string().nullable().optional(),
   acceptTerms: z.boolean().optional(),
   marketingOptIn: z.boolean().optional(),
@@ -106,14 +108,24 @@ export async function POST(req: NextRequest) {
     customerId,
     items: parsed.data.items,
     applyCashback,
+    voucherCode: parsed.data.voucherCode,
   });
 
   if (!priced.ok) {
     return NextResponse.json({ error: priced.error }, { status: priced.status });
   }
 
-  const { orderItems, subtotal, firstPoundDiscount, cashbackApplied, total } = priced.priced;
-  const discountApplied = Math.round((firstPoundDiscount + cashbackApplied) * 100) / 100;
+  const {
+    orderItems,
+    subtotal,
+    firstPoundDiscount,
+    voucherDiscount,
+    voucherId,
+    voucherCode,
+    cashbackApplied,
+    total,
+  } = priced.priced;
+  const discountApplied = Math.round((firstPoundDiscount + voucherDiscount + cashbackApplied) * 100) / 100;
 
   if (firstPoundDiscount > 0) {
     const { data: reserved } = await supabase
@@ -195,6 +207,9 @@ export async function POST(req: NextRequest) {
       discount_applied: discountApplied,
       cashback_applied: cashbackApplied,
       first_pound_discount: firstPoundDiscount,
+      voucher_id: voucherId,
+      voucher_code: voucherCode,
+      voucher_discount: voucherDiscount,
       total,
       status: total <= 0 ? "paid" : "pending_payment",
     })
@@ -241,6 +256,28 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "No se pudo crear el pedido" }, { status: 500 });
   }
 
+  if (voucherDiscount > 0 && voucherId) {
+    const claimed = await claimDiscountVoucher(supabase, {
+      voucherId,
+      orderId: order.id,
+      customerId,
+      amount: voucherDiscount,
+    });
+    if (!claimed) {
+      if (cashbackApplied > 0) {
+        await supabase.rpc("restore_cashback_balance", {
+          p_customer_id: customerId,
+          p_amount: cashbackApplied,
+        });
+      }
+      if (firstPoundDiscount > 0) {
+        await supabase.from("customers").update({ first_pound_discount_used: false }).eq("id", customerId);
+      }
+      await supabase.from("orders").update({ status: "cancelled" }).eq("id", order.id);
+      return NextResponse.json({ error: "Ese código ya no está disponible" }, { status: 409 });
+    }
+  }
+
   const { error: itemsError } = await supabase
     .from("order_items")
     .insert(orderItems.map((item) => ({ ...item, order_id: order.id })));
@@ -255,6 +292,7 @@ export async function POST(req: NextRequest) {
     if (firstPoundDiscount > 0) {
       await supabase.from("customers").update({ first_pound_discount_used: false }).eq("id", customerId);
     }
+    await releaseDiscountVoucher(supabase, order.id);
     await supabase.from("orders").update({ status: "cancelled" }).eq("id", order.id);
     return NextResponse.json({ error: "No se pudo guardar el detalle del pedido" }, { status: 500 });
   }

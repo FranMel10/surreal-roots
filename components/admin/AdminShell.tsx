@@ -10,6 +10,7 @@ const NAV = [
   { href: "/admin/productos", label: "Productos" },
   { href: "/admin/categorias", label: "Categorías" },
   { href: "/admin/cashback-rules", label: "Cashback" },
+  { href: "/admin/vouchers", label: "Vouchers" },
   { href: "/admin/recompensas", label: "Recompensas" },
   { href: "/admin/usuarios", label: "Usuarios" },
   { href: "/admin/aliados", label: "Aliados" },
@@ -68,6 +69,13 @@ function NavIcon({ label }: { label: string }) {
         <svg {...common}>
           <circle cx="12" cy="12" r="8" />
           <path d="M12 8v8M9.5 9.5c.6-.8 1.5-1.2 2.5-1.2 1.6 0 2.6.9 2.6 2.1S13.6 12.4 12 12.4s-2.6.8-2.6 2.1 1.1 2.2 2.6 2.2c1 0 1.9-.4 2.5-1.2" />
+        </svg>
+      );
+    case "Vouchers":
+      return (
+        <svg {...common}>
+          <path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h11A2.5 2.5 0 0 1 20 8.5V11a2 2 0 0 0 0 2v2.5a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 15.5V13a2 2 0 0 0 0-2z" />
+          <path d="M12 6v12" />
         </svg>
       );
     case "Recompensas":

@@ -92,6 +92,9 @@ create table orders (
   discount_applied numeric(10,2) default 0,
   cashback_applied numeric(10,2) default 0,       -- saldo gastado en este pedido
   first_pound_discount numeric(10,2) default 0,   -- 15% de una libra, una vez
+  voucher_id uuid,                                -- un solo código por pedido
+  voucher_code text,
+  voucher_discount numeric(10,2) not null default 0,
   total numeric(10,2) not null,
   status order_status default 'pending_payment',
   wompi_transaction_id text,
@@ -114,6 +117,32 @@ create table order_items (
 
 create index if not exists idx_orders_identificador_enlace_comercio
   on orders (identificador_enlace_comercio);
+
+-- ---------- VOUCHERS DE DESCUENTO (un código por pedido) ----------
+create table discount_vouchers (
+  id uuid primary key default gen_random_uuid(),
+  code text not null unique,
+  name text not null,
+  amount numeric(10,2) not null check (amount > 0 and amount <= 100),
+  per_libra boolean not null default false,       -- $amount por cada libra
+  active boolean not null default true,
+  max_uses int check (max_uses is null or max_uses > 0),
+  uses_count int not null default 0 check (uses_count >= 0),
+  created_at timestamptz not null default now()
+);
+
+create table discount_voucher_redemptions (
+  id uuid primary key default gen_random_uuid(),
+  voucher_id uuid not null references discount_vouchers(id),
+  order_id uuid not null unique references orders(id),
+  customer_id uuid not null references customers(id),
+  amount numeric(10,2) not null check (amount >= 0),
+  created_at timestamptz not null default now()
+);
+
+alter table orders
+  add constraint orders_voucher_id_fkey
+  foreign key (voucher_id) references discount_vouchers(id);
 
 -- ============================================================
 -- CASHBACK ENGINE — configurable desde el Portal Surreal

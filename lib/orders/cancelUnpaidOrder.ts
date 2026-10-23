@@ -1,4 +1,5 @@
 import type { createServiceClient } from "@/lib/supabase/server";
+import { releaseDiscountVoucher } from "@/lib/orders/vouchers";
 
 type ServiceClient = ReturnType<typeof createServiceClient>;
 
@@ -41,6 +42,8 @@ export async function releaseUnpaidHolds(
   if (Number(order.first_pound_discount ?? 0) > 0) {
     await supabase.from("customers").update({ first_pound_discount_used: false }).eq("id", customerId);
   }
+
+  await releaseDiscountVoucher(supabase, order.id);
 }
 
 export async function cancelUnpaidOrder(

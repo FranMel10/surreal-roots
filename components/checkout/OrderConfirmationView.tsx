@@ -25,6 +25,12 @@ export function OrderConfirmationView({ order, items, locationName }: OrderConfi
             </div>
           ))}
         </div>
+        {Number(order.voucher_discount) > 0 && (
+          <div className="flex justify-between text-sm text-clay mb-2">
+            <span>Voucher {order.voucher_code}</span>
+            <span>−${Number(order.voucher_discount).toFixed(2)}</span>
+          </div>
+        )}
         <div className="flex justify-between font-medium border-t border-[var(--border)] pt-3">
           <span>Total</span>
           <span>${order.total.toFixed(2)}</span>

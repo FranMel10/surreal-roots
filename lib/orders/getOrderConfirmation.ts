@@ -6,6 +6,8 @@ export type OrderConfirmationData = {
   order: {
     id: string;
     total: number;
+    voucher_discount: number;
+    voucher_code: string | null;
     fulfillment_type: string;
     delivery_address: string | null;
     status: string;
@@ -59,7 +61,7 @@ export async function getOrderConfirmationByField(
 
   const { data: order } = await supabase
     .from("orders")
-    .select("id, total, fulfillment_type, delivery_address, status, created_at, location_id")
+    .select("id, total, voucher_discount, voucher_code, fulfillment_type, delivery_address, status, created_at, location_id")
     .eq(field, value)
     .single();
 
@@ -72,7 +74,7 @@ export async function getLatestPaidOrder(customerId: string): Promise<OrderConfi
 
   const { data: order } = await supabase
     .from("orders")
-    .select("id, total, fulfillment_type, delivery_address, status, created_at, location_id")
+    .select("id, total, voucher_discount, voucher_code, fulfillment_type, delivery_address, status, created_at, location_id")
     .eq("customer_id", customerId)
     .eq("status", "paid")
     .order("created_at", { ascending: false })

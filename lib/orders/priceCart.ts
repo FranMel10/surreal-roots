@@ -1,4 +1,5 @@
 import type { createServiceClient } from "@/lib/supabase/server";
+import { normalizeVoucherCode } from "@/lib/orders/vouchers";
 
 type ServiceClient = ReturnType<typeof createServiceClient>;
 
@@ -11,6 +12,10 @@ export type PricedCart = {
   orderItems: { product_id: string; quantity: number; unit_price: number }[];
   subtotal: number;
   firstPoundDiscount: number;
+  voucherDiscount: number;
+  voucherId: string | null;
+  voucherCode: string | null;
+  voucherName: string | null;
   cashbackApplied: number;
   total: number;
   firstPoundEligible: boolean;
@@ -27,6 +32,7 @@ export async function priceCart(
     customerId: string;
     items: CartLine[];
     applyCashback: boolean;
+    voucherCode?: string | null;
   }
 ): Promise<{ ok: true; priced: PricedCart } | { ok: false; error: string; status: number }> {
   const productIds = params.items.map((i) => i.productId);
@@ -104,10 +110,69 @@ export async function priceCart(
   }
 
   const afterPound = money(Math.max(subtotal - firstPoundDiscount, 0));
+
+  const libraLines = orderItems.filter((item) => available.get(item.product_id)?.isLibra);
+  const libraQuantity = libraLines.reduce((sum, item) => sum + item.quantity, 0);
+  const libraSubtotal = money(libraLines.reduce((sum, item) => sum + item.unit_price * item.quantity, 0));
+
+  let voucherDiscount = 0;
+  let voucherId: string | null = null;
+  let voucherCode: string | null = null;
+  let voucherName: string | null = null;
+
+  const normalizedCode = normalizeVoucherCode(params.voucherCode);
+  if (params.voucherCode?.trim() && !normalizedCode) {
+    return { ok: false, error: "Ese código no es válido", status: 400 };
+  }
+
+  if (normalizedCode) {
+    const { data: voucher, error: voucherError } = await supabase
+      .from("discount_vouchers")
+      .select("id, code, name, amount, active, max_uses, uses_count, per_libra")
+      .eq("code", normalizedCode)
+      .maybeSingle();
+
+    if (voucherError) {
+      return { ok: false, error: "No se pudo validar el código", status: 500 };
+    }
+
+    if (!voucher || !voucher.active) {
+      return { ok: false, error: "Ese código no está activo", status: 400 };
+    }
+
+    if (voucher.max_uses != null && Number(voucher.uses_count) >= Number(voucher.max_uses)) {
+      return { ok: false, error: "Ese código ya se agotó", status: 400 };
+    }
+
+    const amount = Number(voucher.amount);
+    if (voucher.per_libra) {
+      if (libraQuantity === 0) {
+        return {
+          ok: false,
+          error: "Este código es para café por libra. Agregá una libra al pedido.",
+          status: 400,
+        };
+      }
+      const libraRoom = money(Math.max(libraSubtotal - firstPoundDiscount, 0));
+      voucherDiscount = money(Math.min(amount * libraQuantity, libraRoom, afterPound));
+    } else {
+      voucherDiscount = money(Math.min(amount, afterPound));
+    }
+
+    if (voucherDiscount <= 0) {
+      return { ok: false, error: "Este pedido ya no tiene monto para ese código", status: 400 };
+    }
+
+    voucherId = voucher.id;
+    voucherCode = voucher.code;
+    voucherName = voucher.name;
+  }
+
+  const afterVoucher = money(Math.max(afterPound - voucherDiscount, 0));
   const cashbackApplied = params.applyCashback
-    ? money(Math.min(cashbackBalance, afterPound))
+    ? money(Math.min(cashbackBalance, afterVoucher))
     : 0;
-  const total = money(Math.max(afterPound - cashbackApplied, 0));
+  const total = money(Math.max(afterVoucher - cashbackApplied, 0));
 
   return {
     ok: true,
@@ -115,6 +180,10 @@ export async function priceCart(
       orderItems,
       subtotal,
       firstPoundDiscount,
+      voucherDiscount,
+      voucherId,
+      voucherCode,
+      voucherName,
       cashbackApplied,
       total,
       firstPoundEligible: firstPoundEligible && firstPoundDiscount > 0,

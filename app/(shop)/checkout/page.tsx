@@ -23,7 +23,7 @@ export default async function CheckoutPage() {
     supabase.from("customers").select("cashback_balance").eq("id", customerId).maybeSingle(),
     supabase
       .from("orders")
-      .select("id, subtotal, first_pound_discount, cashback_applied, total")
+      .select("id, subtotal, first_pound_discount, voucher_discount, voucher_code, cashback_applied, total")
       .eq("customer_id", customerId)
       .eq("status", "pending_payment")
       .order("created_at", { ascending: false })
@@ -58,6 +58,8 @@ export default async function CheckoutPage() {
               orderId: pendingOrder.id,
               subtotal: Number(pendingOrder.subtotal ?? 0),
               firstPoundDiscount: Number(pendingOrder.first_pound_discount ?? 0),
+              voucherDiscount: Number(pendingOrder.voucher_discount ?? 0),
+              voucherCode: pendingOrder.voucher_code ?? null,
               cashbackApplied: Number(pendingOrder.cashback_applied ?? 0),
               total: Number(pendingOrder.total ?? 0),
             }

@@ -15,6 +15,7 @@ const bodySchema = z.object({
     .min(1)
     .max(30),
   applyCashback: z.boolean().optional(),
+  voucherCode: z.string().trim().max(24).nullable().optional(),
 });
 
 export async function POST(req: NextRequest) {
@@ -32,6 +33,7 @@ export async function POST(req: NextRequest) {
     customerId,
     items: parsed.data.items,
     applyCashback: parsed.data.applyCashback ?? false,
+    voucherCode: parsed.data.voucherCode,
   });
 
   if (!priced.ok) {

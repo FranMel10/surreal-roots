@@ -11,6 +11,9 @@ import { DirectionsLink } from "@/components/order/DirectionsLink";
 type Preview = {
   subtotal: number;
   firstPoundDiscount: number;
+  voucherDiscount: number;
+  voucherCode: string | null;
+  voucherName: string | null;
   cashbackApplied: number;
   total: number;
   firstPoundEligible: boolean;
@@ -21,6 +24,8 @@ type UnpaidOrder = {
   orderId: string;
   subtotal: number;
   firstPoundDiscount: number;
+  voucherDiscount: number;
+  voucherCode: string | null;
   cashbackApplied: number;
   total: number;
 };
@@ -43,6 +48,9 @@ export function CheckoutClient({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [applyCashback, setApplyCashback] = useState(false);
+  const [voucherInput, setVoucherInput] = useState("");
+  const [voucherCode, setVoucherCode] = useState<string | null>(null);
+  const [voucherNote, setVoucherNote] = useState("");
   const [contactPhone, setContactPhone] = useState("");
   const [acceptTerms, setAcceptTerms] = useState(false);
   const [marketingOptIn, setMarketingOptIn] = useState(false);
@@ -67,11 +75,20 @@ export function CheckoutClient({
         signal: controller.signal,
         body: JSON.stringify({
           applyCashback,
+          voucherCode,
           items: items.map((i) => ({ productId: i.productId, quantity: i.quantity })),
         }),
       });
-      if (!res.ok) return;
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        if (voucherCode) {
+          setVoucherNote(data.error ?? "Ese código no aplica");
+          setVoucherCode(null);
+        }
+        return;
+      }
       const data = (await res.json()) as Preview;
+      if (voucherCode) setVoucherNote("");
       setPreview(data);
     }
 
@@ -80,7 +97,7 @@ export function CheckoutClient({
     });
 
     return () => controller.abort();
-  }, [items, applyCashback, previewTick, pendingPay]);
+  }, [items, applyCashback, voucherCode, previewTick, pendingPay]);
 
   async function handleConfirm() {
     if (submitting.current) return;
@@ -106,6 +123,7 @@ export function CheckoutClient({
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         applyCashback,
+        voucherCode,
         contactPhone: phone,
         acceptTerms,
         marketingOptIn,
@@ -142,6 +160,8 @@ export function CheckoutClient({
       orderId,
       subtotal: preview?.subtotal ?? subtotal,
       firstPoundDiscount: preview?.firstPoundDiscount ?? 0,
+      voucherDiscount: preview?.voucherDiscount ?? 0,
+      voucherCode: preview?.voucherCode ?? voucherCode,
       cashbackApplied: preview?.cashbackApplied ?? 0,
       total: preview?.total ?? subtotal,
     });
@@ -190,8 +210,8 @@ export function CheckoutClient({
       <div className="px-6 py-8 max-w-xl mx-auto">
         <h1 className="font-display text-2xl mb-2">¿Seguimos al pago?</h1>
         <p className="text-sm text-espresso-400 dark:text-espresso-100 mb-4">
-          Este pedido ya está armado con el 15% si aplicaba. Si cancelás, el cashback vuelve a tu
-          billetera. Si seguís, te llevamos a Wompi con ese mismo total.
+          Este pedido ya está armado. Si cancelás, el cashback vuelve a tu billetera y el código de
+          descuento queda libre. Si seguís, te llevamos a Wompi con ese mismo total.
         </p>
         <div className="grid gap-2 mb-6 text-sm">
           <div className="flex justify-between">
@@ -202,6 +222,12 @@ export function CheckoutClient({
             <div className="flex justify-between text-clay">
               <span>15% primera libra</span>
               <span>−${pendingPay.firstPoundDiscount.toFixed(2)}</span>
+            </div>
+          )}
+          {pendingPay.voucherDiscount > 0 && (
+            <div className="flex justify-between text-clay">
+              <span>Voucher {pendingPay.voucherCode}</span>
+              <span>−${pendingPay.voucherDiscount.toFixed(2)}</span>
             </div>
           )}
           {pendingPay.cashbackApplied > 0 && (
@@ -254,6 +280,8 @@ export function CheckoutClient({
 
   const shownSubtotal = preview?.subtotal ?? subtotal;
   const poundDiscount = preview?.firstPoundDiscount ?? 0;
+  const voucherDiscount = preview?.voucherDiscount ?? 0;
+  const appliedVoucherCode = preview?.voucherCode ?? null;
   const cashbackUsed = preview?.cashbackApplied ?? 0;
   const shownTotal = preview?.total ?? shownSubtotal;
   const availableCashback = preview?.cashbackBalance ?? cashbackBalance;
@@ -318,6 +346,53 @@ export function CheckoutClient({
         ))}
       </div>
 
+      <form
+        className="mb-6 rounded-md border border-[var(--border)] bg-[var(--card)] p-4"
+        onSubmit={(event) => {
+          event.preventDefault();
+          setVoucherNote("");
+          setVoucherCode(voucherInput.trim() || null);
+        }}
+      >
+        <label className="block text-sm mb-2" htmlFor="voucher-code">
+          Código de descuento
+        </label>
+        <div className="flex gap-2">
+          <input
+            id="voucher-code"
+            value={voucherInput}
+            onChange={(e) => setVoucherInput(e.target.value.toUpperCase())}
+            autoComplete="off"
+            spellCheck={false}
+            placeholder="TU CÓDIGO"
+            className="min-w-0 flex-1 rounded-sm border border-[var(--border)] bg-[var(--bg)] px-3 py-2 uppercase outline-none focus:border-clay"
+          />
+          <button
+            type="submit"
+            className="rounded-sm border border-[var(--border)] px-3 py-2 text-sm font-medium"
+          >
+            Aplicar
+          </button>
+        </div>
+        <p className="mt-2 text-xs text-espresso-400 dark:text-espresso-100">
+          Un solo código por pedido. No se combina con otro voucher.
+        </p>
+        {appliedVoucherCode && voucherDiscount > 0 && (
+          <button
+            type="button"
+            onClick={() => {
+              setVoucherInput("");
+              setVoucherCode(null);
+              setVoucherNote("");
+            }}
+            className="mt-2 text-xs text-clay"
+          >
+            Quitar {appliedVoucherCode}
+          </button>
+        )}
+        {voucherNote && <p className="mt-2 text-sm text-red-600">{voucherNote}</p>}
+      </form>
+
       <div className="grid gap-2 mb-6 text-sm">
         <div className="flex justify-between">
           <span>Subtotal</span>
@@ -327,6 +402,12 @@ export function CheckoutClient({
           <div className="flex justify-between text-clay">
             <span>15% primera libra</span>
             <span>−${poundDiscount.toFixed(2)}</span>
+          </div>
+        )}
+        {voucherDiscount > 0 && (
+          <div className="flex justify-between text-clay">
+            <span>Voucher {appliedVoucherCode}</span>
+            <span>−${voucherDiscount.toFixed(2)}</span>
           </div>
         )}
         {cashbackUsed > 0 && (
