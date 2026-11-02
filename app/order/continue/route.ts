@@ -10,10 +10,38 @@ function setPickupCookie(res: NextResponse, locationId: string) {
   }
 }
 
-/** Prefetch de Link no debe escribir la sucursal. La elección real va por POST. */
+export const dynamic = "force-dynamic";
+
+function noStore(res: NextResponse) {
+  res.headers.set("Cache-Control", "no-store");
+  return res;
+}
+
+/**
+ * La elección es un enlace (GET), no un fetch. En el iPhone instalado el service
+ * worker se queda con el fetch y la pantalla no cambia. Una navegación normal sí pasa.
+ * No usar <Link>: el prefetch elegiría la sucursal sin que la persona toque.
+ */
 export async function GET(req: NextRequest) {
   const next = safeInternalPath(req.nextUrl.searchParams.get("next"), "/checkout");
-  return NextResponse.redirect(new URL(`/order/location?next=${encodeURIComponent(next)}`, req.url));
+  const locationId = req.nextUrl.searchParams.get("locationId")?.trim() ?? "";
+
+  if (!locationId) {
+    return noStore(
+      NextResponse.redirect(new URL(`/order/location?next=${encodeURIComponent(next)}`, req.url), 303)
+    );
+  }
+
+  const location = await getActivePickupLocation(locationId);
+  if (!location) {
+    return noStore(
+      NextResponse.redirect(new URL(`/order/location?next=${encodeURIComponent(next)}`, req.url), 303)
+    );
+  }
+
+  const res = NextResponse.redirect(new URL(next, req.url), 303);
+  setPickupCookie(res, location.id);
+  return noStore(res);
 }
 
 export async function POST(req: NextRequest) {
