@@ -7,6 +7,7 @@ import { INSTAGRAM_HANDLE, INSTAGRAM_URL } from "@/lib/site";
 
 const LINKS = [
   { href: "/menu", label: "Menú" },
+  { href: "/soyamarket", label: "SOYAMARKET" },
   { href: "/aliados", label: "Aliados" },
   { href: "/portal", label: "Portal" },
   { href: "/afiliate", label: "Afiliate" },

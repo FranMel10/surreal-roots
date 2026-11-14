@@ -122,6 +122,23 @@ export default async function HomePage() {
         </div>
       </section>
 
+      <section className="px-4 sm:px-6 pt-10 sm:pt-14">
+        <div className="max-w-4xl mx-auto rounded-[28px] bg-espresso-900 text-cream px-6 py-8 sm:px-10 sm:py-12 text-center">
+          <p className="text-[#E8C98A] text-xs uppercase tracking-[0.28em] mb-3">Feria</p>
+          <h2 className="font-display text-3xl sm:text-5xl leading-tight mb-3">Ruleta en SOYAMARKET</h2>
+          <p className="text-cream/80 mb-2">en colaboración con Surreal Roots Coffee</p>
+          <p className="text-sm text-cream/60 max-w-md mx-auto mb-6">
+            Sticker, 10% en cualquier compra o un ticket extra. Un giro por persona, en el stand.
+          </p>
+          <Link
+            href="/soyamarket"
+            className="sr-press inline-block rounded-full bg-cream text-espresso-900 px-8 py-3 text-sm font-medium"
+          >
+            Girar la ruleta
+          </Link>
+        </div>
+      </section>
+
       {star && (
         <section className="px-4 sm:px-6 py-12 sm:py-16 max-w-5xl mx-auto">
           <p className="text-clay text-xs uppercase tracking-[0.22em] text-center mb-2">Edición limitada</p>
