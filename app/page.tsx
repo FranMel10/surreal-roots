@@ -128,7 +128,7 @@ export default async function HomePage() {
           <h2 className="font-display text-3xl sm:text-5xl leading-tight mb-3">Ruleta en SOYAMARKET</h2>
           <p className="text-cream/80 mb-2">en colaboración con Surreal Roots Coffee</p>
           <p className="text-sm text-cream/60 max-w-md mx-auto mb-6">
-            Sticker, 10% en cualquier compra o un ticket extra. Un giro por persona, en el stand.
+            Sticker, 10% en cualquier compra, un ticket extra o una sorpresita. Un giro por persona, en el stand.
           </p>
           <Link
             href="/soyamarket"

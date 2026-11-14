@@ -6,10 +6,10 @@ import { SoyamarketWheel } from "@/components/feria/SoyamarketWheel";
 export const metadata: Metadata = {
   title: "Ruleta en SOYAMARKET — Surreal Roots Coffee",
   description:
-    "Ruleta en SOYAMARKET en colaboración con Surreal Roots Coffee. Sticker, 10% de descuento o un ticket extra.",
+    "Ruleta en SOYAMARKET en colaboración con Surreal Roots Coffee. Sticker, 10% de descuento, un ticket extra o una sorpresita.",
 };
 
-const PRIZE_CHIPS = ["Sticker", "10% de descuento", "Ticket extra"] as const;
+const PRIZE_CHIPS = ["Sticker", "10% de descuento", "Ticket extra", "Sorpresita"] as const;
 
 export default function SoyamarketPage() {
   return (
@@ -51,7 +51,7 @@ export default function SoyamarketPage() {
               </li>
             ))}
           </ul>
-          <p className="mt-4 text-xs text-cream/45">Un giro por persona. Los tres premios salen con la misma chance.</p>
+          <p className="mt-4 text-xs text-cream/45">Un giro por persona. Los cuatro premios salen con la misma chance.</p>
         </div>
 
         <SoyamarketWheel />

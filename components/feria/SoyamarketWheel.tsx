@@ -14,9 +14,14 @@ const PRIZES = {
     body: "En cualquier compra, con cualquier forma de pago.",
   },
   ticket: {
-    kicker: "Sorpresita",
+    kicker: "Te tocó",
     title: "Ticket extra",
     body: "Un ticket extra por tu compra. Pedilo en el stand.",
+  },
+  surprise: {
+    kicker: "Te tocó",
+    title: "Sorpresita",
+    body: "Una sorpresita de la casa. Pedila en el stand y te la damos.",
   },
 } as const;
 
@@ -26,12 +31,11 @@ const SEGMENTS: { key: string; prize: PrizeId; wheel: string; ink: "light" | "da
   { key: "sticker-1", prize: "sticker", wheel: "Sticker", ink: "light", color: "#1c1510" },
   { key: "off-1", prize: "discount", wheel: "10%", ink: "dark", color: "#c5a572" },
   { key: "ticket-1", prize: "ticket", wheel: "Ticket", ink: "light", color: "#3a2818" },
+  { key: "surprise-1", prize: "surprise", wheel: "Sorpresa", ink: "light", color: "#8f4e32" },
   { key: "sticker-2", prize: "sticker", wheel: "Sticker", ink: "light", color: "#2a1c10" },
   { key: "off-2", prize: "discount", wheel: "10%", ink: "dark", color: "#c5a572" },
   { key: "ticket-2", prize: "ticket", wheel: "Ticket", ink: "light", color: "#1c1510" },
-  { key: "sticker-3", prize: "sticker", wheel: "Sticker", ink: "light", color: "#3a2818" },
-  { key: "off-3", prize: "discount", wheel: "10%", ink: "dark", color: "#c5a572" },
-  { key: "ticket-3", prize: "ticket", wheel: "Ticket", ink: "light", color: "#2a1c10" },
+  { key: "surprise-2", prize: "surprise", wheel: "Sorpresa", ink: "light", color: "#8f4e32" },
 ];
 
 const SLICE = 360 / SEGMENTS.length;
