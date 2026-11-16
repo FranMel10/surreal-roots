@@ -58,13 +58,12 @@ export default async function HomePage() {
   ]);
 
   const libraId = categories?.find((c) => c.name === LIBRA_CATEGORY_NAME)?.id;
-  const pounds = (products ?? []).filter((p) => p.category_id === libraId);
-  const star =
-    pounds.find((p) => {
-      const n = p.name.toLowerCase();
-      return n.includes("temporada") || n.includes("elixir") || n.includes("otoño") || n.includes("otono");
-    }) ?? pounds[0];
-  const rest = pounds.filter((p) => p.id !== star?.id);
+  const pounds = (products ?? []).filter((p) => {
+    if (p.category_id !== libraId) return false;
+    const n = p.name.toLowerCase();
+    if (n.includes("navid")) return true;
+    return !(n.includes("temporada") || n.includes("elixir") || n.includes("otoño") || n.includes("otono"));
+  });
 
   return (
     <div className="bg-[var(--bg)] text-[var(--fg)] min-h-screen">
@@ -122,55 +121,6 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className="px-4 sm:px-6 pt-10 sm:pt-14">
-        <div className="max-w-4xl mx-auto rounded-[28px] bg-espresso-900 text-cream px-6 py-8 sm:px-10 sm:py-12 text-center">
-          <p className="text-[#E8C98A] text-xs uppercase tracking-[0.28em] mb-3">Feria</p>
-          <h2 className="font-display text-3xl sm:text-5xl leading-tight mb-3">Ruleta en SOYAMARKET</h2>
-          <p className="text-cream/80 mb-2">en colaboración con Surreal Roots Coffee</p>
-          <p className="text-sm text-cream/60 max-w-md mx-auto mb-6">
-            Sticker, 10% en cualquier compra, un ticket extra o una sorpresita. Un giro por persona, en el stand.
-          </p>
-          <Link
-            href="/soyamarket"
-            className="sr-press inline-block rounded-full bg-cream text-espresso-900 px-8 py-3 text-sm font-medium"
-          >
-            Girar la ruleta
-          </Link>
-        </div>
-      </section>
-
-      {star && (
-        <section className="px-4 sm:px-6 py-12 sm:py-16 max-w-5xl mx-auto">
-          <p className="text-clay text-xs uppercase tracking-[0.22em] text-center mb-2">Edición limitada</p>
-          <h2 className="font-display text-2xl sm:text-4xl text-center mb-3">Elixir de Otoño</h2>
-          <p className="text-sm text-espresso-400 dark:text-espresso-100 text-center max-w-lg mx-auto mb-8">
-            {catalogShot(star.name)?.description ??
-              "Nuestra mezcla de temporada. Bourbon dulce, canela, nuez moscada y jengibre. Sabores que abrazan el momento — mientras dure el lote."}
-          </p>
-          <Link href={`/producto/${star.id}`} className="sr-lift block rounded-[28px] overflow-hidden border border-[var(--border)]">
-            <div className="relative aspect-[4/3] bg-espresso-900">
-              <Image
-                src={catalogShot(star.name)?.src ?? star.image_url ?? "/images/elixir-otono-hero.png"}
-                alt="Elixir de Otoño, libra de temporada Surreal Roots"
-                fill
-                sizes="(max-width: 1024px) 100vw, 1024px"
-                className="object-cover"
-                priority
-              />
-            </div>
-          </Link>
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-3 mt-6">
-            <p className="font-display text-2xl">${Number(star.price).toFixed(2)}</p>
-            <Link
-              href={`/producto/${star.id}`}
-              className="sr-press rounded-full bg-espresso-900 dark:bg-cream text-cream dark:text-espresso-900 px-7 py-2.5 text-sm font-medium"
-            >
-              Pedir Elixir de Otoño
-            </Link>
-          </div>
-        </section>
-      )}
-
       <section className="px-4 sm:px-6 py-12 sm:py-16 max-w-4xl mx-auto">
         <h2 className="font-display text-2xl sm:text-3xl text-center mb-8">Así pedís</h2>
         <div className="grid gap-4 sm:grid-cols-3">
@@ -184,14 +134,14 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {rest.length > 0 && (
+      {pounds.length > 0 && (
         <section className="px-4 sm:px-6 py-12 sm:py-16 max-w-4xl mx-auto">
-          <h2 className="font-display text-2xl sm:text-3xl text-center mb-2">Más libras de la casa</h2>
+          <h2 className="font-display text-2xl sm:text-3xl text-center mb-2">Libras de la casa</h2>
           <p className="text-sm text-espresso-400 dark:text-espresso-100 text-center mb-8 max-w-lg mx-auto">
             Café de altura. Fincas de Ahuachapán y Apaneca. Bolsa premium para llevar a todos lados.
           </p>
           <div className="grid gap-5 sm:grid-cols-2">
-            {rest.map((product) => {
+            {pounds.map((product) => {
               const shot = catalogShot(product.name);
               const img = shot?.src ?? product.image_url;
               return (
