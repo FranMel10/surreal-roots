@@ -69,6 +69,7 @@ export function canAccessPath(pathname: string, role: StaffRole): boolean {
 const API_ACCESS: { prefix: string; roles: readonly StaffRole[] }[] = [
   { prefix: "/api/admin/logout", roles: ALL_ROLES },
   { prefix: "/api/admin/staff", roles: ["admin"] },
+  { prefix: "/api/admin/inventory", roles: ["admin", "inventory"] },
 ];
 
 export function canAccessApi(pathname: string, role: StaffRole): boolean {
