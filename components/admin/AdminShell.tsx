@@ -3,19 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
-
-const NAV = [
-  { href: "/admin", label: "Inicio", exact: true },
-  { href: "/admin/pedidos", label: "Pedidos" },
-  { href: "/admin/productos", label: "Productos" },
-  { href: "/admin/categorias", label: "Categorías" },
-  { href: "/admin/cashback-rules", label: "Cashback" },
-  { href: "/admin/vouchers", label: "Vouchers" },
-  { href: "/admin/recompensas", label: "Recompensas" },
-  { href: "/admin/usuarios", label: "Usuarios" },
-  { href: "/admin/aliados", label: "Aliados" },
-  { href: "/admin/aliados/validar", label: "Validar" },
-] as const;
+import type { AdminNavItem } from "@/lib/staff/access";
 
 function isActive(pathname: string, href: string, exact?: boolean) {
   if (exact) return pathname === href;
@@ -49,6 +37,56 @@ function NavIcon({ label }: { label: string }) {
         <svg {...common}>
           <path d="M6 7h12l-1 13H7L6 7z" />
           <path d="M9 7V5a3 3 0 0 1 6 0v2" />
+        </svg>
+      );
+    case "Ventas":
+      return (
+        <svg {...common}>
+          <path d="M4 7h16v12H4z" />
+          <path d="M8 7V5h8v2M8 12h8M8 16h5" />
+        </svg>
+      );
+    case "Inventario":
+      return (
+        <svg {...common}>
+          <path d="M4 8h16v11H4z" />
+          <path d="M8 8V6h8v2M4 13h16" />
+        </svg>
+      );
+    case "Producción":
+      return (
+        <svg {...common}>
+          <path d="M4 16V8l8-4 8 4v8l-8 4z" />
+          <path d="M12 12v8M12 12 4 8M12 12l8-4" />
+        </svg>
+      );
+    case "Ferias":
+      return (
+        <svg {...common}>
+          <path d="M5 20V9M12 20V4M19 20v-7" />
+          <path d="M3 20h18" />
+        </svg>
+      );
+    case "Compras":
+      return (
+        <svg {...common}>
+          <path d="M6 7h12l-1 12H7L6 7z" />
+          <path d="M9 7a3 3 0 0 1 6 0" />
+        </svg>
+      );
+    case "Finanzas":
+      return (
+        <svg {...common}>
+          <rect x="3" y="6" width="18" height="12" rx="2" />
+          <path d="M3 10h18" />
+        </svg>
+      );
+    case "Equipo":
+      return (
+        <svg {...common}>
+          <circle cx="9" cy="9" r="3" />
+          <circle cx="16" cy="10" r="2.2" />
+          <path d="M4 19c.6-2.6 2.6-4 5-4s4.4 1.4 5 4M14.5 15.2c1.6.2 2.8 1.2 3.5 2.8" />
         </svg>
       );
     case "Productos":
@@ -121,18 +159,20 @@ function Brand() {
 }
 
 function NavLinks({
+  items,
   pathname,
   pendingOrders,
   onNavigate,
 }: {
+  items: AdminNavItem[];
   pathname: string;
   pendingOrders: number;
   onNavigate?: () => void;
 }) {
   return (
     <nav className="grid gap-1 px-3">
-      {NAV.map((item) => {
-        const active = isActive(pathname, item.href, "exact" in item && item.exact);
+      {items.map((item) => {
+        const active = isActive(pathname, item.href, item.exact);
         return (
           <Link
             key={item.href}
@@ -158,14 +198,38 @@ function NavLinks({
   );
 }
 
-function SideFooter() {
+function SideFooter({
+  staffName,
+  roleLabel,
+}: {
+  staffName: string;
+  roleLabel: string;
+}) {
+  const [leaving, setLeaving] = useState(false);
+
+  async function logout() {
+    setLeaving(true);
+    await fetch("/api/admin/logout", { method: "POST" });
+    window.location.href = "/admin/login";
+  }
+
   return (
     <div className="mt-auto px-5 py-6">
+      <p className="truncate text-sm font-medium">{staffName}</p>
+      <p className="text-xs text-espresso-400 dark:text-espresso-100">{roleLabel}</p>
+      <button
+        type="button"
+        onClick={logout}
+        disabled={leaving}
+        className="mt-3 text-sm text-clay disabled:opacity-50"
+      >
+        {leaving ? "Saliendo..." : "Cerrar sesión"}
+      </button>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src="/images/surreal-roots-app-logo.jpg"
         alt=""
-        className="w-16 h-16 rounded-2xl object-cover"
+        className="mt-5 w-16 h-16 rounded-2xl object-cover"
       />
     </div>
   );
@@ -173,14 +237,20 @@ function SideFooter() {
 
 export function AdminShell({
   pendingOrders,
+  nav,
+  staffName,
+  roleLabel,
   children,
 }: {
   pendingOrders: number;
+  nav: AdminNavItem[];
+  staffName: string;
+  roleLabel: string;
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
-  const current = NAV.find((item) => isActive(pathname, item.href, "exact" in item && item.exact));
+  const current = nav.find((item) => isActive(pathname, item.href, item.exact));
 
   useEffect(() => {
     setOpen(false);
@@ -209,9 +279,9 @@ export function AdminShell({
       <aside className="hidden lg:flex lg:flex-col lg:sticky lg:top-0 lg:h-screen lg:overflow-hidden lg:border-r lg:border-[var(--border)] lg:bg-[#F3EBE3] dark:lg:bg-[#1A1410]">
         <Brand />
         <div className="flex-1 overflow-y-auto">
-          <NavLinks pathname={pathname} pendingOrders={pendingOrders} />
+          <NavLinks items={nav} pathname={pathname} pendingOrders={pendingOrders} />
         </div>
-        <SideFooter />
+        <SideFooter staffName={staffName} roleLabel={roleLabel} />
       </aside>
 
       <div className="min-w-0">
@@ -261,9 +331,9 @@ export function AdminShell({
                 </button>
               </div>
               <div className="flex-1 overflow-y-auto">
-                <NavLinks pathname={pathname} pendingOrders={pendingOrders} onNavigate={() => setOpen(false)} />
+                <NavLinks items={nav} pathname={pathname} pendingOrders={pendingOrders} onNavigate={() => setOpen(false)} />
               </div>
-              <SideFooter />
+              <SideFooter staffName={staffName} roleLabel={roleLabel} />
             </aside>
           </div>
         )}

@@ -1,7 +1,11 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { OpeningSplash } from "@/components/pwa/OpeningSplash";
 import { createServiceClient } from "@/lib/supabase/server";
+import { canAccessPath, navForRole, ROLE_LABEL } from "@/lib/staff/access";
+import { resolveStaffSession } from "@/lib/staff/session";
 
 export const metadata: Metadata = {
   title: "Admin — Surreal Roots",
@@ -31,24 +35,43 @@ const HIDE_BOOT = `(function () {
 })();`;
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
-  let pendingOrders = 0;
+  const path = headers().get("x-admin-path") ?? "";
+  const session = await resolveStaffSession();
 
-  try {
-    const supabase = createServiceClient();
-    const { count } = await supabase
-      .from("orders")
-      .select("id", { count: "exact", head: true })
-      .eq("status", "pending_payment");
-    pendingOrders = count ?? 0;
-  } catch {
-    pendingOrders = 0;
+  if (path === "/admin/login") {
+    if (session) redirect("/admin");
+  } else if (path && !session) {
+    redirect("/admin/login");
+  } else if (session && path && !canAccessPath(path, session.role)) {
+    redirect("/admin");
+  }
+
+  let pendingOrders = 0;
+  if (session && canAccessPath("/admin/pedidos", session.role)) {
+    try {
+      const supabase = createServiceClient();
+      const { count } = await supabase
+        .from("orders")
+        .select("id", { count: "exact", head: true })
+        .eq("status", "pending_payment");
+      pendingOrders = count ?? 0;
+    } catch {
+      pendingOrders = 0;
+    }
   }
 
   return (
     <>
       <OpeningSplash />
       <script dangerouslySetInnerHTML={{ __html: HIDE_BOOT }} />
-      <AdminShell pendingOrders={pendingOrders}>{children}</AdminShell>
+      <AdminShell
+        pendingOrders={pendingOrders}
+        nav={session ? navForRole(session.role) : []}
+        staffName={session?.name ?? ""}
+        roleLabel={session ? ROLE_LABEL[session.role] : ""}
+      >
+        {children}
+      </AdminShell>
     </>
   );
 }

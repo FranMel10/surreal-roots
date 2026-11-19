@@ -1,7 +1,10 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
+import { DepartmentHome } from "@/components/admin/DepartmentHome";
 import { getStoreDashboard } from "@/lib/admin/dashboard";
 import { contactPhoneHref } from "@/lib/orders/contactPhone";
 import { createServiceClient } from "@/lib/supabase/server";
+import { resolveStaffSession } from "@/lib/staff/session";
 
 export const revalidate = 0;
 
@@ -33,6 +36,16 @@ const ACTIONS = [
   { href: "/admin/cashback-rules", label: "Cashback" },
   { href: "/admin/vouchers", label: "Vouchers de descuento" },
   { href: "/admin/usuarios", label: "Usuarios" },
+  { href: "/admin/equipo", label: "Equipo" },
+];
+
+const OPERATION = [
+  { href: "/admin/ventas", label: "Ventas" },
+  { href: "/admin/inventario", label: "Inventario" },
+  { href: "/admin/ferias", label: "Ferias" },
+  { href: "/admin/produccion", label: "Producción" },
+  { href: "/admin/compras", label: "Compras" },
+  { href: "/admin/finanzas", label: "Finanzas" },
 ];
 
 function money(value: number) {
@@ -80,6 +93,12 @@ function formatWhen(iso: string) {
 }
 
 export default async function AdminHomePage() {
+  const session = await resolveStaffSession();
+  if (!session) redirect("/admin/login");
+  if (session.role !== "admin") {
+    return <DepartmentHome name={session.name} role={session.role} />;
+  }
+
   const supabase = createServiceClient();
   const [{ data: inquiries }, dashboard] = await Promise.all([
     supabase
@@ -95,7 +114,7 @@ export default async function AdminHomePage() {
     <div className="px-4 py-5 sm:px-6 lg:px-8 lg:py-8 max-w-6xl">
       <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="font-display text-3xl sm:text-4xl leading-none">Hola</h2>
+          <h2 className="font-display text-3xl sm:text-4xl leading-none">Hola, {session.name}</h2>
           <p className="mt-2 text-sm text-espresso-400 dark:text-espresso-100">
             Aquí tienes un resumen de tu tienda Surreal Roots.
           </p>
@@ -103,6 +122,18 @@ export default async function AdminHomePage() {
         <p className="rounded-xl border border-[var(--border)] bg-white px-3 py-2 text-sm dark:bg-[var(--card)]">
           Hoy · {dashboard.todayLabel}
         </p>
+      </div>
+
+      <div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
+        {OPERATION.map((item) => (
+          <Link
+            key={item.href}
+            href={item.href}
+            className="rounded-2xl border border-[var(--border)] bg-white px-4 py-3 text-sm font-medium shadow-[0_8px_24px_rgba(33,21,17,0.04)] dark:bg-[var(--card)]"
+          >
+            {item.label}
+          </Link>
+        ))}
       </div>
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">

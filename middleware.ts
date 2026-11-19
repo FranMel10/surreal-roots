@@ -1,7 +1,9 @@
 import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
 import { NextResponse, type NextFetchEvent, type NextRequest } from "next/server";
-import { ADMIN_SESSION_COOKIE, verifyAdminSessionToken } from "@/lib/adminAuth";
+import { ADMIN_SESSION_COOKIE } from "@/lib/adminAuth";
 import { isClerkEnabled } from "@/lib/auth/clerkEnabled";
+import { canAccessApi, canAccessPath } from "@/lib/staff/access";
+import { resolveStaffFromToken } from "@/lib/staff/resolve";
 
 const isAdminRoute = createRouteMatcher(["/admin(.*)", "/api/admin(.*)"]);
 const isCustomerApi = createRouteMatcher([
@@ -25,23 +27,41 @@ function absoluteOrigin(req: NextRequest) {
   return host ? `${proto}://${host}` : "https://localhost";
 }
 
+function nextWithPath(req: NextRequest) {
+  const requestHeaders = new Headers(req.headers);
+  requestHeaders.set("x-admin-path", req.nextUrl.pathname);
+  return NextResponse.next({ request: { headers: requestHeaders } });
+}
+
 async function handleAdmin(req: NextRequest) {
   if (!isAdminRoute(req)) return null;
 
   const { pathname } = req.nextUrl;
   if (pathname === "/admin/login" || pathname === "/api/admin/login") {
-    return NextResponse.next();
+    return nextWithPath(req);
   }
 
   const token = req.cookies.get(ADMIN_SESSION_COOKIE)?.value;
-  if (!(await verifyAdminSessionToken(token))) {
+  const session = await resolveStaffFromToken(token).catch(() => null);
+  if (!session) {
     if (pathname.startsWith("/api/admin")) {
       return NextResponse.json({ error: "No autorizado" }, { status: 401 });
     }
     return NextResponse.redirect(new URL("/admin/login", absoluteOrigin(req)));
   }
 
-  return NextResponse.next();
+  const allowed = pathname.startsWith("/api/admin")
+    ? canAccessApi(pathname, session.role)
+    : canAccessPath(pathname, session.role);
+
+  if (!allowed) {
+    if (pathname.startsWith("/api/admin")) {
+      return NextResponse.json({ error: "No tenés permiso para esto" }, { status: 403 });
+    }
+    return NextResponse.redirect(new URL("/admin", absoluteOrigin(req)));
+  }
+
+  return nextWithPath(req);
 }
 
 async function adminOnlyMiddleware(req: NextRequest) {
