@@ -23,16 +23,24 @@ export function ProductCard({ product }: { product: Product }) {
   return (
     <article className="sr-lift rounded-[24px] border border-[var(--border)] bg-[var(--card)] overflow-hidden">
       <Link href={`/producto/${product.id}`} className="block">
-        <div className="relative aspect-[4/5] bg-espresso-900">
+        <div className={`relative aspect-[4/5] ${shot?.badge === "Saturnalia" ? "bg-[#F6F1EA]" : "bg-espresso-900"}`}>
           {img ? (
-            <Image src={img} alt={title} fill sizes="(max-width: 640px) 100vw, 50vw" className="object-cover" />
+            <Image
+              src={img}
+              alt={title}
+              fill
+              sizes="(max-width: 640px) 100vw, 50vw"
+              className={shot?.badge === "Saturnalia" ? "object-contain" : "object-cover"}
+            />
           ) : null}
         </div>
       </Link>
 
       <div className="p-5">
-        {shot?.limited ? (
-          <p className="text-clay text-xs uppercase tracking-[0.18em] mb-1">Edición limitada</p>
+        {shot?.badge || shot?.limited ? (
+          <p className="text-clay text-xs uppercase tracking-[0.18em] mb-1">
+            {shot.badge ?? "Edición limitada"}
+          </p>
         ) : null}
         <Link href={`/producto/${product.id}`}>
           <h3 className="font-display text-2xl mb-2">{title}</h3>

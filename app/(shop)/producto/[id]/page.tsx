@@ -28,12 +28,22 @@ export default async function ProductPage({ params }: { params: { id: string } }
           ← Menú
         </Link>
       </p>
-      <div className="relative w-full aspect-[4/5] rounded-[24px] bg-espresso-900 overflow-hidden mb-6 border border-[var(--border)]">
-        {img ? <Image src={img} alt={title} fill sizes="(max-width: 512px) 100vw, 512px" className="object-cover" /> : null}
+      <div className={`relative w-full aspect-[4/5] rounded-[24px] overflow-hidden mb-6 border border-[var(--border)] ${shot?.badge === "Saturnalia" ? "bg-[#F6F1EA]" : "bg-espresso-900"}`}>
+        {img ? (
+          <Image
+            src={img}
+            alt={title}
+            fill
+            sizes="(max-width: 512px) 100vw, 512px"
+            className={shot?.badge === "Saturnalia" ? "object-contain" : "object-cover"}
+          />
+        ) : null}
       </div>
 
-      {shot?.limited ? (
-        <p className="text-clay text-xs uppercase tracking-[0.18em] mb-2">Edición limitada</p>
+      {shot?.badge || shot?.limited ? (
+        <p className="text-clay text-xs uppercase tracking-[0.18em] mb-2">
+          {shot.badge ?? "Edición limitada"}
+        </p>
       ) : null}
       <h1 className="font-display text-3xl mb-3">{title}</h1>
       {description ? (

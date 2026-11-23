@@ -5,14 +5,17 @@ import { ProductCard } from "@/components/menu/ProductCard";
 import { getCurrentCustomerId } from "@/lib/customer";
 import { getActivePickupLocation, isWithFrancisco } from "@/lib/orders/pickupLocations";
 import { DirectionsLink } from "@/components/order/DirectionsLink";
+import { SaturnaliaMark } from "@/components/home/SaturnaliaMark";
 
 function menuRank(name: string) {
   const key = name.toLowerCase();
-  if (key.includes("temporada") || key.includes("elixir") || key.includes("otoño") || key.includes("otono")) return 0;
-  if (key.includes("clásico") || key.includes("clasico")) return 1;
-  if (key.includes("pacamara")) return 2;
-  if (key.includes("prensa")) return 3;
-  return 4;
+  if (key.includes("navide") || key.includes("rubí") || key.includes("rubi")) return 0;
+  if (key.includes("menta")) return 1;
+  if (key.includes("temporada") || key.includes("elixir") || key.includes("otoño") || key.includes("otono")) return 2;
+  if (key.includes("clásico") || key.includes("clasico")) return 3;
+  if (key.includes("pacamara")) return 4;
+  if (key.includes("prensa")) return 5;
+  return 6;
 }
 
 export default async function MenuPage() {
@@ -51,6 +54,9 @@ export default async function MenuPage() {
   return (
     <div>
       <header className="px-4 sm:px-6 py-6 max-w-4xl mx-auto">
+        <div className="mb-3">
+          <SaturnaliaMark />
+        </div>
         <h1 className="font-display text-3xl sm:text-4xl">Menú</h1>
         {fulfillmentLabel ? (
           <p className="text-sm text-espresso-400 dark:text-espresso-100 mt-2">

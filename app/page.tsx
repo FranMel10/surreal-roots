@@ -6,7 +6,8 @@ import { LandingPwa } from "@/components/home/LandingPwa";
 import { getCurrentCustomerId } from "@/lib/customer";
 import { createServiceClient } from "@/lib/supabase/server";
 import { LIBRA_CATEGORY_NAME } from "@/lib/orders/priceCart";
-import { catalogShot } from "@/lib/catalog/shots";
+import { catalogShot, isSaturnalia } from "@/lib/catalog/shots";
+import { SaturnaliaMark } from "@/components/home/SaturnaliaMark";
 import { ClearGuestCartOnHome } from "@/components/cart/ClearGuestCartOnHome";
 import { SiteFooter } from "@/components/legal/SiteFooter";
 
@@ -58,10 +59,10 @@ export default async function HomePage() {
   ]);
 
   const libraId = categories?.find((c) => c.name === LIBRA_CATEGORY_NAME)?.id;
+  const saturnalia = (products ?? []).filter((p) => p.category_id === libraId && isSaturnalia(p.name));
   const pounds = (products ?? []).filter((p) => {
-    if (p.category_id !== libraId) return false;
+    if (p.category_id !== libraId || isSaturnalia(p.name)) return false;
     const n = p.name.toLowerCase();
-    if (n.includes("navid")) return true;
     return !(n.includes("temporada") || n.includes("elixir") || n.includes("otoño") || n.includes("otono"));
   });
 
@@ -89,11 +90,14 @@ export default async function HomePage() {
             Surreal Roots
           </h1>
           <p
-            className="sr-hero-in sr-hero-in-2 text-[#E8C98A] text-2xl sm:text-4xl uppercase tracking-[0.28em] font-bold mb-8"
+            className="sr-hero-in sr-hero-in-2 text-[#E8C98A] text-2xl sm:text-4xl uppercase tracking-[0.28em] font-bold mb-4"
             style={{ textShadow: "0 2px 14px rgba(0,0,0,0.8)" }}
           >
             Coffee
           </p>
+          <div className="sr-hero-in sr-hero-in-2 mb-8">
+            <SaturnaliaMark onDark />
+          </div>
           <p className="sr-hero-in sr-hero-in-3 font-display text-3xl sm:text-5xl leading-tight mb-4 sm:mb-5 drop-shadow-[0_2px_12px_rgba(0,0,0,0.7)]">
             Ordená tu café.
             <br />
@@ -133,6 +137,41 @@ export default async function HomePage() {
           ))}
         </div>
       </section>
+
+      {saturnalia.length > 0 && (
+        <section className="px-4 sm:px-6 pt-12 sm:pt-16 max-w-4xl mx-auto">
+          <div className="text-center mb-8">
+            <SaturnaliaMark />
+            <h2 className="font-display text-2xl sm:text-3xl mt-3">Dos libras de Navidad</h2>
+            <p className="text-sm text-espresso-400 dark:text-espresso-100 mt-2 max-w-lg mx-auto">
+              Rubí Navideño y Menta Lunar. Bourbon de Apaneca-Ilamatepec, $8 la libra, mientras dure la temporada.
+            </p>
+          </div>
+          <div className="grid gap-5 sm:grid-cols-2">
+            {saturnalia.map((product) => {
+              const shot = catalogShot(product.name);
+              const img = shot?.src ?? product.image_url;
+              return (
+                <Link
+                  key={product.id}
+                  href={`/producto/${product.id}`}
+                  className="sr-lift rounded-[24px] border border-[var(--border)] bg-[var(--card)] overflow-hidden"
+                >
+                  <div className="relative aspect-[3/4] bg-[#F6F1EA]">
+                    {img ? (
+                      <Image src={img} alt={shot?.displayName ?? product.name} fill sizes="(max-width: 640px) 100vw, 50vw" className="object-contain" />
+                    ) : null}
+                  </div>
+                  <div className="p-4 flex items-center justify-between">
+                    <p className="font-medium">{shot?.displayName ?? product.name}</p>
+                    <p className="text-sm">${Number(product.price).toFixed(2)}</p>
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+        </section>
+      )}
 
       {pounds.length > 0 && (
         <section className="px-4 sm:px-6 py-12 sm:py-16 max-w-4xl mx-auto">
