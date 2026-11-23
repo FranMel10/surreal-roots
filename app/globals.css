@@ -285,10 +285,70 @@ body {
   }
 }
 
+.sr-season {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  overflow: hidden;
+}
+
+.sr-lights {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 28px;
+}
+
+.sr-bulb {
+  position: absolute;
+  width: 8px;
+  height: 11px;
+  border-radius: 50%;
+  transform: translateX(-50%);
+  animation: sr-twinkle 2.4s ease-in-out infinite;
+}
+
+.sr-flake {
+  position: absolute;
+  top: -16px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgba(33, 21, 17, 0.18), 0 0 6px rgba(255, 255, 255, 0.7);
+  animation-name: sr-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+@keyframes sr-fall {
+  to {
+    transform: translate3d(var(--sr-drift, 12px), 105vh, 0);
+  }
+}
+
+@keyframes sr-twinkle {
+  0%,
+  100% {
+    opacity: 0.4;
+    filter: brightness(0.75);
+  }
+  50% {
+    opacity: 1;
+    filter: brightness(1.25);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .sr-boot-coffee,
-  .sr-boot-steam {
+  .sr-boot-steam,
+  .sr-flake,
+  .sr-bulb {
     animation: none;
+  }
+
+  .sr-snow {
+    display: none;
   }
 
   .sr-boot-coffee {

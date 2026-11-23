@@ -5,6 +5,7 @@ import { AppClerkProvider } from "@/components/auth/AppClerkProvider";
 import { RegisterServiceWorker } from "@/components/pwa/RegisterServiceWorker";
 import { TouchPress } from "@/components/ui/TouchPress";
 import { CookieNotice } from "@/components/legal/CookieNotice";
+import { SeasonDecor } from "@/components/season/SeasonDecor";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -60,6 +61,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="es" className={`${inter.variable} ${playfair.variable}`}>
       <body className="font-body min-h-screen">
+        <SeasonDecor />
         {publishableKey ? <AppClerkProvider publishableKey={publishableKey}>{inner}</AppClerkProvider> : inner}
       </body>
     </html>

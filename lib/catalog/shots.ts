@@ -24,7 +24,7 @@ export function catalogShot(name: string): CatalogShot | null {
   const key = name.toLowerCase();
   if (key.includes("navide") || key.includes("rubí") || key.includes("rubi")) {
     return {
-      src: "/images/rubi-navideno-menu.jpg",
+      src: "/images/rubi-navideno-bolsa-blanca.jpg",
       displayName: "Rubí Navideño",
       description: RUBI_NAVIDENO_BLURB,
       badge: "Saturnalia",
@@ -32,7 +32,7 @@ export function catalogShot(name: string): CatalogShot | null {
   }
   if (key.includes("menta lunar")) {
     return {
-      src: "/images/menta-lunar-menu.jpg",
+      src: "/images/menta-lunar-bolsa-blanca.jpg",
       displayName: "Menta Lunar",
       description: MENTA_LUNAR_BLURB,
       badge: "Saturnalia",

@@ -157,9 +157,9 @@ export default async function HomePage() {
                   href={`/producto/${product.id}`}
                   className="sr-lift rounded-[24px] border border-[var(--border)] bg-[var(--card)] overflow-hidden"
                 >
-                  <div className="relative aspect-[3/4] bg-[#F6F1EA]">
+                  <div className="relative aspect-[3/4] bg-espresso-900">
                     {img ? (
-                      <Image src={img} alt={shot?.displayName ?? product.name} fill sizes="(max-width: 640px) 100vw, 50vw" className="object-contain" />
+                      <Image src={img} alt={shot?.displayName ?? product.name} fill sizes="(max-width: 640px) 100vw, 50vw" className="object-cover" />
                     ) : null}
                   </div>
                   <div className="p-4 flex items-center justify-between">
