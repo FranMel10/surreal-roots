@@ -21,6 +21,7 @@ const config: Config = {
       fontFamily: {
         display: ["var(--font-display)"],
         body: ["var(--font-body)"],
+        merch: ["var(--font-merch)", "Georgia", "serif"],
       },
       borderRadius: {
         sm: "4px",

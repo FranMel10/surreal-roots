@@ -13,6 +13,7 @@ const isCustomerApi = createRouteMatcher([
   "/api/rewards/redeem(.*)",
   "/api/benefits/claim(.*)",
   "/api/roulette(.*)",
+  "/api/merch(.*)",
 ]);
 
 function clerkReady() {

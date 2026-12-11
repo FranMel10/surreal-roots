@@ -672,3 +672,6 @@ on conflict (id) do nothing;
 create policy "Public read allied-logos"
 on storage.objects for select
 using (bucket_id = 'allied-logos');
+
+-- Surreal Merch (catálogo, variantes, pedidos y bucket merch-images) vive en
+-- supabase/migrations/20261211150000_surreal_merch.sql. No comparte tablas con el café.

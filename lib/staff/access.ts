@@ -39,6 +39,7 @@ export const ADMIN_NAV: readonly AdminNavItem[] = [
   { href: "/admin/compras", label: "Compras", roles: ["admin", "inventory", "purchasing", "finance"] },
   { href: "/admin/finanzas", label: "Finanzas", roles: ["admin", "finance"] },
   { href: "/admin/productos", label: "Productos", roles: ["admin"] },
+  { href: "/admin/merch", label: "Surreal Merch", roles: ["admin"] },
   { href: "/admin/categorias", label: "Categorías", roles: ["admin"] },
   { href: "/admin/cashback-rules", label: "Cashback", roles: ["admin"] },
   { href: "/admin/vouchers", label: "Vouchers", roles: ["admin"] },

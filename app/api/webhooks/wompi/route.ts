@@ -179,6 +179,20 @@ export async function POST(req: NextRequest) {
  if (payload.ResultadoTransaccion === "ExitosaAprobada") {
     const supabase = createServiceClient();
 
+    if (identificadorEnlaceComercio?.startsWith("merch-")) {
+      await supabase
+        .from("merch_orders")
+        .update({
+          payment_status: "paid",
+          order_status: "confirmed",
+          wompi_transaction_id: payload.IdTransaccion,
+        })
+        .eq("identificador_enlace_comercio", identificadorEnlaceComercio)
+        .eq("payment_status", "pending");
+
+      return NextResponse.json({ received: true });
+    }
+
     // Busca por el identificador exacto de Wompi, sin filtrar todavía por
     // status — así se detecta tanto el caso normal (pending_payment) como
     // el caso raro donde el cliente reintentó y esta orden ya quedó

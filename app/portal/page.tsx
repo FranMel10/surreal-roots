@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import Link from "next/link";
+import Image from "next/image";
 import { getCurrentCustomerId } from "@/lib/customer";
 import { createServiceClient } from "@/lib/supabase/server";
 import { getLatestPaidOrder } from "@/lib/orders/getOrderConfirmation";
@@ -86,6 +87,19 @@ export default async function PortalHomePage() {
       </div>
 
       <HeroCard />
+
+      <Link href="/merch" className="block overflow-hidden border border-[#FFDE59]/40 bg-[#002D96] text-cream">
+        <div className="grid grid-cols-[7.5rem_minmax(0,1fr)] sm:grid-cols-[9rem_minmax(0,1fr)]">
+          <div className="relative min-h-[9.5rem]">
+            <Image src="/images/merch/surreal-club-front.jpg" alt="" fill sizes="144px" className="object-cover" />
+          </div>
+          <div className="p-4 sm:p-5">
+            <p className="text-[10px] uppercase tracking-[0.22em] text-[#FFDE59]">The Surreal Universe</p>
+            <p className="mt-2 font-display text-xl leading-tight text-cream">Your coffee has a culture. Now wear it.</p>
+            <p className="mt-3 text-[11px] uppercase tracking-[0.18em] text-cream">Explore merch</p>
+          </div>
+        </div>
+      </Link>
 
       {!name ? <CompleteProfileCard /> : null}
 

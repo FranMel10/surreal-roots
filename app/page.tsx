@@ -125,6 +125,31 @@ export default async function HomePage() {
         </div>
       </section>
 
+      <section className="bg-[#002D96] text-white">
+        <div className="max-w-5xl mx-auto grid md:grid-cols-2">
+          <div className="relative min-h-[280px]">
+            <Image
+              src="/images/merch/surreal-club-front.jpg"
+              alt="Playera negra Surreal Club"
+              fill
+              sizes="(max-width: 768px) 100vw, 50vw"
+              className="object-cover"
+            />
+          </div>
+          <div className="px-6 py-12 sm:px-10 flex flex-col justify-center">
+            <p className="text-[#FFDE59] text-[11px] uppercase tracking-[0.28em] mb-3">Surreal Merch</p>
+            <h2 className="font-display text-4xl sm:text-5xl leading-none mb-3">Wear your imagination.</h2>
+            <p className="text-white/80 text-sm mb-8 max-w-sm">Coffee, art and things worth wearing.</p>
+            <Link
+              href="/merch"
+              className="sr-press inline-block w-fit bg-[#FFDE59] text-[#171717] px-6 py-3 text-xs uppercase tracking-[0.2em] font-medium"
+            >
+              Shop merch
+            </Link>
+          </div>
+        </div>
+      </section>
+
       <section className="px-4 sm:px-6 py-12 sm:py-16 max-w-4xl mx-auto">
         <h2 className="font-display text-2xl sm:text-3xl text-center mb-8">Así pedís</h2>
         <div className="grid gap-4 sm:grid-cols-3">

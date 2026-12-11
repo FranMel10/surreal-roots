@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import { getOrderConfirmationByField } from "@/lib/orders/getOrderConfirmation";
 import { OrderConfirmationView } from "@/components/checkout/OrderConfirmationView";
 
@@ -10,6 +11,9 @@ export default async function ConfirmacionSinIdPage({
   searchParams: { identificadorEnlaceComercio?: string };
 }) {
   const identificador = searchParams.identificadorEnlaceComercio;
+  if (identificador?.startsWith("merch-")) {
+    redirect(`/merch/confirmacion?identificador=${encodeURIComponent(identificador)}`);
+  }
   const data = identificador
     ? await getOrderConfirmationByField("identificador_enlace_comercio", identificador)
     : null;

@@ -89,6 +89,13 @@ function NavIcon({ label }: { label: string }) {
           <path d="M4 19c.6-2.6 2.6-4 5-4s4.4 1.4 5 4M14.5 15.2c1.6.2 2.8 1.2 3.5 2.8" />
         </svg>
       );
+    case "Surreal Merch":
+      return (
+        <svg {...common}>
+          <path d="M8 8h8v11H8z" />
+          <path d="M8 8c0-2.2 1.8-4 4-4s4 1.8 4 4" />
+        </svg>
+      );
     case "Productos":
       return (
         <svg {...common}>

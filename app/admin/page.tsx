@@ -29,6 +29,7 @@ const STATUS_STYLES: Record<string, string> = {
 };
 
 const ACTIONS = [
+  { href: "/admin/merch", label: "Surreal Merch" },
   { href: "/admin/productos/nuevo", label: "Crear producto" },
   { href: "/admin/pedidos", label: "Ver pedidos" },
   { href: "/admin/aliados/validar", label: "Validar códigos" },
