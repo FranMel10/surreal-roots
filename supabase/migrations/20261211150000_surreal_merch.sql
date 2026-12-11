@@ -487,7 +487,7 @@ insert into public.merch_products (
   'Playera negra. SURREAL CLUB al frente y el gato de tres ojos en una taza, atrás. Regular a $20. Oversized a $22. Tallas M, L y XL.',
   20,
   'a1111111-1111-4111-8111-111111111111',
-  '/images/merch/surreal-club-front.jpg',
+  '/images/merch/surreal-club-studio.png',
   'active',
   true,
   false,
@@ -509,5 +509,6 @@ values
 
 insert into public.merch_product_images (product_id, image_url, alt_text, display_order, is_primary)
 values
-  ('b2222222-2222-4222-8222-222222222222', '/images/merch/surreal-club-front.jpg', 'Playera negra Surreal Club', 0, true),
-  ('b2222222-2222-4222-8222-222222222222', '/images/merch/surreal-club-market.jpg', 'Espalda de la playera Surreal Roots Coffee en la feria', 1, false);
+  ('b2222222-2222-4222-8222-222222222222', '/images/merch/surreal-club-studio.png', 'Playera Surreal Club: arte, frente y espalda', 0, true),
+  ('b2222222-2222-4222-8222-222222222222', '/images/merch/surreal-club-front.jpg', 'Playera negra Surreal Club', 1, false),
+  ('b2222222-2222-4222-8222-222222222222', '/images/merch/surreal-club-market.jpg', 'Espalda de la playera Surreal Roots Coffee en la feria', 2, false);

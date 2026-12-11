@@ -5,7 +5,7 @@ import type { MerchImage as GalleryImage, MerchProduct, MerchVariant } from "@/l
 import { unitPrice } from "@/lib/merch/catalog";
 import { money, variantLabel } from "@/lib/merch/format";
 import { useMerchCart } from "@/lib/merch/cart";
-import { MerchImage } from "@/components/merch/MerchImage";
+import { isStudioSheet, MerchImage } from "@/components/merch/MerchImage";
 import { useLocale } from "@/components/i18n/LocaleProvider";
 import { merchCopy } from "@/lib/i18n/merch";
 import { phraseLabel, productDescription, tokenLabel } from "@/lib/i18n/labels";
@@ -65,12 +65,12 @@ export function ProductPurchase({
   return (
     <div className="grid gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-12">
       <div>
-        <div className="relative aspect-[4/5] bg-[#171717]">
+        <div className={`relative aspect-square ${activeImage && isStudioSheet(activeImage.image_url) ? "bg-[#F4F1EA]" : "bg-[#171717]"}`}>
           {activeImage ? (
             <MerchImage
               src={activeImage.image_url}
               alt={activeImage.alt_text || product.name}
-              className="object-cover"
+              fit={isStudioSheet(activeImage.image_url) ? "contain" : "cover"}
               sizes="(max-width: 1024px) 100vw, 50vw"
               priority
             />
@@ -83,10 +83,10 @@ export function ProductPurchase({
                 key={image.id}
                 type="button"
                 onClick={() => setImageId(image.id)}
-                className={`relative h-16 w-14 bg-[#171717] ${image.id === activeImage?.id ? "outline outline-2 outline-[#002D96]" : ""}`}
+                className={`relative h-16 w-16 ${isStudioSheet(image.image_url) ? "bg-[#F4F1EA]" : "bg-[#171717]"} ${image.id === activeImage?.id ? "outline outline-2 outline-[#002D96]" : ""}`}
                 aria-label={copy.viewPhoto}
               >
-                <MerchImage src={image.image_url} alt="" className="object-cover" sizes="56px" />
+                <MerchImage src={image.image_url} alt="" fit={isStudioSheet(image.image_url) ? "contain" : "cover"} sizes="64px" />
               </button>
             ))}
           </div>

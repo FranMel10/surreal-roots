@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { loadActiveCategories, loadCatalog, availableUnits, fromPrice } from "@/lib/merch/catalog";
 import { money } from "@/lib/merch/format";
-import { MerchImage } from "@/components/merch/MerchImage";
+import { isStudioSheet, MerchImage } from "@/components/merch/MerchImage";
 import { getLocale } from "@/lib/i18n/getLocale";
 import { merchCopy } from "@/lib/i18n/merch";
 import { categoryLabel, tokenLabel } from "@/lib/i18n/labels";
@@ -66,9 +66,14 @@ export default async function MerchPage({
           <p className="py-16 text-sm">{copy.empty}</p>
         ) : single ? (
           <Link href={`/merch/${single.slug}`} className="mt-8 grid gap-6 lg:grid-cols-2">
-            <div className="relative aspect-[4/5] bg-[#171717]">
+            <div className={`relative aspect-square ${single.main_image && isStudioSheet(single.main_image) ? "bg-[#F4F1EA]" : "bg-[#171717]"}`}>
               {single.main_image ? (
-                <MerchImage src={single.main_image} alt={single.name} className="object-cover" sizes="(max-width: 1024px) 100vw, 50vw" />
+                <MerchImage
+                  src={single.main_image}
+                  alt={single.name}
+                  fit={isStudioSheet(single.main_image) ? "contain" : "cover"}
+                  sizes="(max-width: 1024px) 100vw, 50vw"
+                />
               ) : null}
             </div>
             <div className="flex flex-col justify-end pb-2">
@@ -85,9 +90,14 @@ export default async function MerchPage({
           <div className="mt-8 grid grid-cols-2 gap-x-3 gap-y-8 lg:grid-cols-3">
             {products.map((product) => (
               <Link key={product.id} href={`/merch/${product.slug}`} className="group">
-                <div className="relative aspect-[4/5] bg-[#171717]">
+                <div className={`relative aspect-square ${product.main_image && isStudioSheet(product.main_image) ? "bg-[#F4F1EA]" : "bg-[#171717]"}`}>
                   {product.main_image ? (
-                    <MerchImage src={product.main_image} alt={product.name} className="object-cover" sizes="(max-width: 1024px) 50vw, 33vw" />
+                    <MerchImage
+                      src={product.main_image}
+                      alt={product.name}
+                      fit={isStudioSheet(product.main_image) ? "contain" : "cover"}
+                      sizes="(max-width: 1024px) 50vw, 33vw"
+                    />
                   ) : null}
                 </div>
                 {product.badge ? (
