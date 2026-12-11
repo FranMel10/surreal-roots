@@ -10,41 +10,14 @@ import { catalogShot, isSaturnalia } from "@/lib/catalog/shots";
 import { SaturnaliaMark } from "@/components/home/SaturnaliaMark";
 import { ClearGuestCartOnHome } from "@/components/cart/ClearGuestCartOnHome";
 import { SiteFooter } from "@/components/legal/SiteFooter";
-
-const BENEFITS = [
-  {
-    title: "15% en tu primera libra",
-    body: "Voucher de bienvenida. Una vez por cliente, en tu primer compra de cualquier libra del menú.",
-  },
-  {
-    title: "Cashback en dólares",
-    body: "Redimible en próximas compras. En ciertas fechas del año tu pedido entra en ofertas de cashback.",
-  },
-  {
-    title: "Ruleta Surreal",
-    body: "La podés girar una vez cada 24 horas. Ganá puntos para canjear regalos con nuestras marcas aliadas.",
-  },
-] as const;
-
-const STEPS = [
-  {
-    n: "01",
-    title: "Elegí cómo lo querés",
-    body: "Pickup en una tienda asociada o con Francisco, o delivery: nos dejás la dirección y te lo llevamos a la puerta.",
-  },
-  {
-    n: "02",
-    title: "Armá tu pedido",
-    body: "Libras, café para tomar o utensilios. El menú se mira sin cuenta; el correo entra al pagar o al afiliarte.",
-  },
-  {
-    n: "03",
-    title: "Pagá y volvé",
-    body: "Pagás, sumás puntos y cashback. Al día siguiente podés girar la ruleta otra vez.",
-  },
-] as const;
+import { getLocale } from "@/lib/i18n/getLocale";
+import { homeCopy } from "@/lib/i18n/home";
+import { merchCopy } from "@/lib/i18n/merch";
 
 export default async function HomePage() {
+  const locale = getLocale();
+  const copy = homeCopy(locale);
+  const merch = merchCopy(locale);
   const customerId = await getCurrentCustomerId();
   if (customerId) redirect("/portal");
 
@@ -74,7 +47,7 @@ export default async function HomePage() {
       <section className="relative min-h-[78vh] sm:min-h-[88vh] flex items-end">
         <Image
           src="/images/home-banner.jpg"
-          alt="Gatos de tres ojos en un cafetal, ilustración surrealista de Surreal Roots"
+          alt={copy.heroAlt}
           fill
           priority
           sizes="100vw"
@@ -99,27 +72,25 @@ export default async function HomePage() {
             <SaturnaliaMark onDark />
           </div>
           <p className="sr-hero-in sr-hero-in-3 font-display text-3xl sm:text-5xl leading-tight mb-4 sm:mb-5 drop-shadow-[0_2px_12px_rgba(0,0,0,0.7)]">
-            Ordená tu café.
+            {copy.heroLine1}
             <br />
-            Ganá con cada pedido.
+            {copy.heroLine2}
           </p>
           <p className="sr-hero-in sr-hero-in-4 text-cream/90 text-base sm:text-lg mb-8 sm:mb-10 max-w-xl mx-auto drop-shadow-[0_2px_8px_rgba(0,0,0,0.7)]">
-            Podés pasar a traer tu café en nuestras tiendas asociadas, o te lo dejamos en la puerta de
-            tu casa: agregá la dirección. También podés afiliarte para vender nuestro café y ganar un
-            ingreso extra.
+            {copy.heroBody}
           </p>
           <div className="sr-hero-in sr-hero-in-5 flex flex-col sm:flex-row gap-3 justify-center">
             <Link
               href="/menu"
               className="sr-press inline-block rounded-full bg-cream text-espresso-900 px-8 py-3 font-medium shadow-[0_8px_20px_rgba(0,0,0,0.35)]"
             >
-              Ver menú
+              {copy.menu}
             </Link>
             <Link
               href="/afiliate"
               className="sr-press inline-block rounded-full border border-[#E8C98A]/80 text-[#E8C98A] px-8 py-3 font-medium"
             >
-              Afiliate a Surreal Roots
+              {copy.affiliate}
             </Link>
           </div>
         </div>
@@ -130,30 +101,30 @@ export default async function HomePage() {
           <div className="relative min-h-[280px]">
             <Image
               src="/images/merch/surreal-club-front.jpg"
-              alt="Playera negra Surreal Club"
+              alt={merch.homeAlt}
               fill
               sizes="(max-width: 768px) 100vw, 50vw"
               className="object-cover"
             />
           </div>
           <div className="px-6 py-12 sm:px-10 flex flex-col justify-center">
-            <p className="text-[#FFDE59] text-[11px] uppercase tracking-[0.28em] mb-3">Surreal Merch</p>
-            <h2 className="font-display text-4xl sm:text-5xl leading-none mb-3">Wear your imagination.</h2>
-            <p className="text-white/80 text-sm mb-8 max-w-sm">Coffee, art and things worth wearing.</p>
+            <p className="text-[#FFDE59] text-[11px] uppercase tracking-[0.28em] mb-3">{merch.homeKicker}</p>
+            <h2 className="font-display text-4xl sm:text-5xl leading-none mb-3">{merch.homeTitle}</h2>
+            <p className="text-white/80 text-sm mb-8 max-w-sm">{merch.homeBody}</p>
             <Link
               href="/merch"
               className="sr-press inline-block w-fit bg-[#FFDE59] text-[#171717] px-6 py-3 text-xs uppercase tracking-[0.2em] font-medium"
             >
-              Shop merch
+              {merch.homeCta}
             </Link>
           </div>
         </div>
       </section>
 
       <section className="px-4 sm:px-6 py-12 sm:py-16 max-w-4xl mx-auto">
-        <h2 className="font-display text-2xl sm:text-3xl text-center mb-8">Así pedís</h2>
+        <h2 className="font-display text-2xl sm:text-3xl text-center mb-8">{copy.stepsTitle}</h2>
         <div className="grid gap-4 sm:grid-cols-3">
-          {STEPS.map((step) => (
+          {copy.steps.map((step) => (
             <div key={step.n} className="sr-lift rounded-[20px] border border-[var(--border)] bg-[var(--card)] p-5">
               <p className="text-[#C5A572] text-xs tracking-[0.2em] mb-2">{step.n}</p>
               <p className="font-medium mb-2">{step.title}</p>
@@ -167,9 +138,9 @@ export default async function HomePage() {
         <section className="px-4 sm:px-6 pt-12 sm:pt-16 max-w-4xl mx-auto">
           <div className="text-center mb-8">
             <SaturnaliaMark />
-            <h2 className="font-display text-2xl sm:text-3xl mt-3">Dos libras de Navidad</h2>
+            <h2 className="font-display text-2xl sm:text-3xl mt-3">{copy.saturnaliaTitle}</h2>
             <p className="text-sm text-espresso-400 dark:text-espresso-100 mt-2 max-w-lg mx-auto">
-              Rubí Navideño y Menta Lunar. Bourbon de Apaneca-Ilamatepec, $8 la libra, mientras dure la temporada.
+              {copy.saturnaliaBody}
             </p>
           </div>
           <div className="grid gap-5 sm:grid-cols-2">
@@ -200,9 +171,9 @@ export default async function HomePage() {
 
       {pounds.length > 0 && (
         <section className="px-4 sm:px-6 py-12 sm:py-16 max-w-4xl mx-auto">
-          <h2 className="font-display text-2xl sm:text-3xl text-center mb-2">Libras de la casa</h2>
+          <h2 className="font-display text-2xl sm:text-3xl text-center mb-2">{copy.poundsTitle}</h2>
           <p className="text-sm text-espresso-400 dark:text-espresso-100 text-center mb-8 max-w-lg mx-auto">
-            Café de altura. Fincas de Ahuachapán y Apaneca. Bolsa premium para llevar a todos lados.
+            {copy.poundsBody}
           </p>
           <div className="grid gap-5 sm:grid-cols-2">
             {pounds.map((product) => {
@@ -231,9 +202,9 @@ export default async function HomePage() {
       )}
 
       <section className="px-4 sm:px-6 py-12 sm:py-16 max-w-4xl mx-auto">
-        <h2 className="font-display text-2xl sm:text-3xl text-center mb-2">Beneficios de hacer tu perfil</h2>
+        <h2 className="font-display text-2xl sm:text-3xl text-center mb-2">{copy.benefitsTitle}</h2>
         <div className="grid gap-4 sm:grid-cols-3 mt-8">
-          {BENEFITS.map((item) => (
+          {copy.benefits.map((item) => (
             <div key={item.title} className="sr-lift rounded-[20px] border border-[var(--border)] bg-[var(--card)] p-5">
               <p className="font-medium mb-2">{item.title}</p>
               <p className="text-sm text-espresso-400 dark:text-espresso-100">{item.body}</p>
@@ -244,41 +215,39 @@ export default async function HomePage() {
 
       <section className="px-4 sm:px-6 py-12 sm:py-16 max-w-4xl mx-auto">
         <div className="sr-lift rounded-[24px] border border-[var(--border)] bg-[var(--card)] p-6 sm:p-8 text-center">
-          <p className="text-clay text-xs uppercase tracking-[0.22em] mb-2">Premios</p>
-          <h2 className="font-display text-2xl sm:text-3xl mb-3">Girá, juntá puntos, reclama regalos</h2>
+          <p className="text-clay text-xs uppercase tracking-[0.22em] mb-2">{copy.prizesKicker}</p>
+          <h2 className="font-display text-2xl sm:text-3xl mb-3">{copy.prizesTitle}</h2>
           <p className="text-sm text-espresso-400 dark:text-espresso-100 max-w-lg mx-auto mb-6">
-            Ruleta una vez al día. Puntos canjeables en Premios — marcas asociadas y piezas de la casa,
-            como la prensa francesa Surreal Roots.
+            {copy.prizesBody}
           </p>
           <Link
             href="/sign-up?redirect_url=/portal/premios"
             className="sr-press inline-block rounded-full bg-espresso-900 dark:bg-cream text-cream dark:text-espresso-900 px-7 py-2.5 text-sm font-medium"
           >
-            Crear perfil y ver premios
+            {copy.prizesCta}
           </Link>
         </div>
       </section>
 
       <section className="px-4 sm:px-6 py-12 sm:py-16 max-w-4xl mx-auto">
         <div className="sr-lift rounded-[24px] border border-[var(--border)] bg-[var(--card)] p-6 sm:p-8">
-          <p className="text-clay text-xs uppercase tracking-[0.22em] mb-2">Comisión</p>
-          <h2 className="font-display text-2xl sm:text-3xl mb-3">Vendé la marca y ganá</h2>
+          <p className="text-clay text-xs uppercase tracking-[0.22em] mb-2">{copy.commissionKicker}</p>
+          <h2 className="font-display text-2xl sm:text-3xl mb-3">{copy.commissionTitle}</h2>
           <p className="text-sm text-espresso-400 dark:text-espresso-100 mb-6 max-w-lg">
-            Compartí la app, te capacitamos y cobrás por cada orden que entre por tu recomendación.
-            Ganancia desde que alguien pide con tu referido.
+            {copy.commissionBody}
           </p>
           <div className="flex flex-col sm:flex-row gap-3">
             <Link
               href="/afiliate"
               className="sr-press inline-block rounded-full border border-[var(--border)] px-7 py-2.5 text-sm font-medium"
             >
-              Quiero afiliarme
+              {copy.commissionCta}
             </Link>
             <Link
               href="/afiliate#sumate"
               className="sr-press inline-block rounded-full border border-[var(--border)] px-7 py-2.5 text-sm font-medium"
             >
-              Tengo un local o quiero vender
+              {copy.commissionCta2}
             </Link>
           </div>
         </div>
@@ -287,35 +256,34 @@ export default async function HomePage() {
       <LandingPwa />
 
       <section className="px-4 sm:px-6 py-12 sm:pb-20 max-w-xl mx-auto text-center">
-        <h2 className="font-display text-2xl sm:text-3xl mb-6">¿Qué se te antoja hoy?</h2>
+        <h2 className="font-display text-2xl sm:text-3xl mb-6">{copy.todayTitle}</h2>
         <div className="flex flex-col sm:flex-row gap-3 justify-center">
           <Link
             href="/menu"
             className="sr-press inline-block rounded-full bg-espresso-900 dark:bg-cream text-cream dark:text-espresso-900 px-8 py-3 font-medium"
           >
-            Ver menú
+            {copy.menu}
           </Link>
           <Link
             href="/sign-up?redirect_url=/portal"
             className="sr-press inline-block rounded-full border border-[var(--border)] px-8 py-3 font-medium"
           >
-            Crear cuenta
+            {copy.account}
           </Link>
         </div>
       </section>
 
       <section className="px-4 sm:px-6 py-12 sm:py-16 max-w-3xl mx-auto text-center">
-        <p className="text-clay text-xs uppercase tracking-[0.22em] mb-2">La marca</p>
-        <h2 className="font-display text-2xl sm:text-4xl mb-3">Café y tecnología, desde El Salvador</h2>
+        <p className="text-clay text-xs uppercase tracking-[0.22em] mb-2">{copy.brandKicker}</p>
+        <h2 className="font-display text-2xl sm:text-4xl mb-3">{copy.brandTitle}</h2>
         <p className="text-sm text-espresso-400 dark:text-espresso-100 mb-6">
-          Surreal Roots lo crearon sus propios emprendedores, con formación en ingeniería de sistemas.
-          El café es la raíz. La plataforma es la forma de llevarla más lejos.
+          {copy.brandBody}
         </p>
         <Link
           href="/historia"
           className="sr-press inline-block rounded-full border border-[var(--border)] px-7 py-2.5 text-sm font-medium"
         >
-          Nuestra historia
+          {copy.brandCta}
         </Link>
       </section>
 

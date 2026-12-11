@@ -6,6 +6,8 @@ import { RegisterServiceWorker } from "@/components/pwa/RegisterServiceWorker";
 import { TouchPress } from "@/components/ui/TouchPress";
 import { CookieNotice } from "@/components/legal/CookieNotice";
 import { SeasonDecor } from "@/components/season/SeasonDecor";
+import { LocaleProvider } from "@/components/i18n/LocaleProvider";
+import { getLocale } from "@/lib/i18n/getLocale";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -48,6 +50,7 @@ export const viewport: Viewport = {
 export const dynamic = "force-dynamic";
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
+  const locale = getLocale();
   const publishableKey = process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY;
   const inner = (
     <>
@@ -59,10 +62,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   );
 
   return (
-    <html lang="es" className={`${inter.variable} ${playfair.variable}`}>
+    <html lang={locale} className={`${inter.variable} ${playfair.variable}`}>
       <body className="font-body min-h-screen">
-        <SeasonDecor />
-        {publishableKey ? <AppClerkProvider publishableKey={publishableKey}>{inner}</AppClerkProvider> : inner}
+        <LocaleProvider locale={locale}>
+          <SeasonDecor />
+          {publishableKey ? <AppClerkProvider publishableKey={publishableKey}>{inner}</AppClerkProvider> : inner}
+        </LocaleProvider>
       </body>
     </html>
   );

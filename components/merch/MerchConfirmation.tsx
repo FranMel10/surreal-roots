@@ -2,6 +2,9 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createServiceClient } from "@/lib/supabase/server";
 import { money, variantLabel } from "@/lib/merch/format";
+import { getLocale } from "@/lib/i18n/getLocale";
+import { merchCopy } from "@/lib/i18n/merch";
+import { phraseLabel } from "@/lib/i18n/labels";
 
 async function loadOrder(field: "id" | "identificador_enlace_comercio", value: string) {
   const supabase = createServiceClient();
@@ -26,13 +29,16 @@ export default async function MerchConfirmation({
       ? await loadOrder("identificador_enlace_comercio", identificador)
       : null;
 
+  const copy = merchCopy(getLocale());
+  const locale = getLocale();
+
   if (!order) {
     return (
       <main className="mx-auto max-w-lg px-4 py-16 text-center">
-        <h1 className="font-merch text-4xl">No encontramos el pedido</h1>
-        <p className="mt-3 text-sm">Si ya pagaste, el webhook de Wompi lo confirma. Revisá tus pedidos en un momento.</p>
+        <h1 className="font-merch text-4xl">{copy.orderMissing}</h1>
+        <p className="mt-3 text-sm">{copy.orderMissingBody}</p>
         <Link href="/merch/orders" className="mt-6 inline-block text-xs uppercase tracking-[0.16em] text-[#002D96]">
-          Ver pedidos
+          {copy.seeOrders}
         </Link>
       </main>
     );
@@ -43,12 +49,10 @@ export default async function MerchConfirmation({
 
   return (
     <main className="mx-auto max-w-lg px-4 py-12">
-      <p className="text-[11px] uppercase tracking-[0.2em] text-[#002D96]">{paid ? "Pago confirmado" : "Pago en proceso"}</p>
+      <p className="text-[11px] uppercase tracking-[0.2em] text-[#002D96]">{paid ? copy.paid : copy.processing}</p>
       <h1 className="mt-2 font-merch text-4xl">{order.order_number}</h1>
       <p className="mt-3 text-sm text-[#171717]/70">
-        {paid
-          ? "Wompi confirmó el pago. Te escribimos para coordinar el envío."
-          : "Esta página no marca el pedido como pagado. Wompi avisa al servidor cuando el cobro es real."}
+        {paid ? copy.paidBody : copy.processingBody}
       </p>
       <div className="mt-6 border border-[#171717]/10 bg-white p-4 text-sm">
         <ul className="grid gap-2">
@@ -57,15 +61,15 @@ export default async function MerchConfirmation({
               <span>
                 {item.quantity}× {item.product_name_snapshot}
                 {variantLabel(item.variant_snapshot as Record<string, string>)
-                  ? ` (${variantLabel(item.variant_snapshot as Record<string, string>)})`
+                  ? ` (${phraseLabel(locale, variantLabel(item.variant_snapshot as Record<string, string>))})`
                   : ""}
               </span>
               <span>{money(Number(item.unit_price) * item.quantity)}</span>
             </li>
           ))}
         </ul>
-        <p className="mt-3 border-t border-[#171717]/10 pt-3">Envío incluido en el total: {money(Number(order.shipping_cost))}</p>
-        <p className="mt-1 font-medium">Total {money(Number(order.total))}</p>
+        <p className="mt-3 border-t border-[#171717]/10 pt-3">{copy.shippingIncluded}: {money(Number(order.shipping_cost))}</p>
+        <p className="mt-1 font-medium">{copy.total} {money(Number(order.total))}</p>
         {address.line1 ? (
           <p className="mt-3 text-[#171717]/70">
             {address.line1}, {address.municipality}, {address.department}
@@ -75,12 +79,12 @@ export default async function MerchConfirmation({
       {!paid ? (
         <form className="mt-4" action={`/merch/confirmacion/${order.id}`}>
           <button type="submit" className="text-xs uppercase tracking-[0.16em] text-[#002D96]">
-            Actualizar estado
+            {copy.refresh}
           </button>
         </form>
       ) : null}
       <Link href="/merch/orders" className="mt-6 inline-block text-xs uppercase tracking-[0.16em]">
-        Ver pedidos
+        {copy.seeOrders}
       </Link>
     </main>
   );

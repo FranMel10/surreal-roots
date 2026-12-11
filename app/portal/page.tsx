@@ -17,8 +17,11 @@ import { LevelCard } from "@/components/portal/LevelCard";
 import { ensureBirthdayCoupon } from "@/lib/birthday/coupon";
 import { getRouletteView } from "@/lib/roulette/spin";
 import { loadLifetimePoints, resolveLevel } from "@/lib/levels";
+import { getLocale } from "@/lib/i18n/getLocale";
+import { merchCopy } from "@/lib/i18n/merch";
 
 export default async function PortalHomePage() {
+  const merch = merchCopy(getLocale());
   const customerId = await getCurrentCustomerId();
   if (!customerId) redirect("/sign-in?redirect_url=/portal");
 
@@ -94,9 +97,9 @@ export default async function PortalHomePage() {
             <Image src="/images/merch/surreal-club-front.jpg" alt="" fill sizes="144px" className="object-cover" />
           </div>
           <div className="p-4 sm:p-5">
-            <p className="text-[10px] uppercase tracking-[0.22em] text-[#FFDE59]">The Surreal Universe</p>
-            <p className="mt-2 font-display text-xl leading-tight text-cream">Your coffee has a culture. Now wear it.</p>
-            <p className="mt-3 text-[11px] uppercase tracking-[0.18em] text-cream">Explore merch</p>
+            <p className="text-[10px] uppercase tracking-[0.22em] text-[#FFDE59]">{merch.portalKicker}</p>
+            <p className="mt-2 font-display text-xl leading-tight text-cream">{merch.portalTitle}</p>
+            <p className="mt-3 text-[11px] uppercase tracking-[0.18em] text-cream">{merch.portalCta}</p>
           </div>
         </div>
       </Link>

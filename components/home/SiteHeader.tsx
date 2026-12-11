@@ -3,16 +3,15 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
+import { InstagramLink } from "@/components/ui/InstagramLink";
+import { LanguageToggle } from "@/components/i18n/LanguageToggle";
+import { useLocale } from "@/components/i18n/LocaleProvider";
+import { homeCopy } from "@/lib/i18n/home";
 import { INSTAGRAM_HANDLE, INSTAGRAM_URL } from "@/lib/site";
 
-const LINKS = [
-  { href: "/menu", label: "Menú" },
-  { href: "/aliados", label: "Aliados" },
-  { href: "/portal", label: "Portal" },
-  { href: "/afiliate", label: "Afiliate" },
-] as const;
-
 export function SiteHeader({ compact = false, showTheme = true }: { compact?: boolean; showTheme?: boolean }) {
+  const locale = useLocale();
+  const copy = homeCopy(locale);
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
@@ -28,7 +27,7 @@ export function SiteHeader({ compact = false, showTheme = true }: { compact?: bo
         </Link>
 
         <nav className="hidden md:flex items-center gap-6 text-sm">
-          {LINKS.map((link) => (
+          {copy.nav.map((link) => (
             <Link key={link.href} href={link.href} className="sr-press inline-block hover:text-clay">
               {link.label}
             </Link>
@@ -36,15 +35,10 @@ export function SiteHeader({ compact = false, showTheme = true }: { compact?: bo
         </nav>
 
         <div className="flex items-center gap-3 ml-auto">
-          <a
-            href={INSTAGRAM_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="sr-press text-sm hover:text-clay"
-            aria-label={`Instagram ${INSTAGRAM_HANDLE}`}
-          >
-            Instagram
-          </a>
+          <div className="flex items-center">
+            <InstagramLink />
+            <LanguageToggle />
+          </div>
           {showTheme ? (
             <div className="hidden md:block">
               <ThemeToggle />
@@ -54,7 +48,7 @@ export function SiteHeader({ compact = false, showTheme = true }: { compact?: bo
             <button
               type="button"
               className="sr-press md:hidden w-10 h-10 rounded-md border border-[var(--border)] flex flex-col items-center justify-center gap-1.5"
-              aria-label={open ? "Cerrar menú" : "Abrir menú"}
+              aria-label={open ? copy.closeMenu : copy.openMenu}
               aria-expanded={open}
               onClick={() => setOpen((v) => !v)}
             >
@@ -68,7 +62,7 @@ export function SiteHeader({ compact = false, showTheme = true }: { compact?: bo
 
       {!compact && open ? (
         <div className="md:hidden border-t border-[var(--border)] px-4 pb-4 grid gap-1">
-          {LINKS.map((link) => (
+          {copy.nav.map((link) => (
             <Link
               key={link.href}
               href={link.href}

@@ -1,3 +1,8 @@
+"use client";
+
+import { useLocale } from "@/components/i18n/LocaleProvider";
+import { homeCopy } from "@/lib/i18n/home";
+
 function Holly({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 24 16" className={className} aria-hidden>
@@ -10,10 +15,11 @@ function Holly({ className }: { className?: string }) {
 
 export function SaturnaliaMark({ onDark = false }: { onDark?: boolean }) {
   const tone = onDark ? "text-[#E8C98A]" : "text-[#8F3A32]";
+  const season = homeCopy(useLocale()).season;
   return (
     <p className={`inline-flex items-center justify-center gap-2 text-xs uppercase tracking-[0.22em] ${tone}`}>
       <Holly className="h-4 w-6" />
-      Saturnalia · colección de temporada
+      {season}
       <Holly className="h-4 w-6 -scale-x-100" />
     </p>
   );

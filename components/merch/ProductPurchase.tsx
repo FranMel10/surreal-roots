@@ -6,6 +6,9 @@ import { unitPrice } from "@/lib/merch/catalog";
 import { money, variantLabel } from "@/lib/merch/format";
 import { useMerchCart } from "@/lib/merch/cart";
 import { MerchImage } from "@/components/merch/MerchImage";
+import { useLocale } from "@/components/i18n/LocaleProvider";
+import { merchCopy } from "@/lib/i18n/merch";
+import { phraseLabel, productDescription, tokenLabel } from "@/lib/i18n/labels";
 
 export function ProductPurchase({
   product,
@@ -17,6 +20,9 @@ export function ProductPurchase({
   images: GalleryImage[];
 }) {
   const { addItem } = useMerchCart();
+  const locale = useLocale();
+  const copy = merchCopy(locale);
+  const description = productDescription(locale, product.slug, product.description);
   const gallery = images.length > 0 ? images : product.main_image ? [{ id: "main", image_url: product.main_image, alt_text: product.name, display_order: 0, is_primary: true }] : [];
   const [imageId, setImageId] = useState(gallery[0]?.id ?? "");
   const [quantity, setQuantity] = useState(1);
@@ -78,7 +84,7 @@ export function ProductPurchase({
                 type="button"
                 onClick={() => setImageId(image.id)}
                 className={`relative h-16 w-14 bg-[#171717] ${image.id === activeImage?.id ? "outline outline-2 outline-[#002D96]" : ""}`}
-                aria-label="Ver foto"
+                aria-label={copy.viewPhoto}
               >
                 <MerchImage src={image.image_url} alt="" className="object-cover" sizes="56px" />
               </button>
@@ -90,7 +96,7 @@ export function ProductPurchase({
       <div className="lg:pt-4">
         {product.badge ? (
           <p className="mb-3 inline-block bg-[#FFDE59] px-2 py-1 text-[10px] font-medium uppercase tracking-[0.18em]">
-            {product.badge}
+            {tokenLabel(locale, product.badge)}
           </p>
         ) : null}
         <h1 className="font-merch text-4xl leading-none sm:text-6xl">{product.name}</h1>
@@ -98,12 +104,12 @@ export function ProductPurchase({
         {product.compare_at_price && product.compare_at_price > price ? (
           <p className="text-sm text-[#171717]/50 line-through">{money(product.compare_at_price)}</p>
         ) : null}
-        {product.description ? <p className="mt-5 max-w-md text-sm leading-6 text-[#171717]/80">{product.description}</p> : null}
+        {description ? <p className="mt-5 max-w-md text-sm leading-6 text-[#171717]/80">{description}</p> : null}
 
         {product.has_variants
           ? definitions.map((option) => (
               <fieldset key={option.name} className="mt-6">
-                <legend className="text-[10px] uppercase tracking-[0.2em]">{option.name}</legend>
+                <legend className="text-[10px] uppercase tracking-[0.2em]">{tokenLabel(locale, option.name)}</legend>
                 <div className="mt-2 flex flex-wrap gap-2">
                   {option.values.map((value) => {
                     const selected = selection[option.name] === value;
@@ -119,7 +125,7 @@ export function ProductPurchase({
                           selected ? "border-[#171717] bg-[#171717] text-white" : "border-[#171717]/25"
                         }`}
                       >
-                        {value}
+                        {tokenLabel(locale, value)}
                       </button>
                     );
                   })}
@@ -128,7 +134,7 @@ export function ProductPurchase({
             ))
           : null}
 
-        <p className="mt-6 text-sm">{stock > 0 ? `${stock} disponibles` : "Agotado"}</p>
+        <p className="mt-6 text-sm">{stock > 0 ? `${stock} ${copy.inStock}` : copy.soldOut}</p>
         {variant?.sku || product.sku ? (
           <p className="mt-1 text-[11px] uppercase tracking-[0.16em] text-[#171717]/50">
             SKU {variant?.sku || product.sku}
@@ -137,7 +143,7 @@ export function ProductPurchase({
 
         <div className="mt-6 flex items-center gap-3">
           <label className="text-[10px] uppercase tracking-[0.16em]" htmlFor="qty">
-            Cantidad
+            {copy.quantity}
           </label>
           <input
             id="qty"
@@ -156,7 +162,7 @@ export function ProductPurchase({
           onClick={add}
           className="mt-6 w-full bg-[#002D96] px-6 py-4 text-xs uppercase tracking-[0.22em] text-white disabled:bg-[#171717]/30 sm:w-auto"
         >
-          {added ? "En la bolsa" : "Agregar a la bolsa"}
+          {added ? copy.inBag : copy.addToBag}
         </button>
       </div>
     </div>

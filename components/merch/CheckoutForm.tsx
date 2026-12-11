@@ -5,6 +5,9 @@ import Link from "next/link";
 import { DEPARTMENTS } from "@/lib/merch/departments";
 import { money } from "@/lib/merch/format";
 import { useMerchCart } from "@/lib/merch/cart";
+import { useLocale } from "@/components/i18n/LocaleProvider";
+import { merchCopy } from "@/lib/i18n/merch";
+import { phraseLabel } from "@/lib/i18n/labels";
 
 export function CheckoutForm({
   shippingCost,
@@ -16,6 +19,8 @@ export function CheckoutForm({
   signedIn: boolean;
 }) {
   const { items, subtotal } = useMerchCart();
+  const locale = useLocale();
+  const copy = merchCopy(locale);
   const [name, setName] = useState(customerName);
   const [phone, setPhone] = useState("");
   const [line1, setLine1] = useState("");
@@ -29,13 +34,13 @@ export function CheckoutForm({
   if (!signedIn) {
     return (
       <div className="mx-auto max-w-lg px-4 py-16">
-        <h1 className="font-merch text-4xl">Entrá para pagar</h1>
-        <p className="mt-3 text-sm">El merch usa la misma cuenta de Surreal Roots.</p>
+        <h1 className="font-merch text-4xl">{copy.signInTitle}</h1>
+        <p className="mt-3 text-sm">{copy.signInBody}</p>
         <Link
           href="/sign-in?redirect_url=/merch/checkout"
           className="mt-6 inline-block bg-[#002D96] px-6 py-3 text-xs uppercase tracking-[0.2em] text-white"
         >
-          Entrar
+          {copy.signIn}
         </Link>
       </div>
     );
@@ -44,9 +49,9 @@ export function CheckoutForm({
   if (items.length === 0) {
     return (
       <div className="mx-auto max-w-lg px-4 py-16">
-        <h1 className="font-merch text-4xl">No hay piezas en la bolsa</h1>
+        <h1 className="font-merch text-4xl">{copy.emptyCheckout}</h1>
         <Link href="/merch" className="mt-6 inline-block text-sm uppercase tracking-[0.16em] text-[#002D96]">
-          Volver a la tienda
+          {copy.backToShop}
         </Link>
       </div>
     );
@@ -72,7 +77,7 @@ export function CheckoutForm({
     });
     const body = (await response.json()) as { error?: string; urlEnlace?: string };
     if (!response.ok || !body.urlEnlace) {
-      setError(body.error ?? "No se pudo abrir el pago.");
+      setError(body.error ?? copy.paymentFailed);
       setPending(false);
       return;
     }
@@ -84,15 +89,15 @@ export function CheckoutForm({
   return (
     <form onSubmit={pay} className="mx-auto grid max-w-5xl gap-8 px-4 py-8 sm:px-6 lg:grid-cols-[minmax(0,1fr)_18rem]">
       <div>
-        <h1 className="font-merch text-4xl sm:text-5xl">Checkout</h1>
-        <p className="mt-2 text-sm text-[#171717]/70">Envío dentro de El Salvador. El pago lo procesa Wompi.</p>
+        <h1 className="font-merch text-4xl sm:text-5xl">{copy.checkoutTitle}</h1>
+        <p className="mt-2 text-sm text-[#171717]/70">{copy.checkoutBody}</p>
         <div className="mt-6 grid gap-4">
-          <Field label="Nombre" value={name} onChange={setName} />
-          <Field label="Teléfono" value={phone} onChange={setPhone} placeholder="7777 7777" />
-          <Field label="Dirección" value={line1} onChange={setLine1} />
-          <Field label="Municipio" value={municipality} onChange={setMunicipality} />
+          <Field label={copy.name} value={name} onChange={setName} />
+          <Field label={copy.phone} value={phone} onChange={setPhone} placeholder="7777 7777" />
+          <Field label={copy.address} value={line1} onChange={setLine1} />
+          <Field label={copy.municipality} value={municipality} onChange={setMunicipality} />
           <label className="grid gap-1 text-sm">
-            <span className="text-[10px] uppercase tracking-[0.16em]">Departamento</span>
+            <span className="text-[10px] uppercase tracking-[0.16em]">{copy.department}</span>
             <select
               value={department}
               onChange={(event) => setDepartment(event.target.value)}
@@ -103,17 +108,17 @@ export function CheckoutForm({
               ))}
             </select>
           </label>
-          <Field label="Notas" value={notes} onChange={setNotes} />
+          <Field label={copy.notes} value={notes} onChange={setNotes} />
           <label className="flex items-start gap-3 text-sm">
             <input type="checkbox" checked={terms} onChange={(event) => setTerms(event.target.checked)} className="mt-1" />
             <span>
-              Acepto los{" "}
+              {copy.termsBefore}{" "}
               <Link href="/terminos" className="underline">
-                términos
+                {copy.terms}
               </Link>{" "}
-              y la{" "}
+              {copy.termsAnd}{" "}
               <Link href="/privacidad" className="underline">
-                privacidad
+                {copy.privacy}
               </Link>
               .
             </span>
@@ -127,24 +132,24 @@ export function CheckoutForm({
             <li key={`${item.productId}:${item.variantId ?? ""}`} className="flex justify-between gap-3">
               <span>
                 {item.quantity}× {item.name}
-                {item.variantLabel ? ` (${item.variantLabel})` : ""}
+                {item.variantLabel ? ` (${phraseLabel(locale, item.variantLabel)})` : ""}
               </span>
               <span>{money(item.price * item.quantity)}</span>
             </li>
           ))}
         </ul>
         <div className="mt-4 grid gap-1 border-t border-[#171717]/10 pt-3 text-sm">
-          <Row label="Subtotal" value={money(subtotal)} />
-          <Row label="Envío" value={money(shippingCost)} />
-          <Row label="Total" value={money(total)} />
+          <Row label={copy.subtotal} value={money(subtotal)} />
+          <Row label={copy.shipping} value={money(shippingCost)} />
+          <Row label={copy.total} value={money(total)} />
         </div>
-        <p className="mt-3 text-xs text-[#171717]/60">Wompi confirma el pago. Esta pantalla no marca el pedido como pagado.</p>
+        <p className="mt-3 text-xs text-[#171717]/60">{copy.wompiNote}</p>
         <button
           type="submit"
           disabled={pending || !terms}
           className="mt-4 w-full bg-[#002D96] px-4 py-3 text-xs uppercase tracking-[0.2em] text-white disabled:opacity-50"
         >
-          {pending ? "Abriendo pago..." : "Pagar con Wompi"}
+          {pending ? copy.openingPayment : copy.pay}
         </button>
       </aside>
     </form>
